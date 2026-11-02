@@ -1402,7 +1402,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",tabs:[{"id":"ward","selec
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.69.4';
+const APP_VERSION = 'v2.69.5';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -1856,7 +1856,7 @@ function renderQuickMemo(){
   const records=state.meta.filter(r=>r.kind==='quickMemo'&&!r.deleted).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.updatedAt||'').localeCompare(a.updatedAt||''));
   if(!records.length){list.textContent='まだメモはありません。';return;}
   let addedPrefix=false;
-  records.forEach(record=>{if(record.pid&&!record.idPrefix){ensureIdPrefix(record);addedPrefix=true;}});
+  records.forEach(record=>{if(record.pid&&!record.idPrefix){ensureIdPrefix(record);record.updatedAt=now();addedPrefix=true;}});
   if(addedPrefix)persistQuickMemo();
   const wrap=document.createElement('div');wrap.className='dtable-wrap';
   const table=document.createElement('table');table.className='dtable';
@@ -2852,9 +2852,11 @@ function deletePlan(){
 function ensureIdPrefix(c){
   if(!c) return '';
   if(!c.idPrefix){
-    const d = ()=>Math.floor(Math.random()*10);
     const L = 'ABCDEFGHJKLMNPRSTUVWXYZ'; // 紛らわしいI/O/Qは除外
-    c.idPrefix = ''+d()+d()+L[Math.floor(Math.random()*L.length)];
+    // 保存済みの飾りは維持。未保存の場合も同じ記録から同じ3文字を復元する。
+    let hash=2166136261;
+    for(const ch of String(c.id||c.pid||''))hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0;
+    c.idPrefix=String(hash%100).padStart(2,'0')+L[Math.floor(hash/100)%L.length];
   }
   return c.idPrefix;
 }
