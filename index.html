@@ -1402,7 +1402,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",tabs:[{"id":"ward","selec
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.69.3';
+const APP_VERSION = 'v2.69.4';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -1842,6 +1842,7 @@ function addQuickMemo(){
   const fields={date:$('quickMemoDate').value,pid:$('quickMemoPid').value.trim(),dx:$('quickMemoDx').value.trim(),name:$('quickMemoName').value.trim()};
   if(!fields.date||![fields.pid,fields.dx,fields.name].some(Boolean)){$('quickMemoStatus').textContent='日付と、ID・病名・名前のいずれかを入力してください。';return;}
   const record={id:'quickMemo:'+uid(),kind:'quickMemo',...fields,updatedAt:now(),deleted:false};
+  if(record.pid)ensureIdPrefix(record);
   state.meta.push(record);
   if(!persistQuickMemo()){state.meta.splice(state.meta.indexOf(record),1);return;}
   for(const id of ['quickMemoPid','quickMemoDx','quickMemoName'])$(id).value='';
@@ -1854,18 +1855,33 @@ function renderQuickMemo(){
   list.replaceChildren();
   const records=state.meta.filter(r=>r.kind==='quickMemo'&&!r.deleted).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.updatedAt||'').localeCompare(a.updatedAt||''));
   if(!records.length){list.textContent='まだメモはありません。';return;}
+  let addedPrefix=false;
+  records.forEach(record=>{if(record.pid&&!record.idPrefix){ensureIdPrefix(record);addedPrefix=true;}});
+  if(addedPrefix)persistQuickMemo();
+  const wrap=document.createElement('div');wrap.className='dtable-wrap';
+  const table=document.createElement('table');table.className='dtable';
+  table.style.cssText='min-width:800px;table-layout:fixed';
+  const head=document.createElement('thead'),header=document.createElement('tr');
+  ['日付','ID','病名','名前','操作'].forEach((title,i)=>{const th=document.createElement('th');th.textContent=title;th.style.width=['18%','22%','28%','20%','12%'][i];header.append(th);});
+  head.append(header);table.append(head);
+  const body=document.createElement('tbody');table.append(body);wrap.append(table);list.append(wrap);
   records.forEach(record=>{
-    const row=document.createElement('div');
-    row.style.cssText='display:flex;flex-wrap:wrap;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)';
+    const row=document.createElement('tr');
     for(const [key,title] of [['date','日付'],['pid','ID'],['dx','病名'],['name','名前']]){
-      const label=document.createElement('label'),input=document.createElement('input');
-      label.textContent=title;label.style.cssText='flex:1 1 140px;min-width:0';
-      input.type=key==='date'?'date':'text';input.value=record[key]||'';input.autocomplete='off';input.style.width='100%';
+      const cell=document.createElement('td'),input=document.createElement('input');
+      input.setAttribute('aria-label',title);
+      input.type=key==='date'?'date':'text';input.value=key==='pid'?displayPid(record):(record[key]||'');input.autocomplete='off';input.style.cssText='width:100%;min-width:0';
+      if(key==='pid'){
+        input.onfocus=()=>{input.value=record.pid||'';};
+        input.onblur=()=>{input.value=displayPid(record);};
+      }
       input.onchange=()=>{
         if(key==='date'&&!input.value){input.value=record.date;return;}
+        if(input.value===(record[key]||''))return;
+        if(key==='pid'&&input.value)ensureIdPrefix(record);
         record[key]=input.value;record.updatedAt=now();persistQuickMemo();
       };
-      label.append(input);row.append(label);
+      cell.append(input);row.append(cell);
     }
     const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.textContent='削除';
     remove.onclick=()=>{
@@ -1874,7 +1890,7 @@ function renderQuickMemo(){
       if(!persistQuickMemo()){record.deleted=false;record.updatedAt=previous;return;}
       remove.blur();renderQuickMemo();
     };
-    row.append(remove);list.append(row);
+    const actions=document.createElement('td');actions.append(remove);row.append(actions);body.append(row);
   });
 }
 function renderFreeMemo(){
