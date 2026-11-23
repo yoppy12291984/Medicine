@@ -512,7 +512,7 @@ header #settingsBtn,header #themeBtn{width:44px;padding:0}
 <header>
   <div class="app-title"><span class="app-name">Med OS</span><span class="ver-badge" id="verBadge" onclick="openSettings()"></span></div>
   <div class="header-spacer"></div>
-  <div class="sync-status" id="syncStatus">未同期</div>
+  <div class="sync-status" id="syncStatus" role="status" aria-live="polite">未同期</div>
   <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="テーマ切替"></button>
   <button class="icon-btn" onclick="openImport()">Import</button>
   <button class="icon-btn" id="syncBtn" onclick="syncNow()">Sync</button>
@@ -1403,7 +1403,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",tabs:[{"id":"ward","selec
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.69.6';
+const APP_VERSION = 'v2.70.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -4271,11 +4271,15 @@ function saveSettings(){
 }
 function updateSyncStatus(){
   const s=$('syncStatus');
+  s.style.color='';
   if(!state.settings.gasUrl){ s.textContent='ローカルのみ'; return; }
+  if(!state.settings.autoSync&&!_syncing){ s.textContent='自動同期オフ（端末内に保存）'; return; }
+  if(navigator.onLine===false){ s.textContent='オフライン・復帰後に自動同期'; return; }
   if(_syncing){ s.textContent='同期中…'; return; }
+  if(_syncError){ s.style.color='var(--shu)'; s.textContent=_syncError+(_retryAt?'・'+Math.max(0,Math.ceil((_retryAt-Date.now())/1000))+'秒後に再試行':''); return; }
   if(_pendingSave){ s.textContent='保存待ち…'; return; }
   s.textContent=state.settings.lastSync
-    ? '✓ '+new Date(state.settings.lastSync).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
+    ? '✓ 同期済 '+new Date(state.settings.lastSync).toLocaleString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
     : '未同期';
 }
 
@@ -4283,20 +4287,32 @@ function updateSyncStatus(){
 let _syncing=false;
 let _pendingSave=false;
 let _saveTimer=null;
+let _syncError='', _retryAt=0, _retryCount=0, _changeVersion=0;
+let _syncRenderPending=false;
 const AUTO_SAVE_DELAY=2500;   // 変更後この時間操作がなければ自動保存
-const AUTO_PULL_INTERVAL=60000; // 定期的に他端末の変更を取り込む
+const AUTO_PULL_INTERVAL=15000; // 表示中に他端末の変更を取り込む
 
 // 変更を記録するたびに呼ぶ:ローカル保存 + 自動クラウド保存を予約
 function saveState(){
+  state.settings.syncPending=true;
   localStorage.setItem(LS_KEY, JSON.stringify(state));
+  _changeVersion++;
+  _pendingSave=true;
   scheduleAutoSave();
 }
-function scheduleAutoSave(){
-  if(!state.settings.gasUrl || !state.settings.autoSync) return;
-  _pendingSave=true;
-  updateSyncStatus();
+function queueSync(delay){
   clearTimeout(_saveTimer);
-  _saveTimer=setTimeout(()=>{ cloudSync('auto'); }, AUTO_SAVE_DELAY);
+  _saveTimer=setTimeout(()=>{_saveTimer=null;return cloudSync('auto');},delay);
+}
+function scheduleAutoSave(){
+  updateSyncStatus();
+  if(!state.settings.gasUrl || !state.settings.autoSync || _syncing) return;
+  queueSync(Math.max(AUTO_SAVE_DELAY,_retryAt-Date.now()));
+}
+function flushSyncRender(){
+  if(!_syncRenderPending || document.hidden || document.querySelector('.overlay.open') || document.activeElement?.matches('input,textarea,select,[contenteditable="true"]')) return;
+  _syncRenderPending=false;
+  applyTabLabels(); applyTabOrder(); render();
 }
 
 async function cloudSync(mode){
@@ -4306,7 +4322,14 @@ async function cloudSync(mode){
     return;
   }
   if(_syncing){ return; }
-  _syncing=true; _pendingSave=false;
+  if(mode!=='manual'&&!state.settings.autoSync) return;
+  if(navigator.onLine===false){ updateSyncStatus(); return; }
+  if(mode!=='manual'&&Date.now()<_retryAt) return;
+  clearTimeout(_saveTimer);_saveTimer=null;
+  _syncing=true;
+  const sentVersion=_changeVersion;
+  const sentUrl=state.settings.gasUrl;
+  let succeeded=false;
   const btn=$('syncBtn');
   if(mode==='manual'){ btn.classList.add('syncing'); btn.textContent='Syncing…'; }
   updateSyncStatus();
@@ -4318,7 +4341,8 @@ async function cloudSync(mode){
     });
     if(!res.ok) throw new Error('HTTP '+res.status);
     const merged=await res.json();
-    if(!merged||!Array.isArray(merged.cases)) throw new Error('不正な応答(GAS再デプロイを確認)');
+    if(!merged||!['cases','plans','notes','treatments','ddx','papers','images','safety','todos','ward','meta'].every(k=>Array.isArray(merged[k]))) throw new Error('invalid_response');
+    if(state.settings.gasUrl!==sentUrl) throw new Error('endpoint_changed');
     // サーバ応答をローカルにマージ。同期の往復中にローカルで加えた変更(より新しいupdatedAt)は守る
     const mergeLocal=(localArr, serverArr)=>{
       const map={};
@@ -4341,18 +4365,26 @@ async function cloudSync(mode){
     state.todos=mergeLocal(state.todos,merged.todos);
     state.ward=mergeLocal(state.ward,merged.ward);
     state.meta=mergeLocal(state.meta,merged.meta);
-    state.settings.lastSync=now();
-    localStorage.setItem(LS_KEY, JSON.stringify(state)); // 再帰予約を避け直接保存
-    applyTabLabels(); applyTabOrder();
-    render();
+    const completedAt=now();
+    const pendingSave=_changeVersion!==sentVersion;
+    const savedSettings={...state.settings,lastSync:completedAt,syncPending:pendingSave};
+    localStorage.setItem(LS_KEY, JSON.stringify({...state,settings:savedSettings}));
+    _pendingSave=pendingSave;
+    Object.assign(state.settings,savedSettings);
+    succeeded=true;_syncError='';_retryAt=0;_retryCount=0;
+    _syncRenderPending=true;flushSyncRender();
     if(mode==='manual') toast('同期しました');
   }catch(e){
-    console.error(e);
-    if(mode==='manual') toast('同期に失敗しました: '+e.message);
-    else _pendingSave=true; // 自動時は失敗を保存待ちに戻す
+    _syncError=({registration_required:'端末登録が必要です',device_revoked:'端末登録が解除されています',invalid_response:'同期先の応答エラー',endpoint_changed:'接続先変更・再読込が必要です',QuotaExceededError:'端末の保存容量不足'})[e.message]|| (e.name==='QuotaExceededError'?'端末の保存容量不足':'同期失敗');
+    _retryAt=Date.now()+Math.min(60000,5000*Math.pow(2,Math.min(_retryCount++,4)));
+    if(mode==='manual') toast(_syncError+'。自動同期がオンなら再試行します。');
   }finally{
     _syncing=false;
-    if(mode==='manual'){ btn.classList.remove('syncing'); btn.textContent='⇅ Sync'; }
+    if(mode==='manual'){ btn.classList.remove('syncing'); btn.textContent='Sync'; }
+    if(state.settings.autoSync){
+      if(!succeeded) queueSync(Math.max(0,_retryAt-Date.now()));
+      else if(_pendingSave) queueSync(0);
+    }
     updateSyncStatus();
   }
 }
@@ -4365,7 +4397,8 @@ async function cloudLoadBtn(){                      // クラウドから読込(
 }
 // 起動時・復帰時・定期に他端末の変更を取り込む
 function autoPull(){
-  if(state.settings.gasUrl && state.settings.autoSync && !_syncing) cloudSync('pull');
+  flushSyncRender();
+  if(!document.hidden && state.settings.gasUrl && state.settings.autoSync && !_syncing) cloudSync('pull');
 }
 
 
@@ -4422,6 +4455,7 @@ function setThemeFromSettings(t){
 }
 
 loadState();
+_pendingSave=!!state.settings.syncPending;
 const _vb=$('verBadge'); if(_vb) _vb.textContent=APP_VERSION;
 applyTabLabels(); applyTabOrder();
 applyTheme(state.settings.theme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
@@ -4488,6 +4522,11 @@ autoPull();
 // 画面に戻ってきたとき(別端末で編集した後など)に取り込む
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) autoPull(); });
 window.addEventListener('focus', autoPull);
+window.addEventListener('online',()=>{_retryAt=0;_retryCount=0;autoPull();});
+window.addEventListener('offline',updateSyncStatus);
+window.addEventListener('pageshow',autoPull);
+document.addEventListener('focusout',()=>setTimeout(flushSyncRender,0));
+setInterval(()=>{flushSyncRender();if(_retryAt)updateSyncStatus();},1000);
 // 定期的に取り込む
 setInterval(autoPull, AUTO_PULL_INTERVAL);
 // 離脱時の未送信内容は端末に保持し、次回の認証済み同期で送信する。
