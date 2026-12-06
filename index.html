@@ -695,6 +695,14 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 #freeMemo{display:block;min-height:50vh;resize:vertical;font-size:16px}
 #memoTableBody{white-space:pre-wrap;font-size:14px;min-height:120px}
 #memoSaveStatus:empty{display:none}
+.quiz-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.quiz-toolbar input,.quiz-toolbar select{min-width:0;flex:1 1 180px;min-height:44px}
+.quiz-card{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:14px 0}
+.quiz-card h3{font-size:14px;margin:0 0 12px;color:var(--ink-soft)}
+.quiz-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.8}
+.quiz-answer{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.quiz-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.quiz-actions button{min-height:44px;white-space:nowrap}
 #quickMemoForm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 8px;max-width:760px}
 #quickMemoForm label{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:10px;flex:1 1 260px;min-width:0;font-size:12px;color:var(--ink-soft)}
 #quickMemoForm label:first-child{flex:0 1 190px}
@@ -1662,7 +1670,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.73.7';
+const APP_VERSION = 'v2.74.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -2233,6 +2241,11 @@ function renderMedNavigation(){
   const group=medGroupFor(activeTab);medNavMemory[group]=activeTab;
   if(MED_IMAGE_TABS.includes(activeTab))medNavMemory.images=activeTab;
   bottom.innerHTML=MED_NAV_GROUPS.filter(g=>medGroupTabs(g.id).length).map(g=>`<button type="button" data-nav-group="${g.id}" class="${g.id===group?'active':''}" aria-current="${g.id===group?'page':'false'}" onclick="medSelectGroup('${g.id}')">${medIcon(g.icon)}<span>${g.label}</span></button>`).join('');
+  if(group==='learning'){
+    top.hidden=false;
+    top.innerHTML='<div class="workspace-row">'+['library','quiz'].map(p=>`<button type="button" data-learning-pane="${p}" class="${learningPane===p?'active':''}" aria-current="${learningPane===p?'page':'false'}" onclick="learningSetPane('${p}')">${p==='library'?'Library':'Quiz'}</button>`).join('')+'</div>';
+    return;
+  }
   const tabs=medGroupTabs(group);let imageAdded=false;
   top.hidden=tabs.length===1;
   const button=(t)=>`<button type="button" data-nav-tab="${t}" class="${activeTab===t?'active':''}" aria-current="${activeTab===t?'page':'false'}" onclick="switchTab('${t}');window.scrollTo(0,0)">${esc(tabLabel(t))}</button>`;
@@ -4370,6 +4383,7 @@ function learningCongressLabel(id){return learningCongresses().find(c=>c.id===id
 const LEARNING_WATCH = {planned:'視聴予定',watching:'視聴中',watched:'視聴済み',reviewed:'復習済み'};
 const LEARNING_COLLECTIONS = {note:'notes',paper:'papers',plan:'plans'};
 let learningArea='lung-cancer', learningTopic='', learningSection='standard', learningWatchFilter='';
+let learningPane='library',learningQuizId='',learningQuizQuery='',learningQuizTopic='',learningQuizRevealed=false,learningQuizSnapshot='';
 function learningAreaDef(id){return LEARNING_AREAS.find(a=>a.id===id);}
 function learningCSV(value){return [...new Set(String(value||'').split(/[,、，\n]/).map(s=>s.trim()).filter(Boolean))];}
 function learningHasPatientFields(record){
@@ -4410,7 +4424,7 @@ function learningValidate(m){
 }
 function learningTags(tags,m){return [...new Set([...(tags||[]).filter(t=>!/^(learning|topic|section):/.test(t)),'learning:'+m.area,...m.topics.map(t=>'topic:'+t),'section:'+m.section])];}
 function learningRecords(){return Object.entries(LEARNING_COLLECTIONS).flatMap(([kind,key])=>(state[key]||[]).filter(r=>!r.deleted&&learningSafe(r)).map(record=>({kind,record})));}
-function learningSelectTopic(topic,area=learningArea){learningSession=null;learningTopic=topic;learningArea=area;learningSection='all';learningPage=topic?'topics':'home';learningCongress='';learningQuery='';renderLearning();}
+function learningSelectTopic(topic,area=learningArea){learningPane='library';learningSession=null;learningTopic=topic;learningArea=area;learningSection='all';learningPage=topic?'topics':'home';learningCongress='';learningQuery='';renderLearning();}
 function learningSelectSection(section){learningSection=section;renderLearning();}
 function learningMetaHtml(record){
   if(!learningSafe(record))return '';
@@ -4481,7 +4495,7 @@ function learningOpenResource(kind,id){
   if(kind==='note')openNoteDetail(id);else if(kind==='paper')openPaperDetail(id);else openPlanModal(id);
 }
 function learningOpenSession(congress,id){
-  closeOverlay('detailOverlay');learningSession={congress,id};learningTopic='';learningCongress=congress;learningPage='congresses';
+  closeOverlay('detailOverlay');learningPane='library';learningSession={congress,id};learningTopic='';learningCongress=congress;learningPage='congresses';
   const s=learningSessionIndex().find(s=>s.congress===congress&&s.id===id);learningArea=s?.plans[0]?.record.learning.area||s?.materials[0]?.record.learning.area||learningCongresses().find(c=>c.id===congress)?.area||learningArea;
   switchTab('learning');renderLearning();
   $('viewLearning')?.scrollIntoView({block:'start'});
@@ -4506,7 +4520,7 @@ function learningShortMaterials(list){
   return list.length?'<div class="learning-short-list">'+list.map(({kind,record:r})=>`<button class="learning-short-row" onclick="learningOpenResource('${kind}','${jsAttr(r.id)}')"><strong>${esc(kind==='plan'?r.theme:r.title)}</strong><small>${esc(kind==='note'?LEARNING_MATERIALS[learningMaterial(r.learning)]||'Note':kind==='paper'?'Papers':'Plan')} · ${learningVerified(r)?'出典確認済み':'未確認・下書き'}</small></button>`).join('')+'</div>':'<p class="hint">教材はまだありません。</p>';
 }
 function learningGo(page='home',congress=''){
-  learningPage=page;learningCongress=congress;learningSession=null;learningTopic='';learningQuery='';learningWatchFilter='';
+  learningPane='library';learningPage=page;learningCongress=congress;learningSession=null;learningTopic='';learningQuery='';learningWatchFilter='';
   if(congress)learningArea=learningCongresses().find(c=>c.id===congress)?.area||learningArea;
   renderLearning();$('viewLearning')?.scrollIntoView?.({block:'start'});
 }
@@ -4599,8 +4613,53 @@ function learningShowImportResults(results){
   $('detailOverlay').classList.add('open');
 }
 
+function learningSetPane(pane){
+  learningPane=pane==='quiz'?'quiz':'library';learningQuizId='';learningQuizRevealed=false;
+  renderLearning();window.scrollTo(0,0);
+}
+function learningQuizParts(body){
+  const text=String(body||'').replace(/\r\n?/g,'\n').trim(),headings=[...text.matchAll(/^## (Question|Answer|Explanation)[ \t]*$/gm)];
+  if(headings.length<2||headings.length>3||headings[0].index!==0||headings[0][1]!=='Question'||headings[1][1]!=='Answer'||headings[2]&&headings[2][1]!=='Explanation')return null;
+  const parts={};headings.forEach((h,i)=>{parts[h[1].toLowerCase()]=text.slice(h.index+h[0].length,headings[i+1]?.index??text.length).trim();});
+  return parts.question&&parts.answer?parts:null;
+}
+function learningQuizRecords(){
+  const terms=learningQuizQuery.normalize('NFKC').toLocaleLowerCase().trim().split(/\s+/);
+  return learningRecords().filter(x=>x.kind==='note'&&x.record.learning.section==='check'&&(!learningQuizTopic||x.record.learning.topics.some(t=>x.record.learning.area+':'+t===learningQuizTopic))&&terms.every(t=>learningSearchText(x).includes(t))).sort((a,b)=>(b.record.updatedAt||'').localeCompare(a.record.updatedAt||''));
+}
+function learningQuizSearch(value){
+  const pos=$('quizSearch')?.selectionStart;learningQuizQuery=value;renderLearning();$('quizSearch')?.focus();if(pos!=null)$('quizSearch')?.setSelectionRange(pos,pos);
+}
+function learningQuizOpen(id){
+  learningQuizId=id;learningQuizRevealed=false;learningQuizSnapshot='';renderLearning();window.scrollTo(0,0);
+}
+function learningQuizReveal(){learningQuizRevealed=!learningQuizRevealed;renderLearning();$('quizReveal')?.focus();}
+function learningQuizNew(){
+  const previous={area:learningArea,topic:learningTopic,section:learningSection};
+  if(learningQuizTopic){const [area,topic]=learningQuizTopic.split(':');learningArea=area;learningTopic=topic;}
+  else learningTopic='';
+  learningSection='check';learningNew('note');$('learn-note-material').value='check';
+  $('nBody').value='## Question\n\n## Answer\n\n## Explanation\n';
+  learningArea=previous.area;learningTopic=previous.topic;learningSection=previous.section;$('nTitle').focus();
+}
+function learningQuizGuide(){
+  $('detailBody').innerHTML='<h3>Quiz format</h3><p>1つのNoteを1問として使います。Learningの分類はKnowledge Check、教材の種類は復習問題を選びます。本文の見出しは次の英語表記にしてください。</p><pre class="quiz-text">## Question\n問題文\n\n## Answer\n答え\n\n## Explanation\n解説</pre><p>QuestionとAnswerは必須です。Explanationは省略できます。複数問は別の資料キーで1問ずつ登録します。既存の問題ノートは自動分割・変更しません。</p><p>Importは @note / section: check / material: check。出典・確認日・患者識別情報なしの確認は既存のLearning書式と同じです。採点・解答履歴は記録しません。</p><button class="btn" onclick="closeOverlay(\'detailOverlay\')">Close</button>';
+  $('detailOverlay').classList.add('open');
+}
+function learningQuizHtml(){
+  const list=learningQuizRecords(),ready=list.filter(x=>learningQuizParts(x.record.body)),item=list.find(x=>x.record.id===learningQuizId),r=item?.record,parts=r&&learningQuizParts(r.body);
+  if(r&&parts){
+    if(learningQuizSnapshot!==r.body){learningQuizRevealed=false;learningQuizSnapshot=r.body;}
+    const index=ready.findIndex(x=>x.record.id===r.id);
+    return `<div class="learning-page-head"><button class="btn" onclick="learningQuizOpen('')">← Quiz</button><span class="hint">${index+1} / ${ready.length}</span><button class="btn" onclick="openNoteModal('${jsAttr(r.id)}')">Edit</button></div><h2>${esc(r.title)}</h2><p class="hint">${learningVerified(r)?'Source checked':'Unverified · Draft'} · ${esc(r.learning.checked||'No check date')}</p><article class="quiz-card"><h3>Question</h3><div class="quiz-text">${esc(parts.question)}</div><div class="quiz-actions"><button class="btn primary" id="quizReveal" aria-expanded="${learningQuizRevealed}" onclick="learningQuizReveal()">${learningQuizRevealed?'Hide Answer':'Show Answer'}</button></div>${learningQuizRevealed?`<div class="quiz-answer"><h3>Answer</h3><div class="quiz-text">${esc(parts.answer)}</div>${parts.explanation?`<h3 style="margin-top:20px">Explanation</h3><div class="quiz-text">${esc(parts.explanation)}</div>`:''}</div>`:''}</article><div class="quiz-actions"><button class="btn" ${index===0?'disabled':`onclick="learningQuizOpen('${jsAttr(ready[index-1].record.id)}')"`}>Previous</button><button class="btn" ${index===ready.length-1?'disabled':`onclick="learningQuizOpen('${jsAttr(ready[index+1].record.id)}')"`}>Next</button></div><details class="learning-options"><summary>Sources &amp; Topics</summary>${learningMetaHtml(r)}${learningSourcesHtml(r)}<div class="learning-toolbar">${learningSessionButtons('note',r)}</div></details>`;
+  }
+  learningQuizId='';learningQuizRevealed=false;
+  return `<div class="learning-page-head"><h2>Quiz</h2><div class="learning-toolbar"><button class="btn" onclick="learningQuizNew()">＋ Add Question</button><button class="btn" onclick="openImport()">Import</button></div></div><p class="hint">問題を読んでから、Show Answerで答え・解説を確認できます。</p><div class="quiz-toolbar"><input class="learning-control" id="quizSearch" aria-label="Search questions" placeholder="Search questions" value="${esc(learningQuizQuery)}" oninput="if(!event.isComposing)learningQuizSearch(this.value)" oncompositionend="learningQuizSearch(this.value)"><select class="learning-control" id="quizTopic" aria-label="Filter by topic" onchange="learningQuizTopic=this.value;renderLearning()"><option value="">All topics</option>${LEARNING_AREAS.map(a=>`<optgroup label="${esc(a.label)}">${a.topics.map(t=>`<option value="${a.id}:${t.id}" ${learningQuizTopic===a.id+':'+t.id?'selected':''}>${esc(t.label)}</option>`).join('')}</optgroup>`).join('')}</select></div><p class="hint">${ready.length} ready · ${list.length} notes</p>${list.length?'<div class="learning-short-list">'+list.map(({record:n})=>`<button class="learning-short-row" onclick="${learningQuizParts(n.body)?`learningQuizOpen('${jsAttr(n.id)}')`:`openNoteModal('${jsAttr(n.id)}')`}"><strong>${esc(n.title)}</strong><small>${learningQuizParts(n.body)?'Question':'Format needed · Edit note'} · ${learningVerified(n)?'Source checked':'Unverified · Draft'}</small></button>`).join('')+'</div>':'<p class="hint">No questions yet. ImportまたはAdd Questionから追加してください。</p>'}<details class="learning-options"><summary>How to add questions</summary><p class="hint">既存の復習ノートも表示します。形式が合わないノートはFormat neededから編集できます。本文や資料キーは自動変更しません。</p><button class="btn" onclick="learningQuizGuide()">Quiz format</button></details>`;
+}
 function renderLearning(){
   const host=$('viewLearning');if(!host)return;
+  if(activeTab==='learning')renderMedNavigation();
+  if(learningPane==='quiz'){host.innerHTML=learningQuizHtml();return;}
   const area=learningAreaDef(learningArea)||LEARNING_AREAS[0];learningArea=area.id;
   const records=learningRecords(),topic=area.topics.find(t=>t.id===learningTopic);
   const header=`<div class="learning-page-head"><${learningPage==='home'&&!learningSession?'h2':'button class="btn" onclick="learningGo()"'}>${learningPage==='home'&&!learningSession?'Learning':'← Learning'}</${learningPage==='home'&&!learningSession?'h2':'button'}><button class="btn" onclick="openImport()">Import</button></div>`;
@@ -4621,7 +4680,7 @@ function renderLearning(){
     const selected=records.filter(x=>x.record.learning.area===area.id&&x.record.learning.topics.includes(topic.id)&&(learningSection==='all'||x.record.learning.section===learningSection));
     host.innerHTML=header+`<button class="btn" onclick="learningGo('topics')">← Topics</button><h2>${esc(topic.label)}</h2><label>Filter<select class="learning-control" id="learningSectionFilter" onchange="learningSelectSection(this.value)"><option value="all">All materials</option>${LEARNING_SECTIONS.map(s=>`<option value="${s.id}" ${s.id===learningSection?'selected':''}>${esc(s.label)} · ${esc(s.sub)}</option>`).join('')}</select></label>`+
       (learningSection==='standard'?'<div class="learning-notice">Current Standardは整理用の分類です。未確認の内容は下書きとして分けて表示します。適応・国内承認・ガイドラインの確認を本文に記録してください。</div>':'')+
-      (learningSection==='check'?'<div class="learning-notice">Phase 1は問題・解説のノート保管までです。採点・出題・間隔反復はPhase 2で追加予定です。</div>':'')+
+      (learningSection==='check'?'<div class="learning-notice">上のQuizから問題を開き、答え・解説を確認できます。採点・解答履歴・間隔反復は未対応です。</div>':'')+
       learningShortMaterials(selected)+`<details class="learning-options"><summary>教材を追加</summary><div class="learning-toolbar"><button class="btn" onclick="learningNew('note')">ノートを追加</button><button class="btn" onclick="learningNew('paper')">論文を追加</button><button class="btn" onclick="learningNew('plan')">学習計画を追加</button></div></details>`+help;
   }
 }
