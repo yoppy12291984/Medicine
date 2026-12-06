@@ -681,6 +681,31 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 .learning-session-group{padding:0;border:0}.learning-session-group summary{border-bottom:1px solid var(--line)}
 #viewLearning .learning-short-row{min-height:54px}
 #learningCongressName,#learningCongressYear,#learningCongressId,#learningCongressArea{font-size:16px;min-height:44px}
+/* Sticky: spaced labels and compact fields; two columns fit phone screens. */
+#quickMemoForm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;align-items:end;margin:18px 0 14px;max-width:760px}
+#quickMemoForm label{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:13px;color:var(--ink-soft)}
+#quickMemoForm input,#quickMemoList input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+#quickMemoForm input[type=date],#quickMemoList input[type=date]{text-align:left;-webkit-appearance:none;appearance:none}
+#quickMemoForm input::-webkit-date-and-time-value,#quickMemoList input::-webkit-date-and-time-value{text-align:left}
+#quickMemoForm button{min-height:44px;justify-self:start}
+#quickMemoList table.sticky-table{min-width:630px;table-layout:fixed}
+#quickMemoList th,#quickMemoList td{padding:8px}
+#quickMemoList tr{cursor:default}
+#quickMemoList td:last-child .btn{min-height:44px;padding:8px}
+@media(max-width:700px){
+ #quickMemoForm{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #quickMemoForm label:nth-child(-n+2) input{max-width:128px}
+ #quickMemoList table.sticky-table,#quickMemoList tbody{display:block;min-width:0;width:100%}
+ #quickMemoList thead{display:none}
+ #quickMemoList tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:12px;border-bottom:1px solid var(--line)}
+ #quickMemoList tbody tr:last-child{border-bottom:0}
+ #quickMemoList td{display:block;min-width:0;padding:0;border:0}
+ #quickMemoList td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--ink-soft);margin-bottom:5px}
+ #quickMemoList td:nth-child(-n+2) input{max-width:128px}
+ #quickMemoList td:last-child{grid-column:1/-1;justify-self:end}
+ input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}
+ html.mobile-input-open .primary-nav,html.mobile-input-open .fab{visibility:hidden;pointer-events:none}
+}
 </style>
 </head>
 <body>
@@ -703,8 +728,8 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
   <button id="tabPlans" onclick="switchTab('plans')"><span class="tab-label" data-tab="plans">Plan</span></button>
   <button id="tabCases" onclick="switchTab('cases')"><span class="tab-label" data-tab="cases">Case</span></button>
   <button id="tabNotes" onclick="switchTab('notes')"><span class="tab-label" data-tab="notes">Note</span></button>
-  <button id="tabTx" onclick="switchTab('tx')"><span class="tab-label" data-tab="tx">Tx</span></button>
-  <button id="tabDdx" onclick="switchTab('ddx')"><span class="tab-label" data-tab="ddx">ER/DDx</span></button>
+  <button id="tabTx" onclick="switchTab('tx')"><span class="tab-label" data-tab="tx">Treatment</span></button>
+  <button id="tabDdx" onclick="switchTab('ddx')"><span class="tab-label" data-tab="ddx">ER</span></button>
   <button id="tabPapers" onclick="switchTab('papers')"><span class="tab-label" data-tab="papers">Papers</span></button>
   <button id="tabGallery" onclick="switchTab('gallery')"><span class="tab-label" data-tab="gallery">CR</span></button>
   <button id="tabStudy" onclick="switchTab('study')"><span class="tab-label" data-tab="study">CT</span></button>
@@ -724,7 +749,7 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
   <section id="viewQuickmemo" style="display:none">
     <h2 style="font-size:18px;margin:0 0 6px">Sticky</h2>
     <p class="hint">日付・ID・病名・名前をすぐに記録。保存した項目は下の一覧で直接編集できます。</p>
-    <form id="quickMemoForm" onsubmit="event.preventDefault();addQuickMemo()" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+    <form id="quickMemoForm" onsubmit="event.preventDefault();addQuickMemo()">
       <label>日付<input id="quickMemoDate" type="date" required></label>
       <label>ID<input id="quickMemoPid" type="text" placeholder="ID" autocomplete="off"></label>
       <label>病名<input id="quickMemoDx" type="text" placeholder="病名" autocomplete="off"></label>
@@ -1635,7 +1660,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.73.1';
+const APP_VERSION = 'v2.73.2';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -1927,7 +1952,7 @@ function groupMgmtRemove(tab, i){
 
 /* ---------- タブ名のカスタマイズ ---------- */
 const TAB_ORDER=['ward','plans','cases','notes','tx','ddx','papers','gallery','study','img','safety','memo','quickmemo','learning','quick'];
-const TAB_DEFAULT={quick:'Search',learning:'Learning',quickmemo:'Sticky',memo:'Memo',plans:'Plan',cases:'Case',notes:'Note',tx:'Tx',ddx:'ER/DDx',papers:'Papers',gallery:'CR',study:'CT',img:'CT/DDx',safety:'Safety',ward:'Ward'};
+const TAB_DEFAULT={quick:'Search',learning:'Learning',quickmemo:'Sticky',memo:'Memo',plans:'Plan',cases:'Case',notes:'Note',tx:'Treatment',ddx:'ER',papers:'Papers',gallery:'CR',study:'CT',img:'CT/DDx',safety:'Safety',ward:'Ward'};
 function tabLabelRecord(){
   let r=state.meta.find(m=>m.id==='tabLabels');
   if(!r){ r={id:'tabLabels', map:{}, updatedAt:now()}; state.meta.push(r); }
@@ -1937,6 +1962,7 @@ function tabLabelRecord(){
 function tabLabel(tab){
   const r=tabLabelRecord();
   const label=String(r.map[tab]||'').trim();
+  if((tab==='tx'&&label==='Tx')||(tab==='ddx'&&label==='ER/DDx'))return TAB_DEFAULT[tab];
   return label&&/^[\x20-\x7e]+$/.test(label)&&/[a-z]/i.test(label)?label:(TAB_DEFAULT[tab]||tab);
 }
 function applyTabLabels(){
@@ -2095,16 +2121,16 @@ function renderQuickMemo(){
   records.forEach(record=>{if(record.pid&&!record.idPrefix){ensureIdPrefix(record);record.updatedAt=now();addedPrefix=true;}});
   if(addedPrefix)persistQuickMemo();
   const wrap=document.createElement('div');wrap.className='dtable-wrap';
-  const table=document.createElement('table');table.className='dtable';
-  table.style.cssText='min-width:800px;table-layout:fixed';
+  const table=document.createElement('table');table.className='dtable sticky-table';
   const head=document.createElement('thead'),header=document.createElement('tr');
-  ['日付','ID','病名','名前','操作'].forEach((title,i)=>{const th=document.createElement('th');th.textContent=title;th.style.width=['18%','22%','28%','20%','12%'][i];header.append(th);});
+  ['日付','ID','病名','名前','操作'].forEach((title,i)=>{const th=document.createElement('th');th.textContent=title;th.style.width=['144px','136px','','120px','70px'][i];header.append(th);});
   head.append(header);table.append(head);
   const body=document.createElement('tbody');table.append(body);wrap.append(table);list.append(wrap);
   records.forEach(record=>{
     const row=document.createElement('tr');
     for(const [key,title] of [['date','日付'],['pid','ID'],['dx','病名'],['name','名前']]){
       const cell=document.createElement('td'),input=document.createElement('input');
+      cell.setAttribute('data-label',title);
       input.setAttribute('aria-label',title);
       input.type=key==='date'?'date':'text';input.value=key==='pid'?displayPid(record):(record[key]||'');input.autocomplete='off';input.style.cssText='width:100%;min-width:0';
       if(key==='pid'){
@@ -3327,26 +3353,10 @@ function bulkDelete(kind){
   arr.forEach(e=>{ if(s.has(e.id)){ e.deleted=true; e.updatedAt=now(); } });
   s.clear(); saveState(); _reRenderKind(kind); toast('削除しました');
 }
-// 選択列つきテーブル。rowsは既存の "<tr onclick=...>...</tr>" 文字列、idsは各行のid
+// Readable list rows. Deletion remains in each record's existing editor.
 function dtableSel(kind, headers, rows, ids){
-  const s=selSet(kind);
-  const allChecked=ids.length&&ids.every(id=>s.has(id));
-  const bar=`<div class="sel-bar">
-    <label class="sel-all"><input type="checkbox" ${allChecked?'checked':''} onclick="selAll('${jsAttr(kind)}',${JSON.stringify(ids).replace(/"/g,'&quot;')})"> 全選択</label>
-    <span class="sel-count">${s.size?s.size+'件選択中':''}</span>
-    <button class="btn danger sel-del" ${s.size?'':'disabled'} onclick="bulkDelete('${jsAttr(kind)}')">🗑 選択を削除</button>
-  </div>`;
-  if(!rows.length) return bar+'<div class="empty">まだありません。＋で追加。</div>';
-  // 各<tr ...>の直後にチェックボックスのtdを差し込む
-  const body=rows.map((tr,idx)=>{
-    const id=ids[idx];
-    const checked=s.has(id)?'checked':'';
-    const cell=`<td class="sel-cell" onclick="event.stopPropagation()"><input type="checkbox" ${checked} onclick="toggleSel('${jsAttr(kind)}','${jsAttr(id)}',event)"></td>`;
-    let out=tr.replace(/^(\s*<tr[^>]*>)/, `$1${cell}`);
-    if(s.has(id)) out=out.replace(/^(\s*<tr)/, `$1 class="row-sel"`);
-    return out;
-  }).join('');
-  return bar+`<div class="dtable-wrap"><table class="dtable"><thead><tr><th class="sel-cell"></th>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  if(!rows.length)return '<div class="empty">まだありません。＋で追加。</div>';
+  return `<div class="dtable-wrap"><table class="dtable"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 function toggleTag(i){
   const t=(window._tagList||[])[i]; if(t===undefined) return;
@@ -5287,6 +5297,22 @@ function installMedicineSwipe(){
 }
 
 installMedicineSwipe();
+// iOS owns the keyboard accessory bar. Keep app navigation clear of its viewport.
+function installMobileInputLayout(){
+  const viewport=window.visualViewport;if(!viewport)return;
+  let fullHeight=Math.max(window.innerHeight,viewport.height),width=window.innerWidth;
+  const update=()=>{
+    const focused=document.activeElement?.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]),[contenteditable="true"]');
+    if(width!==window.innerWidth){width=window.innerWidth;fullHeight=Math.max(window.innerHeight,viewport.height);}
+    if(!focused)fullHeight=Math.max(window.innerHeight,viewport.height);
+    const keyboard=width<=700&&focused&&viewport.scale<1.1&&Math.max(fullHeight,document.documentElement.clientHeight)-viewport.height>120;
+    document.documentElement.classList.toggle('mobile-input-open',!!keyboard);
+  };
+  viewport.addEventListener('resize',update);window.addEventListener('resize',update);
+  document.addEventListener('focusin',update);document.addEventListener('focusout',()=>requestAnimationFrame(update));
+  update();
+}
+installMobileInputLayout();
 
 // 起動時に他端末の変更を取り込む
 autoPull();
