@@ -681,9 +681,11 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 .learning-session-group{padding:0;border:0}.learning-session-group summary{border-bottom:1px solid var(--line)}
 #viewLearning .learning-short-row{min-height:54px}
 #learningCongressName,#learningCongressYear,#learningCongressId,#learningCongressArea{font-size:16px;min-height:44px}
-/* Sticky: spaced labels and compact fields; two columns fit phone screens. */
-#quickMemoForm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;align-items:end;margin:18px 0 14px;max-width:760px}
-#quickMemoForm label{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:13px;color:var(--ink-soft)}
+/* Sticky retains inline labels and a horizontal table, with compact fields. */
+#quickMemoForm{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0 14px;max-width:760px}
+#quickMemoForm label{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:12px;flex:1 1 260px;min-width:0;font-size:13px;color:var(--ink-soft)}
+#quickMemoForm label:first-child{flex:0 1 190px}
+#quickMemoDate{max-width:128px}
 #quickMemoForm input,#quickMemoList input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 #quickMemoForm input[type=date],#quickMemoList input[type=date]{text-align:left;-webkit-appearance:none;appearance:none}
 #quickMemoForm input::-webkit-date-and-time-value,#quickMemoList input::-webkit-date-and-time-value{text-align:left}
@@ -693,16 +695,7 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 #quickMemoList tr{cursor:default}
 #quickMemoList td:last-child .btn{min-height:44px;padding:8px}
 @media(max-width:700px){
- #quickMemoForm{grid-template-columns:repeat(2,minmax(0,1fr))}
- #quickMemoForm label:nth-child(-n+2) input{max-width:128px}
- #quickMemoList table.sticky-table,#quickMemoList tbody{display:block;min-width:0;width:100%}
- #quickMemoList thead{display:none}
- #quickMemoList tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:12px;border-bottom:1px solid var(--line)}
- #quickMemoList tbody tr:last-child{border-bottom:0}
- #quickMemoList td{display:block;min-width:0;padding:0;border:0}
- #quickMemoList td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--ink-soft);margin-bottom:5px}
- #quickMemoList td:nth-child(-n+2) input{max-width:128px}
- #quickMemoList td:last-child{grid-column:1/-1;justify-self:end}
+ #quickMemoForm label,#quickMemoForm label:first-child{flex-basis:100%}
  input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}
  html.mobile-input-open .primary-nav,html.mobile-input-open .fab{visibility:hidden;pointer-events:none}
 }
@@ -1660,7 +1653,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.73.2';
+const APP_VERSION = 'v2.73.3';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
