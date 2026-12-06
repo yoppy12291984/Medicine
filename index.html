@@ -345,18 +345,22 @@ table.dtable .t-date{color:var(--ink-soft);font-size:12px;white-space:nowrap}
 table.dtable .t-tags{display:flex;flex-wrap:wrap;gap:3px}
 table.dtable .t-tags span{font-size:10.5px;color:var(--ink-soft);background:var(--paper);border-radius:4px;padding:1px 6px}
 table.dtable .t-conf{white-space:nowrap}
-/* 論文は本文の読みやすさを優先。狭い画面では列を潰さず横スクロール。 */
-#paperTable table.dtable{table-layout:fixed;min-width:1100px}
-#paperTable .dtable th:nth-child(1){width:3%}
-#paperTable .dtable th:nth-child(2){width:26%}
-#paperTable .dtable th:nth-child(3){width:8%}
-#paperTable .dtable th:nth-child(4){width:18%}
-#paperTable .dtable th:nth-child(5){width:8%}
-#paperTable .dtable th:nth-child(6){width:28%}
-#paperTable .dtable th:nth-child(7){width:9%}
-#paperTable table.dtable td{vertical-align:top;white-space:normal;overflow-wrap:anywhere;line-height:1.65}
-#paperTable table.dtable .t-title{max-width:none}
-#paperTable table.dtable .stamp{position:static;display:inline-block;white-space:normal;line-height:1.4;padding:4px 6px}
+/* Papers・CR・CTはタイトルを広く取り、補足情報は下段にまとめる。 */
+#paperTable table.dtable,#galleryTable table.dtable,#studyTable table.dtable{table-layout:fixed;min-width:0}
+#paperTable .sel-cell,#galleryTable .sel-cell,#studyTable .sel-cell{width:44px}
+#paperTable .t-title,#galleryTable .t-title,#studyTable .t-title{max-width:none;padding:0}
+#paperGrid,#galleryGrid,#studyGrid{grid-template-columns:1fr;gap:8px}
+.compact-resource{display:block;width:100%;min-height:56px;padding:12px 16px;text-align:left;line-height:1.5}
+.compact-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal;font-size:16px;font-weight:700}
+.compact-meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:12px;font-weight:400;color:var(--ink-soft);overflow-wrap:anywhere}
+.compact-meta>span{min-width:0}
+.dtable .compact-resource{border:0;background:transparent;padding:12px}
+.compact-resource:focus-visible{outline:2px solid var(--pine);outline-offset:-3px}
+.resource-filters{margin-bottom:12px}
+.resource-filters>summary{cursor:pointer;color:var(--ink-soft);min-height:44px;padding:10px 0;font-size:13px}
+.resource-filter-state{margin-left:8px;color:var(--pine);font-weight:700}
+#viewPapers>.filter-bar input[type=search],#viewGallery>.filter-bar input[type=search],#viewStudy>.filter-bar input[type=search]{min-width:0;min-height:44px}
+#paperViewToggle,#galleryViewToggle,#studyViewToggle{min-height:44px;flex-shrink:0}
 .case-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;box-shadow:var(--shadow);cursor:pointer}
 .case-card:hover{border-color:var(--pine)}
 #caseGrid{grid-template-columns:1fr;gap:8px}
@@ -783,16 +787,21 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
   <section id="viewPapers" style="display:none">
     <div class="filter-bar">
       <input type="search" id="paperSearch" placeholder="論文を検索(タイトル・結論・タグ)" oninput="renderPapers()">
+      <button class="icon-btn" id="paperViewToggle" onclick="toggleView('paper')">⊞ 表</button>
+    </div>
+    <details class="resource-filters" id="paperFilters">
+      <summary>絞り込み<span class="resource-filter-state" id="paperFilterState"></span></summary>
+      <div class="filter-bar">
       <select id="paperStatusFilter" onchange="renderPapers()">
         <option value="">全ステータス</option>
         <option value="unread">未読</option>
         <option value="read">読了</option>
         <option value="jc">抄読会候補</option>
       </select>
-      <button class="icon-btn" id="paperViewToggle" onclick="toggleView('paper')">⊞ 表</button>
-    </div>
+      </div>
     <div class="tag-chips" id="paperGroupChips"></div>
     <div class="tag-chips" id="paperChips"></div>
+    </details>
     <div class="case-grid" id="paperGrid"></div>
     <div id="paperTable" style="display:none"></div>
   </section>
@@ -801,12 +810,17 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
   <section id="viewGallery" style="display:none">
     <div class="filter-bar">
       <input type="search" id="gallerySearch" placeholder="画像症例集を検索(所見・診断・タグ)" oninput="renderGallery()">
-      <select id="galleryModalityFilter" onchange="renderGallery()"><option value="">全モダリティ</option></select>
       <button class="icon-btn" id="galleryViewToggle" onclick="toggleView('gallery')">⊞ 表</button>
     </div>
-    <div class="hint" style="margin:-4px 0 8px">研修医に見せる典型例の画像集。所見を教えるためのラベル集です。</div>
+    <details class="resource-filters" id="galleryFilters">
+      <summary>絞り込み<span class="resource-filter-state" id="galleryFilterState"></span></summary>
+      <div class="filter-bar">
+      <select id="galleryModalityFilter" onchange="renderGallery()"><option value="">全モダリティ</option></select>
+      </div>
     <div class="tag-chips" id="galleryGroupChips"></div>
     <div class="tag-chips" id="galleryChips"></div>
+    <div class="hint" style="margin:-4px 0 8px">研修医に見せる典型例の画像集。所見を教えるためのラベル集です。</div>
+    </details>
     <div class="case-grid" id="galleryGrid"></div>
     <div id="galleryTable" style="display:none"></div>
   </section>
@@ -815,12 +829,17 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
   <section id="viewStudy" style="display:none">
     <div class="filter-bar">
       <input type="search" id="studySearch" placeholder="勉強用の画像を検索(所見・診断・タグ)" oninput="renderStudy()">
-      <select id="studyModalityFilter" onchange="renderStudy()"><option value="">全モダリティ</option></select>
       <button class="icon-btn" id="studyViewToggle" onclick="toggleView('study')">⊞ 表</button>
     </div>
-    <div class="hint" style="margin:-4px 0 8px">自分の勉強用にストックする画像。教科書的に見返すためのものです。</div>
+    <details class="resource-filters" id="studyFilters">
+      <summary>絞り込み<span class="resource-filter-state" id="studyFilterState"></span></summary>
+      <div class="filter-bar">
+      <select id="studyModalityFilter" onchange="renderStudy()"><option value="">全モダリティ</option></select>
+      </div>
     <div class="tag-chips" id="studyGroupChips"></div>
     <div class="tag-chips" id="studyChips"></div>
+    <div class="hint" style="margin:-4px 0 8px">自分の勉強用にストックする画像。教科書的に見返すためのものです。</div>
+    </details>
     <div class="case-grid" id="studyGrid"></div>
     <div id="studyTable" style="display:none"></div>
   </section>
@@ -1516,7 +1535,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",tabs:[{"id":"ward","selec
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.72.2';
+const APP_VERSION = 'v2.72.3';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -3598,6 +3617,7 @@ function renderPapers(){
   $('paperChips').innerHTML=tags.map((t,i)=>`<button class="chip ${activePaperTags.has(t)?'on':''}" onclick="togglePaperTag(${i})">${esc(t)}</button>`).join('');
   const q=$('paperSearch').value.trim().toLowerCase();
   const sf=$('paperStatusFilter').value;
+  $('paperFilterState').textContent=(gf||sf||activePaperTags.size)?'適用中':'';
   const list=livePapers().filter(p=>{
     if(gf&&!entGroups(p).includes(gf)) return false;
     if(sf&&p.status!==sf) return false;
@@ -3612,31 +3632,12 @@ function renderPapers(){
     return (b.updatedAt||'')>(a.updatedAt||'')?1:-1;
   });
   const cardView=applyViewMode('paper','paperGrid','paperTable','paperViewToggle');
+  const paperButton=p=>`<button type="button" class="compact-resource ${cardView?'case-card':''} ${cardView&&p.star?'pinned':''}" onclick="openPaperDetail('${jsAttr(p.id)}')"><span class="compact-title">${esc(p.title||'名称未登録')}</span></button>`;
   if(cardView){
-  $('paperGrid').innerHTML=list.map(p=>`
-    <div class="case-card ${p.star?'pinned':''}" onclick="openPaperDetail('${jsAttr(p.id)}')">
-      <button class="pin-btn card-pin ${p.star?'on':''}" onclick="event.stopPropagation();togglePaperStar('${jsAttr(p.id)}')" title="スター">★</button>
-      <div class="card-top">
-        <div class="cat" style="color:var(--gold)">📄 論文</div>
-        <div class="spacer"></div>
-        ${entGroups(p).length?`<div class="kind-badge kind-conf">${esc(entGroups(p)[0])}</div>`:''}
-        ${p.status?`<div class="stamp ${PAPER_STATUS_CLASS[p.status]||'st-0'}">${PAPER_STATUS_LABEL[p.status]||''}</div>`:''}
-      </div>
-      <div class="title" style="padding-right:24px">${esc(p.title)}</div>
-      ${p.citation?`<div class="pid">${esc(p.citation)}</div>`:''}
-      ${p.conclusion?`<div class="point">💡 ${esc(p.conclusion)}</div>`:''}
-      <div class="tags" style="margin-top:6px">${(p.tags||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div>
-    </div>`).join('')||'<div class="empty">論文はまだありません。＋で追加。</div>';
+    $('paperGrid').innerHTML=list.map(paperButton).join('')||'<div class="empty">該当する論文はありません。</div>';
   }else{
-    const rows=list.map(p=>`<tr onclick="openPaperDetail('${jsAttr(p.id)}')">
-      <td class="t-title">${p.star?'★ ':''}${esc(p.title)}</td>
-      <td class="t-cat">${entGroups(p).length?esc(entGroups(p)[0]):''}</td>
-      <td class="t-date">${esc(p.citation||'')}</td>
-      <td>${p.status?`<span class="stamp ${PAPER_STATUS_CLASS[p.status]||'st-0'}">${PAPER_STATUS_LABEL[p.status]||''}</span>`:''}</td>
-      <td class="t-title">${esc(p.conclusion||'')}</td>
-      <td><div class="t-tags">${(p.tags||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div></td>
-    </tr>`);
-    $('paperTable').innerHTML=dtableSel('papers',['タイトル','グループ','書誌','状態','一言結論','タグ'],rows,list.map(p=>p.id));
+    const rows=list.map(p=>`<tr><td class="t-title">${paperButton(p)}</td></tr>`);
+    $('paperTable').innerHTML=dtableSel('papers',['タイトル'],rows,list.map(p=>p.id));
   }
 }
 function togglePaperTag(i){
@@ -3702,6 +3703,7 @@ function openPaperDetail(id){
     <div class="detail-head"><div class="t">
       <div class="cat" style="color:var(--gold)">📄 論文 ${p.status?`<span class="conf ${PAPER_STATUS_CLASS[p.status]==='st-1'?'confirmed':PAPER_STATUS_CLASS[p.status]==='st-2'?'review':''}">${PAPER_STATUS_LABEL[p.status]}</span>`:''}</div>
       <h3>${esc(p.title)}</h3>
+      ${entGroups(p).length?`<div style="font-size:12.5px;color:var(--ink-soft)">グループ: ${entGroups(p).map(g=>esc(g)).join(" ／ ")}</div>`:""}
       ${p.citation?`<div style="font-size:12.5px;color:var(--ink-soft)">${esc(p.citation)}</div>`:''}
       <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${(p.tags||[]).map(x=>`<span style="font-size:11px;color:var(--ink-soft);background:var(--paper);border-radius:4px;padding:1px 6px">${esc(x)}</span>`).join('')}</div>
     </div>
@@ -3751,6 +3753,8 @@ function renderImages(cfg){
   const activeSet=cfg.getActive();
   const filtered=new Set([...activeSet].filter(t=>tags.includes(t))); cfg.setActive(filtered);
   $(cfg.chips).innerHTML=tags.map((t,i)=>`<button class="chip ${filtered.has(t)?'on':''}" onclick="${cfg.toggleFn}(${i})">${esc(t)}</button>`).join('');
+  const filterState=$(cfg.mode+'FilterState');
+  if(filterState) filterState.textContent=(gf||curM||filtered.size)?'適用中':'';
   const q=$(cfg.search).value.trim().toLowerCase();
   const list=imagesOf(cfg.use).filter(im=>{
     if(gf&&!entGroups(im).includes(gf)) return false;
@@ -3763,6 +3767,18 @@ function renderImages(cfg){
     return true;
   }).sort((a,b)=>(b.updatedAt||'')>(a.updatedAt||'')?1:-1);
   const cardView=applyViewMode(cfg.mode,cfg.grid,cfg.table,cfg.toggle);
+  // CR and CT show only their requested fields. CT/DDx keeps its existing layout.
+  if(cfg.mode==='gallery'||cfg.mode==='study'){
+    const showDate=cfg.mode==='gallery';
+    const imageButton=im=>`<button type="button" class="compact-resource ${cardView?'case-card':''}" onclick="openImgDetail('${jsAttr(im.id)}')"><span class="compact-title">${esc(im.title||'名称未登録')}</span><span class="compact-meta"><span>ID: ${im.pid?esc(displayPid(im)):'未登録'}</span>${showDate?`<span>日付: ${im.encounter?esc(fmtDate(im.encounter)):'未登録'}</span>`:''}</span></button>`;
+    if(cardView){
+      $(cfg.grid).innerHTML=list.map(imageButton).join('')||`<div class="empty">${cfg.emptyMsg}</div>`;
+    }else{
+      const rows=list.map(im=>`<tr><td class="t-title">${imageButton(im)}</td></tr>`);
+      $(cfg.table).innerHTML=dtableSel('images',[showDate?'タイトル / ID / 日付':'タイトル / ID'],rows,list.map(im=>im.id));
+    }
+    return;
+  }
   const accent = cfg.use==='typical' ? 'var(--amber)' : 'var(--pine)';
   if(cardView){
     $(cfg.grid).innerHTML=list.map(im=>`
@@ -3884,6 +3900,7 @@ function openImgDetail(id){
     <div class="detail-head"><div class="t">
       <div class="cat" style="color:var(--pine)">🖼 ${esc(im.modality||'画像')} ／ ${IMG_USE_LABEL[im.use]||''}${im.difficulty?' ／ '+'★'.repeat(im.difficulty):''}</div>
       <h3>${esc(im.title)}</h3>
+      ${entGroups(im).length?`<div style="font-size:12.5px;color:var(--ink-soft)">グループ: ${entGroups(im).map(g=>esc(g)).join(" ／ ")}</div>`:""}
       ${im.region?`<div style="font-size:12.5px;color:var(--ink-soft)">部位: ${esc(im.region)}</div>`:''}
       ${demoStr(im)?`<div style="font-size:12.5px;color:var(--ink-soft)">🧑 ${demoStr(im)}</div>`:''}
       ${im.pid?`<div style="font-size:12.5px;color:var(--ink-soft)">🪪 ${esc(displayPid(im))}</div>`:''}
