@@ -611,6 +611,52 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
 #ddxTable .t-title{max-width:none;padding:0}
 #viewDdx>.filter-bar input[type=search]{min-width:0;min-height:44px}
 #ddxViewToggle{min-height:44px;flex-shrink:0}
+
+/* Five workspaces with context-specific tabs, matching the Invnote navigation pattern. */
+:root{--nav-accent:#3d6f9f;--primary-nav-height:72px}
+html[data-theme="dark"]{--paper:#101619;--surface:#1b2228;--ink:#e2e6eb;--ink-soft:#9aa5b4;--line:#2c353f;--nav-accent:#7da3d3}
+#legacyTabs{display:none!important}
+header{background:var(--paper)}
+.header-actions{display:flex;gap:6px;flex-shrink:0}
+header .header-actions .icon-btn{width:44px;height:44px;padding:0;border-radius:3px;background:var(--surface)}
+.header-actions svg{width:21px;height:21px;display:block}
+#syncBtn{font-size:0}
+#syncBtn::before{content:"";display:block;width:21px;height:21px;background:currentColor;mask:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%207v5h-5M4%2017v-5h5M5.6%207a7%207%200%200%201%2011.6-2L20%208M4%2016l2.8%203A7%207%200%200%200%2018.4%2017%22%2F%3E%3C%2Fsvg%3E') center/contain no-repeat;-webkit-mask:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%207v5h-5M4%2017v-5h5M5.6%207a7%207%200%200%201%2011.6-2L20%208M4%2016l2.8%203A7%207%200%200%200%2018.4%2017%22%2F%3E%3C%2Fsvg%3E') center/contain no-repeat}
+#syncBtn.syncing::before{animation:med-sync-spin 1s linear infinite}
+@keyframes med-sync-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#syncBtn.syncing::before{animation:none}}
+.workspace-tabs{position:sticky;top:var(--med-header-height,69px);z-index:40;background:var(--paper);padding:0 14px}
+.workspace-row{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.workspace-row::-webkit-scrollbar{display:none}
+.workspace-row button{flex:0 0 auto;min-height:44px;padding:10px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-soft);font:500 13.5px/1.4 system-ui,sans-serif;white-space:nowrap}
+.workspace-row button.active{color:var(--ink);font-weight:650;border-bottom-color:var(--nav-accent)}
+.workspace-row.image-row{padding-left:6px}
+.primary-nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;gap:0;z-index:55;padding:6px max(4px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--paper)}
+.primary-nav button{flex:1;max-width:180px;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:var(--ink-soft);font:500 11px/1.2 system-ui,sans-serif}
+.primary-nav svg{width:22px;height:22px;display:block}
+.primary-nav button.active{color:var(--nav-accent)}
+.primary-nav button:focus-visible,.workspace-row button:focus-visible{outline:2px solid var(--nav-accent);outline-offset:-3px}
+main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
+.fab{bottom:calc(var(--primary-nav-height) + 16px)}
+.toast{bottom:calc(var(--primary-nav-height) + 80px)}
+.quick-heading{font-size:18px;margin:2px 0 6px}
+.quick-search-box{display:flex;gap:8px;margin:16px 0 8px}
+#quickSearch{flex:1;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:16px}
+.quick-scopes{display:flex;gap:4px;overflow-x:auto;margin-bottom:14px}
+.quick-scopes button{min-height:44px;padding:8px 12px;background:none;border:0;border-bottom:2px solid transparent;color:var(--ink-soft);font-size:13px}
+.quick-scopes button.active{border-bottom-color:var(--nav-accent);color:var(--ink)}
+.quick-result{display:block;width:100%;padding:12px 14px;margin:8px 0;background:var(--surface);border:1px solid var(--line);border-radius:6px;text-align:left;min-height:56px}
+.quick-result-source{display:block;font-size:11px;color:var(--nav-accent);margin-bottom:4px}
+.sticky-capture{max-width:420px}
+.sticky-capture-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sticky-capture-head h2{font-size:18px}
+.sticky-capture-head button{min-width:44px;min-height:44px}
+.sticky-capture input{font-size:16px;min-height:48px}
+#stickyCaptureOverlay{z-index:130}
+#stickyCaptureOverlay .modal-actions button{min-height:48px;min-width:100px}
+#stickyDiscardConfirm{padding:12px;border:1px solid var(--amber);border-radius:6px;margin-top:12px}
+@media(max-width:700px){header{grid-template-columns:minmax(74px,1fr) auto;gap:4px;padding:8px}header .header-actions{grid-column:2;grid-row:1;gap:4px}header .sync-status{grid-column:1/-1;grid-row:2}.workspace-tabs{padding:0 8px}}
+@media(max-width:355px){header{grid-template-columns:1fr auto}header .app-title{grid-column:1;grid-row:1}header .sync-status{grid-column:2;grid-row:1}header .header-actions{grid-column:1/-1;grid-row:2;justify-content:flex-end;gap:8px}.primary-nav button{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -619,13 +665,16 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
   <div class="app-title"><span class="app-name">Med OS</span><span class="ver-badge" id="verBadge" onclick="openSettings()"></span></div>
   <div class="header-spacer"></div>
   <div class="sync-status" id="syncStatus" role="status" aria-live="polite">未同期</div>
-  <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="テーマ切替"></button>
-  <button class="icon-btn" onclick="openImport()">Import</button>
-  <button class="icon-btn" id="syncBtn" onclick="syncNow()">Sync</button>
-  <button class="icon-btn" id="settingsBtn" onclick="openSettings()" aria-label="設定" title="設定">⚙</button>
+  <div class="header-actions">
+    <button class="icon-btn" id="stickyCaptureBtn" onclick="openStickyCapture()" aria-label="Quick Sticky" title="Quick Sticky"></button>
+    <button class="icon-btn" id="syncBtn" onclick="syncNow()" aria-label="Sync" title="Sync">Sync</button>
+    <button class="icon-btn" id="importHeaderBtn" onclick="openImport()" aria-label="Import" title="Import"></button>
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Theme" title="Theme"></button>
+    <button class="icon-btn" id="settingsBtn" onclick="openSettings()" aria-label="Settings" title="Settings"></button>
+  </div>
 </header>
 
-<nav class="tabs">
+<nav class="tabs" id="legacyTabs" aria-hidden="true">
   <button id="tabWard" class="active" onclick="switchTab('ward')"><span class="tab-label" data-tab="ward">Ward</span></button>
   <button id="tabPlans" onclick="switchTab('plans')"><span class="tab-label" data-tab="plans">Plan</span></button>
   <button id="tabCases" onclick="switchTab('cases')"><span class="tab-label" data-tab="cases">Case</span></button>
@@ -640,9 +689,13 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
 <button id="tabMemo" onclick="switchTab('memo')"><span class="tab-label" data-tab="memo">Memo</span></button>
 <button id="tabQuickmemo" onclick="switchTab('quickmemo')"><span class="tab-label" data-tab="quickmemo">Sticky</span></button>
 <button id="tabLearning" onclick="switchTab('learning')"><span class="tab-label" data-tab="learning">Learning</span></button>
+  <button id="tabQuick" onclick="switchTab('quick')"><span class="tab-label" data-tab="quick">Search</span></button>
 </nav>
+<nav id="workspaceTabs" class="workspace-tabs" aria-label="Section navigation"></nav>
+<nav id="primaryNav" class="primary-nav" aria-label="Main navigation"></nav>
 
 <main>
+  <section id="viewQuick" style="display:none" aria-label="Quick clinical search"><h2 class="quick-heading">Quick Search</h2><p class="hint">保存済みの治療・薬剤・救急対応と、過去の患者記録を検索します。</p><div class="quick-search-box"><input type="search" id="quickSearch" autocomplete="off" aria-label="Search treatments or patient records" placeholder="薬剤・症状・病名・患者ID" oninput="if(!event.isComposing)renderQuickSearch()" oncompositionend="renderQuickSearch()"><button type="button" class="btn" onclick="clearQuickSearch()">Clear</button></div><div id="quickScopes" class="quick-scopes" aria-label="Search scope"></div><div id="quickResults" aria-live="polite"></div></section>
   <section id="viewLearning" style="display:none" aria-label="Learning"></section>
   <section id="viewQuickmemo" style="display:none">
     <h2 style="font-size:18px;margin:0 0 6px">Sticky</h2>
@@ -1410,6 +1463,17 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
 </div>
 
 <!-- ===== settings modal ===== -->
+<div class="overlay" id="stickyCaptureOverlay">
+  <form class="modal sticky-capture" onsubmit="event.preventDefault();saveStickyCapture()" aria-label="Quick Sticky">
+    <div class="sticky-capture-head"><h2>Quick Sticky</h2><button type="button" class="icon-btn" aria-label="Close Quick Sticky" onclick="requestStickyClose()">✕</button></div>
+    <p class="hint">電話・相談のメモ <span id="stickyCaptureDate"></span></p>
+    <div class="form-row"><label for="stickyCaptureName">Name</label><input type="text" id="stickyCaptureName" autocomplete="off" placeholder="名前"></div>
+    <div class="form-row"><label for="stickyCapturePid">ID</label><input type="text" id="stickyCapturePid" autocomplete="off" placeholder="患者ID"></div>
+    <p id="stickyCaptureError" class="hint" role="status"></p>
+    <div id="stickyDiscardConfirm" hidden><p>入力を保存せず閉じますか？</p><button type="button" class="btn" onclick="$('stickyDiscardConfirm').hidden=true;$('stickyCaptureName').focus()">Keep editing</button> <button type="button" class="btn" onclick="discardStickyCapture()">Discard</button></div>
+    <div class="modal-actions"><button type="submit" class="btn primary">Save</button></div>
+  </form>
+</div>
 <div class="overlay" id="settingsOverlay">
   <div class="modal">
     <h3>設定 <span class="hint" id="settingsVer" style="margin:0;font-weight:500"></span></h3>
@@ -1466,7 +1530,7 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
     <div class="form-row">
       <label>タブの並び替え・名前変更</label>
       <div id="tabLabelList"></div>
-      <div class="hint">▲▼でタブの順番を入れ替え、右の欄で表示名を変えられます。空欄で既定名に戻ります。変更は全端末に同期されます。</div>
+      <div class="hint">▲▼の並び順は同じ領域内のサブタブに反映します。表示名は英語で指定でき、空欄・日本語の旧設定は既定の英語名で表示します。保存済みの名称は削除しません。変更は全端末に同期されます。</div>
     </div>
     <div class="form-row">
       <label>病棟「検査を予定」ボタンの管理</label>
@@ -1515,7 +1579,7 @@ function createTabPreferences(cfg){
  const section=document.createElement('section');section.id='app-tab-preferences';section.style.cssText='margin:20px 0;padding:16px 0;border-top:1px solid var(--line,#ccdcd5)';
  const el=(tag,value)=>{const e=document.createElement(tag);if(value)e.textContent=value;return e;};
  function persist(){try{localStorage.setItem(key,JSON.stringify(prefs));return true;}catch(_){return false;}}
- function apply(){cfg.tabs.forEach(t=>{const b=document.querySelector(t.selector);if(b)b.style.display=visible().includes(t.id)?'':'none';});}
+ function apply(){cfg.tabs.forEach(t=>{const b=document.querySelector(t.selector);if(b)b.style.display=visible().includes(t.id)?'':'none';});if(cfg.navigationChanged)cfg.navigationChanged();}
  function render(){
   section.replaceChildren(el('h3','タブと起動時の画面'));
   const note=el('p','表示と起動先は、この端末に自動保存されます。非表示にしても記録は残ります。');note.style.cssText='font-size:13px;line-height:1.7';section.append(note);
@@ -1542,12 +1606,12 @@ function createTabPreferences(cfg){
  return {visible,initial,apply,mount,boot};
 }
 
-const appTabPrefs=createTabPreferences({app:"Medicine",tabs:[{"id":"ward","selector":"#tabWard","label":"ward"},{"id":"plans","selector":"#tabPlans","label":"plans"},{"id":"cases","selector":"#tabCases","label":"cases"},{"id":"notes","selector":"#tabNotes","label":"notes"},{"id":"tx","selector":"#tabTx","label":"tx"},{"id":"ddx","selector":"#tabDdx","label":"ddx"},{"id":"papers","selector":"#tabPapers","label":"papers"},{"id":"gallery","selector":"#tabGallery","label":"gallery"},{"id":"study","selector":"#tabStudy","label":"study"},{"id":"img","selector":"#tabImg","label":"img"},{"id":"safety","selector":"#tabSafety","label":"safety"},{"id":"memo","selector":"#tabMemo","label":"Memo"},{"id":"quickmemo","selector":"#tabQuickmemo","label":"Sticky"},{"id":"learning","selector":"#tabLearning","label":"Learning"}],host:"#settingsOverlay .modal",default:"ward",current(){return activeTab;},go(id){switchTab(id);}});
+const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){renderMedNavigation();},tabs:[{"id":"quick","selector":"#tabQuick","label":"Search"},{"id":"ward","selector":"#tabWard","label":"ward"},{"id":"plans","selector":"#tabPlans","label":"plans"},{"id":"cases","selector":"#tabCases","label":"cases"},{"id":"notes","selector":"#tabNotes","label":"notes"},{"id":"tx","selector":"#tabTx","label":"tx"},{"id":"ddx","selector":"#tabDdx","label":"ddx"},{"id":"papers","selector":"#tabPapers","label":"papers"},{"id":"gallery","selector":"#tabGallery","label":"gallery"},{"id":"study","selector":"#tabStudy","label":"study"},{"id":"img","selector":"#tabImg","label":"img"},{"id":"safety","selector":"#tabSafety","label":"safety"},{"id":"memo","selector":"#tabMemo","label":"Memo"},{"id":"quickmemo","selector":"#tabQuickmemo","label":"Sticky"},{"id":"learning","selector":"#tabLearning","label":"Learning"}],host:"#settingsOverlay .modal",default:"ward",current(){return activeTab;},go(id){switchTab(id);}});
 
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.72.4';
+const APP_VERSION = 'v2.73.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -1838,8 +1902,8 @@ function groupMgmtRemove(tab, i){
 }
 
 /* ---------- タブ名のカスタマイズ ---------- */
-const TAB_ORDER=['ward','plans','cases','notes','tx','ddx','papers','gallery','study','img','safety','memo','quickmemo','learning'];
-const TAB_DEFAULT={learning:'Learning',quickmemo:'Sticky',memo:'Memo',plans:'Plan',cases:'Case',notes:'Note',tx:'Tx',ddx:'ER/DDx',papers:'Papers',gallery:'CR',study:'CT',img:'CT/DDx',safety:'Safety',ward:'Ward'};
+const TAB_ORDER=['ward','plans','cases','notes','tx','ddx','papers','gallery','study','img','safety','memo','quickmemo','learning','quick'];
+const TAB_DEFAULT={quick:'Search',learning:'Learning',quickmemo:'Sticky',memo:'Memo',plans:'Plan',cases:'Case',notes:'Note',tx:'Tx',ddx:'ER/DDx',papers:'Papers',gallery:'CR',study:'CT',img:'CT/DDx',safety:'Safety',ward:'Ward'};
 function tabLabelRecord(){
   let r=state.meta.find(m=>m.id==='tabLabels');
   if(!r){ r={id:'tabLabels', map:{}, updatedAt:now()}; state.meta.push(r); }
@@ -1848,12 +1912,14 @@ function tabLabelRecord(){
 }
 function tabLabel(tab){
   const r=tabLabelRecord();
-  return (r.map[tab]&&r.map[tab].trim()) ? r.map[tab] : (TAB_DEFAULT[tab]||tab);
+  const label=String(r.map[tab]||'').trim();
+  return label&&/^[\x20-\x7e]+$/.test(label)&&/[a-z]/i.test(label)?label:(TAB_DEFAULT[tab]||tab);
 }
 function applyTabLabels(){
   document.querySelectorAll('.tab-label').forEach(el=>{
     const t=el.getAttribute('data-tab'); if(t) el.textContent=tabLabel(t);
   });
+  renderMedNavigation();
 }
 // タブ並び順(metaに保存)。未設定/欠けたタブはTAB_ORDERで補完
 function tabOrderRecord(){
@@ -1874,6 +1940,7 @@ function applyTabOrder(){
     const btn=$('tab'+t.charAt(0).toUpperCase()+t.slice(1));
     if(btn) nav.appendChild(btn);
   });
+  renderMedNavigation();
 }
 function moveTab(tab, dir){
   const order=orderedTabs();
@@ -2085,13 +2152,108 @@ function renderViewPreferences(){
 }
 
 /* ---------- tabs ---------- */
+// Navigation is a view over the existing tab IDs, order and visibility preferences.
+const MED_NAV_GROUPS=[
+  {id:'clinical',label:'Clinical',tabs:['ward','plans','cases'],icon:'clinical'},
+  {id:'quick',label:'Quick',tabs:['quick','tx','ddx'],icon:'search'},
+  {id:'library',label:'Library',tabs:['notes','papers','gallery','study','img','safety'],icon:'library'},
+  {id:'learning',label:'Learning',tabs:['learning'],icon:'learning'},
+  {id:'memo',label:'Memo',tabs:['memo','quickmemo'],icon:'memo'}
+];
+const MED_IMAGE_TABS=['gallery','study','img'];
+const medNavMemory={};
+function medIcon(name){
+  const paths={clinical:'<path d="M3 10h18v10H3zM7 10V5h10v5M10 5V2h4v3M8 14h8M12 10v8"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',library:'<path d="M4 3h4v18H4zM11 3h4v18h-4zM18 4l3 16M4 7h4M11 7h4"/>',learning:'<path d="m2 8 10-5 10 5-10 5zM6 10v7q6 5 12 0v-7M22 8v9"/>',memo:'<path d="M5 3h14v18H5zM9 7h6M9 11h6M9 15h4"/>',sticky:'<path d="M4 3h16v12l-5 6H4zM15 21v-6h5M8 8h8M12 5v6"/>',import:'<path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/>',settings:'<path d="m10 3-.7 2.2-2 .9-2.1-.6-2 3.4 1.5 1.7v2.8l-1.5 1.7 2 3.4 2.1-.6 2 .9L10 22h4l.7-2.2 2-.9 2.1.6 2-3.4-1.5-1.7v-2.8l1.5-1.7-2-3.4-2.1.6-2-.9L14 3z"/><circle cx="12" cy="12.5" r="3"/>'};
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.memo}</svg>`;
+}
+function medGroupFor(tab){return MED_NAV_GROUPS.find(g=>g.tabs.includes(tab))?.id||'clinical';}
+function medGroupTabs(group){const g=MED_NAV_GROUPS.find(g=>g.id===group);return orderedTabs().filter(t=>g?.tabs.includes(t)&&appTabPrefs.visible().includes(t));}
+function medSelectGroup(group){
+  const tabs=medGroupTabs(group);if(!tabs.length)return;
+  const target=group==='quick'&&tabs.includes('quick')?'quick':tabs.includes(medNavMemory[group])?medNavMemory[group]:tabs[0];
+  switchTab(target);window.scrollTo(0,0);
+}
+function medSelectImages(){
+  const tabs=medGroupTabs('library').filter(t=>MED_IMAGE_TABS.includes(t));
+  if(tabs.length){switchTab(tabs.includes(medNavMemory.images)?medNavMemory.images:tabs[0]);window.scrollTo(0,0);}
+}
+function renderMedNavigation(){
+  const bottom=$('primaryNav'),top=$('workspaceTabs');if(!bottom||!top)return;
+  const group=medGroupFor(activeTab);medNavMemory[group]=activeTab;
+  if(MED_IMAGE_TABS.includes(activeTab))medNavMemory.images=activeTab;
+  bottom.innerHTML=MED_NAV_GROUPS.filter(g=>medGroupTabs(g.id).length).map(g=>`<button type="button" data-nav-group="${g.id}" class="${g.id===group?'active':''}" aria-current="${g.id===group?'page':'false'}" onclick="medSelectGroup('${g.id}')">${medIcon(g.icon)}<span>${g.label}</span></button>`).join('');
+  const tabs=medGroupTabs(group);let imageAdded=false;
+  const button=(t)=>`<button type="button" data-nav-tab="${t}" class="${activeTab===t?'active':''}" aria-current="${activeTab===t?'page':'false'}" onclick="switchTab('${t}');window.scrollTo(0,0)">${esc(tabLabel(t))}</button>`;
+  const first=tabs.map(t=>{
+    if(group==='library'&&MED_IMAGE_TABS.includes(t)){
+      if(imageAdded)return '';imageAdded=true;
+      return `<button type="button" data-nav-images class="${MED_IMAGE_TABS.includes(activeTab)?'active':''}" aria-current="${MED_IMAGE_TABS.includes(activeTab)?'page':'false'}" onclick="medSelectImages()">Images</button>`;
+    }
+    return button(t);
+  }).join('');
+  top.innerHTML=`<div class="workspace-row">${first}</div>`+(group==='library'&&MED_IMAGE_TABS.includes(activeTab)?`<div class="workspace-row image-row">${tabs.filter(t=>MED_IMAGE_TABS.includes(t)).map(button).join('')}</div>`:'');
+  for(const row of top.querySelectorAll('.workspace-row')){const current=row.querySelector('.active');if(current)row.scrollLeft=Math.max(0,current.offsetLeft-row.clientWidth/2+current.offsetWidth/2);}
+}
+let quickScope='all';
+function quickNormalize(value){return String(value||'').normalize('NFKC').toLowerCase();}
+function quickDisplayPid(record){return record.pid?displayPid({...record}):'';}
+function quickSearchRecords(){
+  const out=[];
+  const add=(kind,r,title,source,scope,fields)=>{if(r.deleted||r.learning)return;out.push({kind,record:r,title:title||'Untitled',source,scope,hay:quickNormalize([title,r.pid,quickDisplayPid(r),...fields].join(' '))});};
+  liveTx().forEach(r=>add('tx',r,r.title,'Treatment','treatment',[r.doses,r.body,(r.tags||[]).join(' '),(r.mixing||[]).join(' ')]));
+  liveDdx().forEach(r=>add('ddx',r,r.title,'ER/DDx','er',[r.body,r.approach,(r.killer||[]).join(' '),(r.list||[]).join(' '),(r.tags||[]).join(' ')]));
+  liveWard().forEach(r=>add('ward',r,r.name||r.dx,'Ward','patients',[r.name,r.dx,r.status]));
+  liveCases().forEach(r=>add('cases',r,r.title,'Case','patients',[r.pname,r.point,r.memo,r.category,(r.tags||[]).join(' ')]));
+  liveImages().forEach(r=>add('images',r,r.title,({typical:'CR',study:'CT',mine:'CT/DDx'})[r.use||'typical'],'patients',[r.findings,r.dx,r.body,(r.tags||[]).join(' ')]));
+  livePlans().filter(r=>r.pid).forEach(r=>add('plans',r,r.theme,'Plan','patients',[r.motive]));
+  state.meta.filter(r=>r.kind==='quickMemo'&&!r.deleted).forEach(r=>add('sticky',r,r.name||r.dx,'Sticky','patients',[r.name,r.dx,r.date]));
+  return out;
+}
+function setQuickScope(scope){quickScope=scope;renderQuickSearch();}
+function clearQuickSearch(){$('quickSearch').value='';renderQuickSearch();$('quickSearch').focus();}
+function renderQuickSearch(){
+  const scopes={all:'All',treatment:'Treatment',er:'ER',patients:'Patients'};
+  $('quickScopes').innerHTML=Object.entries(scopes).map(([id,label])=>`<button type="button" class="${quickScope===id?'active':''}" aria-pressed="${quickScope===id}" onclick="setQuickScope('${id}')">${label}</button>`).join('');
+  const terms=quickNormalize($('quickSearch').value).trim().split(/\s+/).filter(Boolean);
+  if(!terms.length){$('quickResults').innerHTML='<p class="hint">薬剤名・症状・病名・IDを入力してください。患者記録は検索してから表示します。</p>';return;}
+  const found=quickSearchRecords().filter(x=>(quickScope==='all'||x.scope===quickScope||(quickScope==='patients'&&x.record.pid))&&terms.every(t=>x.hay.includes(t))).sort((a,b)=>(b.record.updatedAt||'').localeCompare(a.record.updatedAt||''));
+  $('quickResults').innerHTML=`<p class="hint">${found.length}件${found.length>50?'・先頭50件を表示。検索語で絞り込めます。':''}</p>`+found.slice(0,50).map(x=>`<button type="button" class="quick-result" onclick="openQuickResult('${x.kind}','${jsAttr(x.record.id)}')"><span class="quick-result-source">${x.source}</span><span class="compact-title">${esc(x.title)}</span>${x.record.pid?`<span class="compact-meta">ID: ${esc(quickDisplayPid(x.record))}</span>`:''}</button>`).join('')+(found.length?'':'<p class="hint">該当する保存済み記録がありません。</p>');
+}
+function openQuickResult(kind,id){
+  if(kind==='tx'){openTxDetail(id);return;}if(kind==='ddx'){openDdxDetail(id);return;}if(kind==='cases'){openCaseDetail(id);return;}if(kind==='images'){openImgDetail(id);return;}if(kind==='plans'){openPlanModal(id);return;}
+  const r=kind==='ward'?state.ward.find(x=>x.id===id&&!x.deleted):state.meta.find(x=>x.id===id&&x.kind==='quickMemo'&&!x.deleted);if(!r)return;
+  $('detailBody').innerHTML=`<div class="detail-head"><div class="t"><div class="cat">${kind==='ward'?'Ward':'Sticky'}</div><h3>${esc(r.name||r.dx||'Untitled')}</h3></div></div><p>ID: ${esc(quickDisplayPid(r)||'未登録')}</p>${r.dx?`<p>${esc(r.dx)}</p>`:''}${r.date?`<p>${esc(fmtDate(r.date))}</p>`:''}<div class="modal-actions"><button class="btn" onclick="requestDetailClose()">Close</button>${kind==='ward'?`<button class="btn" onclick="closeOverlay('detailOverlay');openWardModal('${jsAttr(r.id)}')">Edit</button>`:''}</div>`;
+  $('detailOverlay').classList.add('open');
+}
+function openStickyCapture(){
+  $('stickyCaptureError').textContent='';$('stickyDiscardConfirm').hidden=true;
+  $('stickyCaptureDate').textContent=todayStr();$('stickyCaptureOverlay').classList.add('open');$('stickyCaptureName').focus();
+}
+function requestStickyClose(){
+  if($('stickyCaptureName').value||$('stickyCapturePid').value){$('stickyDiscardConfirm').hidden=false;return;}
+  closeOverlay('stickyCaptureOverlay');
+}
+function discardStickyCapture(){
+  $('stickyCaptureName').value='';$('stickyCapturePid').value='';$('stickyDiscardConfirm').hidden=true;closeOverlay('stickyCaptureOverlay');
+}
+function saveStickyCapture(){
+  const name=$('stickyCaptureName').value.trim(),pid=$('stickyCapturePid').value.trim();
+  if(!name&&!pid){$('stickyCaptureError').textContent='名前またはIDを入力してください。';return;}
+  const record={id:'quickMemo:'+uid(),kind:'quickMemo',date:todayStr(),pid,name,dx:'',updatedAt:now(),deleted:false};
+  if(pid)ensureIdPrefix(record);state.meta.push(record);
+  if(!persistQuickMemo()){state.meta.splice(state.meta.indexOf(record),1);$('stickyCaptureError').textContent='保存できませんでした。入力は残しています。';return;}
+  discardStickyCapture();if(activeTab==='quickmemo')renderQuickMemo();if(activeTab==='quick')renderQuickSearch();toast('Stickyに保存しました');
+}
 function switchTab(tab){
   if(!appTabPrefs.visible().includes(tab))tab=appTabPrefs.initial();
   activeTab=tab;
+  $('viewQuick').style.display=tab==='quick'?'':'none';
+  $('tabQuick').classList.toggle('active',tab==='quick');
+  renderMedNavigation();
   $('viewLearning').style.display=tab==='learning'?'':'none';
   $('viewQuickmemo').style.display=tab==='quickmemo'?'':'none';
   $('viewMemo').style.display=tab==='memo'?'':'none';
-  document.querySelector('.fab').style.display=['memo','quickmemo','learning'].includes(tab)?'none':'';
+  document.querySelector('.fab').style.display=['memo','quickmemo','learning','quick'].includes(tab)?'none':'';
   $('tabLearning').classList.toggle('active',tab==='learning');
   for(const [id,t] of [['tabPlans','plans'],['tabCases','cases'],['tabNotes','notes'],['tabTx','tx'],['tabDdx','ddx'],['tabPapers','papers'],['tabGallery','gallery'],['tabStudy','study'],['tabImg','img'],['tabSafety','safety'],['tabWard','ward'],['tabMemo','memo'],['tabQuickmemo','quickmemo']])
     $(id).classList.toggle('active', tab===t);
@@ -4932,7 +5094,7 @@ function installDetailReader(){
 }
 installDetailReader();
 document.querySelectorAll('.overlay').forEach(ov=>{
-  ov.addEventListener('mousedown',e=>{ if(e.target===ov){if(ov.id==='detailOverlay')requestDetailClose();else ov.classList.remove('open');} });
+  ov.addEventListener('mousedown',e=>{ if(e.target===ov){if(ov.id==='detailOverlay')requestDetailClose();else if(ov.id==='stickyCaptureOverlay')requestStickyClose();else ov.classList.remove('open');} });
 });
 // PCでは日付欄の文字部分を押してもフォーカスだけになるブラウザがあるため、
 // 欄のどこをクリックしても標準カレンダーを開く。動的に描画する病棟タスク欄にも効くよう委譲する。
@@ -4944,9 +5106,11 @@ document.addEventListener('click',e=>{
   try{ input.showPicker(); }catch(_){ /* 非対応・既に開いている場合は標準動作に任せる */ }
 },true);
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('stickyCaptureOverlay').classList.contains('open')){requestStickyClose();return;}
   if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(o=>{if(o.id==='detailOverlay')requestDetailClose();else o.classList.remove('open');});
 });
 function render(){
+  if(activeTab==='quick'){renderQuickSearch();return;}
   if(activeTab==='learning'){renderLearning();return;}
   if(activeTab==='memo'){renderFreeMemo();return;}
   if(activeTab==='quickmemo'){renderQuickMemo();return;}
@@ -5008,15 +5172,17 @@ function installPatientDismiss(){
 }
 
 installPatientDismiss();
+$('stickyCaptureBtn').innerHTML=medIcon('sticky');$('importHeaderBtn').innerHTML=medIcon('import');$('settingsBtn').innerHTML=medIcon('settings');
+new ResizeObserver(()=>document.documentElement.style.setProperty('--primary-nav-height',$('primaryNav').getBoundingClientRect().height+'px')).observe($('primaryNav'));
 appTabPrefs.boot();
 // 本文の横スワイプだけをタブ移動に使う。入力・ダイアログ・横スクロールは優先する。
 function installMedicineSwipe(){
  let gesture=null;
  const current=()=>activeTab;
- const visibleTabs=()=>orderedTabs().filter(id=>appTabPrefs.visible().includes(id));
+ const visibleTabs=()=>medGroupTabs(medGroupFor(activeTab));
  function blocked(target){
   if(document.querySelector('dialog[open],.overlay.open')||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return true;
-  if(!target.closest('#viewWard,#viewPlans,#viewCases,#viewNotes,#viewTx,#viewDdx,#viewPapers,#viewGallery,#viewStudy,#viewImg,#viewSafety,#viewMemo,#viewQuickmemo,#viewLearning'))return true;
+  if(!target.closest('#viewWard,#viewPlans,#viewCases,#viewNotes,#viewTx,#viewDdx,#viewPapers,#viewGallery,#viewStudy,#viewImg,#viewSafety,#viewMemo,#viewQuickmemo,#viewLearning,#viewQuick'))return true;
   if(target.closest('input,textarea,select,button,a,[contenteditable="true"],canvas,[draggable="true"]'))return true;
   for(let el=target;el&&el!==document.body;el=el.parentElement){
    if(el.scrollWidth>el.clientWidth+5&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;
