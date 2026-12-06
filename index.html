@@ -684,6 +684,17 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 /* Sticky retains inline labels and a horizontal table, with compact fields. */
 #viewQuickmemo>h2{font-size:16px!important;margin-bottom:4px!important}
 #viewQuickmemo>.hint{font-size:11px;line-height:1.5}
+#viewMemo{max-width:900px;margin-inline:auto}
+.memo-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.memo-toolbar>div{min-width:0}
+.memo-toolbar h2{font-size:16px;margin:0 0 4px}
+#memoDateLabel{font-size:12px}
+#memoViewToggle{flex:0 0 auto;min-width:72px;min-height:44px;padding:8px 12px;white-space:nowrap;font-size:13px}
+#memoEditor label{display:block;font-size:12px;margin-bottom:8px}
+#freeMemo,#memoTableBody{box-sizing:border-box;width:100%;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);line-height:1.8;overflow-wrap:anywhere}
+#freeMemo{display:block;min-height:50vh;resize:vertical;font-size:16px}
+#memoTableBody{white-space:pre-wrap;font-size:14px;min-height:120px}
+#memoSaveStatus:empty{display:none}
 #quickMemoForm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 8px;max-width:760px}
 #quickMemoForm label{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:10px;flex:1 1 260px;min-width:0;font-size:12px;color:var(--ink-soft)}
 #quickMemoForm label:first-child{flex:0 1 190px}
@@ -758,22 +769,15 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
     <div id="quickMemoList"></div>
   </section>
   <section id="viewMemo" style="display:none">
-    <h2 style="font-size:18px;margin:0 0 6px">自由メモ</h2>
-    <p class="hint">感想や気づきを自由に。入力内容はこの端末に自動保存され、同期が有効なら他の端末にも反映されます。</p>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px">
-      <span id="memoDateLabel" class="hint"></span>
-      <button class="btn" id="memoViewToggle" onclick="viewModes.memo=viewModes.memo==='table'?'card':'table';renderFreeMemo()">表</button>
+    <div class="memo-toolbar">
+      <div><h2>Memo</h2><span id="memoDateLabel" class="hint"></span></div>
+      <button class="btn" id="memoViewToggle" onclick="viewModes.memo=viewModes.memo==='table'?'card':'table';renderFreeMemo();if(viewModes.memo==='card')$('freeMemo').focus()">プレビュー</button>
     </div>
     <div id="memoEditor">
-    <label for="freeMemo" class="hint">メモ</label>
-    <textarea id="freeMemo" placeholder="今日感じたこと、覚えておきたいこと…" oninput="saveFreeMemo()" style="width:100%;min-height:55vh;resize:vertical;padding:18px;line-height:1.9;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"></textarea>
+      <label for="freeMemo" class="hint">自由メモ · 自動保存</label>
+      <textarea id="freeMemo" placeholder="今日感じたこと、覚えておきたいこと…" oninput="saveFreeMemo()"></textarea>
     </div>
-    <div id="memoTable" style="display:none;overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;text-align:left">
-        <thead><tr><th style="padding:12px;white-space:nowrap">更新日</th><th style="padding:12px">メモ</th><th style="padding:12px">操作</th></tr></thead>
-        <tbody><tr><td id="memoTableDate" style="padding:12px;vertical-align:top;white-space:nowrap"></td><td id="memoTableBody" style="padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:160px"></td><td style="padding:12px;vertical-align:top"><button class="btn" onclick="viewModes.memo='card';renderFreeMemo();$('freeMemo').focus()">編集</button></td></tr></tbody>
-      </table>
-    </div>
+    <div id="memoTable" style="display:none"><div id="memoTableBody"></div></div>
     <p id="memoSaveStatus" class="hint" role="status" aria-live="polite"></p>
   </section>
   <!-- ===== plans ===== -->
@@ -1658,7 +1662,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.73.6';
+const APP_VERSION = 'v2.73.7';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -2159,15 +2163,14 @@ function renderFreeMemo(){
   const table=viewModes.memo==='table';
   $('memoEditor').style.display=table?'none':'';
   $('memoTable').style.display=table?'':'none';
-  $('memoViewToggle').textContent=table?'カード':'表';
+  $('memoViewToggle').textContent=table?'編集':'プレビュー';
   renderMemoDate(record);
   $('memoTableBody').textContent=record?.body||'まだメモはありません。';
 }
 function renderMemoDate(record){
   const date=record?.updatedAt?new Date(record.updatedAt):null;
   const label=date&&!Number.isNaN(date.getTime())?date.getFullYear()+'/'+String(date.getMonth()+1).padStart(2,'0')+'/'+String(date.getDate()).padStart(2,'0'):'未保存';
-  $('memoDateLabel').textContent='更新日：'+label+'（自動）';
-  $('memoTableDate').textContent=label;
+  $('memoDateLabel').textContent='更新日：'+label;
 }
 function saveFreeMemo(){
   let record=state.meta.find(m=>m.id==='freeMemo');
@@ -2215,7 +2218,7 @@ function medIcon(name){
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.memo}</svg>`;
 }
 function medGroupFor(tab){return MED_NAV_GROUPS.find(g=>g.tabs.includes(tab))?.id||'clinical';}
-function medGroupTabs(group){const g=MED_NAV_GROUPS.find(g=>g.id===group),tabs=orderedTabs().filter(t=>g?.tabs.includes(t)&&appTabPrefs.visible().includes(t));return group==='quick'&&tabs.includes('quick')?['quick',...tabs.filter(t=>t!=='quick')]:tabs;}
+function medGroupTabs(group){const g=MED_NAV_GROUPS.find(g=>g.id===group),tabs=orderedTabs().filter(t=>g?.tabs.includes(t)&&appTabPrefs.visible().includes(t)),first=group==='quick'?'quick':group==='memo'?'quickmemo':null;return tabs.includes(first)?[first,...tabs.filter(t=>t!==first)]:tabs;}
 function medSelectGroup(group){
   const tabs=medGroupTabs(group);if(!tabs.length)return;
   const target=group==='quick'&&tabs.includes('quick')?'quick':tabs.includes(medNavMemory[group])?medNavMemory[group]:tabs[0];
