@@ -1658,7 +1658,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.73.5';
+const APP_VERSION = 'v2.73.6';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -2215,7 +2215,7 @@ function medIcon(name){
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.memo}</svg>`;
 }
 function medGroupFor(tab){return MED_NAV_GROUPS.find(g=>g.tabs.includes(tab))?.id||'clinical';}
-function medGroupTabs(group){const g=MED_NAV_GROUPS.find(g=>g.id===group);return orderedTabs().filter(t=>g?.tabs.includes(t)&&appTabPrefs.visible().includes(t));}
+function medGroupTabs(group){const g=MED_NAV_GROUPS.find(g=>g.id===group),tabs=orderedTabs().filter(t=>g?.tabs.includes(t)&&appTabPrefs.visible().includes(t));return group==='quick'&&tabs.includes('quick')?['quick',...tabs.filter(t=>t!=='quick')]:tabs;}
 function medSelectGroup(group){
   const tabs=medGroupTabs(group);if(!tabs.length)return;
   const target=group==='quick'&&tabs.includes('quick')?'quick':tabs.includes(medNavMemory[group])?medNavMemory[group]:tabs[0];
