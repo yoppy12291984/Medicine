@@ -505,6 +505,29 @@ header #settingsBtn,header #themeBtn{width:44px;padding:0}
  header .icon-btn{padding:7px 8px}
  header .sync-status{grid-column:1/-1;grid-row:2;min-height:15px;white-space:nowrap;line-height:15px;text-align:right}
 }
+/* Lecture lists and detail views */
+.learning-search-label{display:block;font-weight:700;margin:16px 0 6px}
+#learningSearch{width:100%;min-height:44px}
+#viewLearning section{margin:24px 0}
+.learning-session-group{margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:12px}
+.learning-session-group summary{cursor:pointer;min-height:44px;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
+.learning-session-group summary span{font-size:12px;color:var(--ink-soft);margin-left:8px}
+.learning-session-title{display:flex!important;flex-direction:column;align-items:flex-start!important;white-space:normal!important;text-align:left;max-width:100%;width:100%;gap:5px;overflow-wrap:anywhere}
+.learning-session-title strong{color:var(--pine);font-size:17px}
+.learning-session-title span{font-size:14px}
+.learning-status-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:12px}
+.learning-status-row span{padding:5px 8px;background:var(--paper);border-radius:6px}
+.learning-note-body{overflow-wrap:anywhere;line-height:1.8;margin:14px 0}
+.learning-recent-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px}
+.learning-recent-item{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
+.learning-recent-item .learning-toolbar{margin:4px 0 0;gap:6px}
+.learning-recent-item .btn{white-space:normal;overflow-wrap:anywhere;text-align:left;max-width:100%}
+.learning-link-list{max-height:340px;overflow:auto;margin:12px 0}
+.learning-link-option{display:block;padding:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.learning-link-option[hidden]{display:none}
+.learning-link-option small{display:block;margin-left:24px}
+.learning-link-option input{margin-right:8px}
+.learning-card .btn{white-space:normal;overflow-wrap:anywhere;max-width:100%}
 /* Learning uses the existing palette and canonical Note / Papers / Plan records. */
 .learning-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .learning-toolbar h2{margin:0;flex:1;font-size:21px}
@@ -1430,7 +1453,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",tabs:[{"id":"ward","selec
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.71.0';
+const APP_VERSION = 'v2.72.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -3260,7 +3283,7 @@ function openNoteDetail(id){
       ${n.folder?`<div class="cat" style="color:var(--gold)">📁 ${esc(n.folder)}</div>`:''}
       <h3>${esc(n.title)}</h3>
     </div></div>
-    ${learningMetaHtml(n)}${learningSourcesHtml(n)}
+    ${learningMetaHtml(n)}${learningSourcesHtml(n)}<div class="learning-toolbar">${learningSessionButtons('note',n)}</div>
     <div class="md">${md(n.body)}</div>
     <div class="detail-meta">作成 ${esc((n.createdAt||'').slice(0,10))} ／ 更新 ${esc((n.updatedAt||'').slice(0,10))}</div>
     <div class="modal-actions">
@@ -3687,7 +3710,7 @@ function openPaperDetail(id){
     <button class="pin-btn ${p.star?'on':''}" onclick="togglePaperStar('${jsAttr(p.id)}');openPaperDetail('${jsAttr(p.id)}')" title="スター" style="font-size:22px">★</button>
     </div>
     ${p.conclusion?`<p style="font-weight:700;font-size:15px;background:var(--amber-soft);padding:8px 12px;border-radius:8px">💡 ${esc(p.conclusion)}</p>`:''}
-    ${learningMetaHtml(p)}${learningSourcesHtml(p)}
+    ${learningMetaHtml(p)}${learningSourcesHtml(p)}<div class="learning-toolbar">${learningSessionButtons('paper',p)}</div>
     ${pico}
     ${p.results?`<div class="ddx-block"><h4>📊 主要結果</h4><div class="md">${md(p.results)}</div></div>`:''}
     ${p.implication?`<div class="ddx-block"><h4>🩺 臨床への示唆</h4><div class="md">${md(p.implication)}</div></div>`:''}
@@ -4112,7 +4135,7 @@ function updateDoseTable(id){
 }
 
 /* ---------- import (fixed format) ---------- */
-const IMPORT_KEYS = ['learning','topics','section','key','sources','checked','verification','privacy','congress','watch','notekeys','priority','due','steps','title','category','folder','tags','confidence','point','memo','ic','links','doses','body','encounter','age','sex','killer','list','approach','redflag','exams','labs','mixing','citation','conclusion','p','i','c','o','results','implication','jc','modality','region','findings','ddx','dx','use','source','doctor','severity','occurred','discovered','course','response','prevention','people','status','pid','difficulty'];
+const IMPORT_KEYS = ['session','material','speaker','affiliation','learning','topics','section','key','sources','checked','verification','privacy','congress','watch','notekeys','priority','due','steps','title','category','folder','tags','confidence','point','memo','ic','links','doses','body','encounter','age','sex','killer','list','approach','redflag','exams','labs','mixing','citation','conclusion','p','i','c','o','results','implication','jc','modality','region','findings','ddx','dx','use','source','doctor','severity','occurred','discovered','course','response','prevention','people','status','pid','difficulty'];
 const MULTILINE_KEYS = new Set(['sources','steps','memo','ic','links','doses','body','killer','list','approach','redflag','exams','labs','mixing','results','implication','jc','findings','ddx','course','response','prevention']);
 /* Learning Phase 1: views over canonical records, no new sync collection. */
 const LEARNING_AREAS = [{id:'lung-cancer',label:'肺癌',topics:[
@@ -4129,7 +4152,7 @@ const LEARNING_SECTIONS = [
   {id:'check',label:'Knowledge Check',sub:'復習問題の素材'}
 ];
 const LEARNING_CONGRESSES = [{id:'jlcs67',label:'第67回日本肺癌学会'}];
-const LEARNING_WATCH = {planned:'未視聴',watching:'視聴中',watched:'視聴済み',reviewed:'復習済み'};
+const LEARNING_WATCH = {planned:'視聴予定',watching:'視聴中',watched:'視聴済み',reviewed:'復習済み'};
 const LEARNING_COLLECTIONS = {note:'notes',paper:'papers',plan:'plans'};
 let learningArea='lung-cancer', learningTopic='', learningSection='standard', learningWatchFilter='';
 function learningAreaDef(id){return LEARNING_AREAS.find(a=>a.id===id);}
@@ -4163,12 +4186,16 @@ function learningValidate(m){
   if(m.congress&&!LEARNING_CONGRESSES.some(c=>c.id===m.congress))throw Error('学会IDが不正です。');
   if(!Object.hasOwn(LEARNING_WATCH,m.watch))throw Error('視聴状態が不正です。');
   if(m.noteKeys.some(k=>!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}$/.test(k)))throw Error('関連ノートキーが不正です。');
+  if(m.sessions!==undefined&&(!Array.isArray(m.sessions)||m.sessions.some(id=>!learningSessionValid(id))))throw Error('講演IDが不正です。例: education-01');
+  if(m.sessions?.length&&!m.congress)throw Error('講演IDには学会IDが必要です。');
+  if(m.material&&!Object.hasOwn(LEARNING_MATERIALS,m.material))throw Error('教材の種類が不正です。');
+  if(m.material==='check'&&m.section!=='check')throw Error('復習問題は section: check を指定してください。');
   if(m.privacy!=='non-patient')throw Error('患者識別情報を含まない学習資料だけを登録できます。');
   return m;
 }
 function learningTags(tags,m){return [...new Set([...(tags||[]).filter(t=>!/^(learning|topic|section):/.test(t)),'learning:'+m.area,...m.topics.map(t=>'topic:'+t),'section:'+m.section])];}
 function learningRecords(){return Object.entries(LEARNING_COLLECTIONS).flatMap(([kind,key])=>(state[key]||[]).filter(r=>!r.deleted&&learningSafe(r)).map(record=>({kind,record})));}
-function learningSelectTopic(topic){learningTopic=topic;learningSection='standard';renderLearning();}
+function learningSelectTopic(topic){learningSession=null;learningTopic=topic;learningSection='standard';renderLearning();}
 function learningSelectSection(section){learningSection=section;renderLearning();}
 function learningMetaHtml(record){
   if(!learningSafe(record))return '';
@@ -4190,16 +4217,165 @@ function learningRelatedHtml(record){
 }
 function learningRecordHtml(kind,r){
   const title=kind==='plan'?r.theme:r.title,fn=kind==='note'?'openNoteDetail':kind==='paper'?'openPaperDetail':'openPlanModal',m=r.learning;
-  return `<article class="learning-card"><h3>${esc(title)}</h3>${learningMetaHtml(r)}${kind==='plan'?`<p>優先度: ${esc(({high:'高',mid:'中',low:'低'})[r.priority]||'中')} ／ ${esc(LEARNING_WATCH[m.watch]||'未視聴')}</p>`:''}${learningRelatedHtml(r)}<div style="margin-top:10px"><button class="btn" onclick="${fn}('${jsAttr(r.id)}')">${kind==='plan'?'学習計画を編集':kind==='note'?'ノートを開く':'論文を開く'}</button></div></article>`;
+  return `<article class="learning-card"><h3>${esc(title)}</h3><p class="hint">保存先: ${({note:'Note',paper:'Papers',plan:'Plan'})[kind]}</p>${learningMetaHtml(r)}${kind==='plan'?`<p>優先度: ${esc(({high:'高',mid:'中',low:'低'})[r.priority]||'中')} ／ ${esc(LEARNING_WATCH[m.watch]||'未視聴')}</p>`:''}${learningRelatedHtml(r)}${learningSourcesHtml(r)}<div class="learning-toolbar" style="margin-top:10px"><button class="btn" onclick="learningOpenResource('${kind}','${jsAttr(r.id)}')">${kind==='plan'?'学習計画を編集':kind==='note'?'ノートを開く':'論文を開く'}</button>${learningSessionButtons(kind,r)}</div></article>`;
 }
+/* Lecture navigation: projections only; canonical content remains in Note/Papers/Plan. */
+const LEARNING_SESSION_GROUPS=[['education','教育講演'],['symposium','シンポジウム'],['workshop','ワークショップ'],['presidential','会長企画'],['lba','Late Breaking Abstracts'],['other','その他']];
+const LEARNING_MATERIALS={notes:'詳細な学習ノート',summary:'講演要約','take-home':'Take Home Messages',check:'復習問題'};
+const LEARNING_LEGACY_SESSIONS={el01:'education-01',el05:'education-05',el07:'education-07',el09:'education-09',el11:'education-11',el12:'education-12',sy03:'symposium-03',sy05:'symposium-05',sy06:'symposium-06',sy07:'symposium-07',sy08:'symposium-08',ws07:'workshop-07',ws11:'workshop-11',ws15:'workshop-15',ws16:'workshop-16',ws19:'workshop-19',pr02:'presidential-02',lba:'lba'};
+let learningSession=null,learningQuery='',learningGroupOpen={},learningImportResults=[],learningLinkContext=null,learningComposing=false;
+function learningSessionValid(id){return /^(?:(?:education|symposium|workshop|presidential)-(?:0[1-9]|[1-9]\d{1,2})|lba|other-[a-z0-9][a-z0-9-]{0,59})$/.test(id);}
+function learningSessionLabel(id){
+  const match=/^(education|symposium|workshop|presidential)-(\d+)$/.exec(id);
+  if(match)return LEARNING_SESSION_GROUPS.find(g=>g[0]===match[1])[1]+Number(match[2]);
+  return id==='lba'?'Late Breaking Abstracts':id;
+}
+function learningSessionIds(kind,r){
+  if(!learningSafe(r)||!r.learning.congress)return [];
+  if(Array.isArray(r.learning.sessions))return r.learning.sessions.filter(learningSessionValid);
+  if(kind!=='plan')return [];
+  const key=r.learning.key||'',legacy=r.learning.congress==='jlcs67'&&LEARNING_LEGACY_SESSIONS[key.replace(/^jlcs67-plan-/,'')];
+  if(key.startsWith('jlcs67-plan-')&&legacy)return [legacy];
+  const title=String(r.theme||'').normalize('NFKC');
+  const match=/^(教育講演|シンポジウム|ワークショップ|会長企画)\s*(\d{1,3})(?=\s|[:：]|$)/.exec(title);
+  if(match){const id=LEARNING_SESSION_GROUPS.find(g=>g[1]===match[1])[0]+'-'+match[2].padStart(2,'0');return learningSessionValid(id)?[id]:[];}
+  return /^Late Breaking Abstracts(?:セッション|\s|$)/i.test(title)?['lba']:[];
+}
+function learningSessionIndex(records=learningRecords().filter(x=>x.record.learning.area===learningArea)){
+  const map=new Map();
+  for(const x of records)for(const id of learningSessionIds(x.kind,x.record)){
+    const congress=x.record.learning.congress,key=congress+':'+id;
+    if(!map.has(key))map.set(key,{congress,id,plans:[],materials:[]});
+    const s=map.get(key);(x.kind==='plan'?s.plans:s.materials).push(x);
+  }
+  for(const s of map.values()){
+    // Preserve explicit v2.71 noteKeys relations without copying or rewriting notes.
+    const refs=s.plans.flatMap(x=>x.record.learning.noteKeys||[]);
+    for(const x of records)if(x.kind==='note'&&s.plans.some(p=>p.record.learning.area===x.record.learning.area&&(p.record.learning.noteKeys||[]).includes(x.record.learning.key))&&!s.materials.some(y=>y.record.id===x.record.id))s.materials.push(x);
+  }
+  return [...map.values()].sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));
+}
+function learningSessionButtons(kind,r){
+  const direct=learningSessionIds(kind,r).map(id=>({id,congress:r.learning.congress}));
+  const refs=kind==='note'?learningSessionIndex().filter(s=>s.materials.some(x=>x.kind===kind&&x.record.id===r.id)):[];
+  const sessions=[...new Map([...direct,...refs].map(s=>[s.congress+':'+s.id,s])).values()];
+  return sessions.map(s=>`<button class="btn" onclick="learningOpenSession('${jsAttr(s.congress)}','${jsAttr(s.id)}')">${esc(learningSessionLabel(s.id))} →</button>`).join('');
+}
+function learningOpenResource(kind,id){
+  closeOverlay('detailOverlay');
+  if(kind==='note')openNoteDetail(id);else if(kind==='paper')openPaperDetail(id);else openPlanModal(id);
+}
+function learningOpenSession(congress,id){
+  closeOverlay('detailOverlay');learningSession={congress,id};learningTopic='';switchTab('learning');renderLearning();
+  $('viewLearning')?.scrollIntoView({block:'start'});
+}
+function learningSearchText(x){
+  const r=x.record,m=r.learning;
+  const fields=['title','theme','body','citation','conclusion','p','i','c','o','results','implication','jc','steps','tags'];
+  return [...fields.map(k=>Array.isArray(r[k])?r[k].join(' '):r[k]||''),m.key,m.speaker,m.affiliation,...learningSessionIds(x.kind,r).flatMap(id=>[id,learningSessionLabel(id)])].join(' ').normalize('NFKC').toLocaleLowerCase();
+}
+function learningMatches(text){return learningQuery.normalize('NFKC').toLocaleLowerCase().trim().split(/\s+/).every(q=>text.normalize('NFKC').toLocaleLowerCase().includes(q));}
+function learningSearch(value){const pos=$('learningSearch')?.selectionStart;learningQuery=value;renderLearning();const input=$('learningSearch');input?.focus();if(pos!=null)input?.setSelectionRange(pos,pos);}
+function learningSessionTitle(s){return s.plans.map(x=>x.record.theme).filter(Boolean).join(' ／ ')||'正式名称は未登録';}
+function learningSessionState(s){
+  const watch=[...new Set(s.plans.map(x=>LEARNING_WATCH[x.record.learning.watch]||'未登録'))].join(' / ')||'未登録';
+  const progress=[...new Set(s.plans.map(x=>({todo:'未着手',doing:'学習中',done:'完了'})[x.record.status]||'未登録'))].join(' / ')||'未登録';
+  return `<div class="learning-status-row"><span>視聴: ${esc(watch)}</span><span>教材: ${s.materials.length? s.materials.length+'件':'未登録'}</span><span>学習進捗: ${esc(progress)}</span></div>`;
+}
+function learningSessionCard(s){return `<article class="learning-card"><button class="btn learning-session-title" onclick="learningOpenSession('${jsAttr(s.congress)}','${jsAttr(s.id)}')"><strong>${esc(learningSessionLabel(s.id))}</strong><span>${esc(learningSessionTitle(s))}</span></button>${learningSessionState(s)}${s.plans.length>1?'<p class="hint">同じ講演に複数のPlanがあります。詳細で各計画を確認してください。</p>':''}</article>`;}
+function learningCards(list){return list.length?`<div class="learning-grid">${list.map(x=>learningRecordHtml(x.kind,x.record)).join('')}</div>`:'<p class="hint">未登録</p>';}
+function learningRecentHtml(list){return list.length?'<div class="learning-recent-list">'+list.map(({kind,record:r})=>`<article class="learning-recent-item"><button class="btn" onclick="learningOpenResource('${kind}','${jsAttr(r.id)}')">${esc(r.title)} →</button><div class="learning-meta">保存先: ${kind==='note'?'Note':'Papers'} ／ 更新: ${esc((r.updatedAt||r.createdAt||'').slice(0,10)||'未記録')} ／ ${learningVerified(r)?'出典確認済み':'未確認・下書き'}</div><div class="learning-toolbar">${learningSessionButtons(kind,r)}</div></article>`).join('')+'</div>':'<p class="hint">未登録</p>';}
+function learningHomeHtml(records,area){
+  const allSessions=learningSessionIndex(records),matches=records.filter(x=>learningMatches(learningSearchText(x)));
+  const sessions=allSessions.filter(s=>learningMatches([learningSessionLabel(s.id),learningSessionTitle(s),...s.materials.map(learningSearchText),...s.plans.map(learningSearchText)].join(' ')));
+  const query=learningQuery.trim();
+  const recent=matches.filter(x=>x.kind!=='plan').sort((a,b)=>(b.record.updatedAt||b.record.createdAt||'').localeCompare(a.record.updatedAt||a.record.createdAt||''));
+  const underway=sessions.filter(s=>s.plans.some(x=>x.record.learning.watch==='watching'||x.record.status==='doing'));
+  return `<label class="learning-search-label" for="learningSearch">教材・講演を横断検索</label><input id="learningSearch" type="search" placeholder="講演名・番号・薬剤名・臨床試験名" value="${esc(learningQuery)}" oninput="if(!learningComposing&&!event.isComposing)learningSearch(this.value)"><p class="hint">登録済みのタイトル・本文・書誌・タグ・講演番号を検索します。</p>`+
+    `<section><h3>${query?'検索に一致する教材（'+recent.length+'件）':'最近追加・更新した教材'}</h3>${learningRecentHtml(query?recent:recent.slice(0,5))}${!query&&recent.length>5?'<button class="btn" onclick="learningShowAllMaterials()">教材をすべて表示</button>':''}</section>`+
+    `<section><h3>学習途中の講演</h3><div class="learning-grid">${underway.length?underway.map(learningSessionCard).join(''):'<p class="hint">視聴中・学習中の講演はありません。</p>'}</div></section>`+
+    learningCongressHtml(records,sessions)+`<section><h3>テーマ別学習</h3><div class="learning-grid">${area.topics.map(t=>`<button class="learning-card" onclick="learningSelectTopic('${jsAttr(t.id)}')"><h3>${esc(t.label)}</h3><p>${records.filter(x=>x.record.learning.topics.includes(t.id)).length}件の学習資料・計画</p><span class="learning-meta">6つの分類から学ぶ →</span></button>`).join('')}</div></section>`;
+}
+function learningShowAllMaterials(){
+  $('detailBody').innerHTML='<h3>登録済みの教材</h3>'+learningCards(learningRecords().filter(x=>x.kind!=='plan'&&x.record.learning.area===learningArea).sort((a,b)=>(b.record.updatedAt||'').localeCompare(a.record.updatedAt||'')))+'<button class="btn" onclick="closeOverlay(\'detailOverlay\')">閉じる</button>';$('detailOverlay').classList.add('open');
+}
+function learningCongressHtml(records,selected){
+  const sessions=selected||learningSessionIndex(records);
+  const unassigned=records.filter(x=>x.kind==='plan'&&x.record.learning.congress&&!learningSessionIds(x.kind,x.record).length&&learningMatches(learningSearchText(x)));
+  return `<section><div class="learning-toolbar"><h2>学会別・講演別の学習</h2><button class="btn" onclick="learningNew('plan',true)">講演の学習計画を追加</button></div><label>視聴状態 <select id="learningWatchFilter" onchange="learningWatchFilter=this.value;renderLearning()"><option value="">すべて</option>${Object.entries(LEARNING_WATCH).map(([k,v])=>`<option value="${k}" ${learningWatchFilter===k?'selected':''}>${v}</option>`).join('')}</select></label>`+
+    LEARNING_CONGRESSES.map(c=>`<h3>${esc(c.label)}</h3>`+LEARNING_SESSION_GROUPS.map(([group,label])=>{
+      const list=sessions.filter(s=>s.congress===c.id&&(s.id==='lba'?'lba':s.id.split('-')[0])===group&&(!learningWatchFilter||s.plans.some(x=>x.record.learning.watch===learningWatchFilter)));
+      const others=group==='other'?unassigned.filter(x=>x.record.learning.congress===c.id&&(!learningWatchFilter||x.record.learning.watch===learningWatchFilter)):[];
+      const key=c.id+':'+group;
+      return `<details class="learning-session-group" ${learningGroupOpen[key]===false?'':'open'} ontoggle="learningGroupOpen['${jsAttr(key)}']=this.open"><summary>${esc(label)} <span>${list.length+others.length}講演</span></summary><div class="learning-grid">${list.map(learningSessionCard).join('')}${others.map(x=>'<div><p class="hint">講演ID未設定（学習計画を編集して設定）</p>'+learningRecordHtml(x.kind,x.record)+'</div>').join('')}${!list.length&&!others.length?'<p class="hint">未登録</p>':''}</div></details>`;
+    }).join('')).join('')+'</section>';
+}
+function learningSessionDetailHtml(){
+  const {congress,id}=learningSession,s=learningSessionIndex().find(s=>s.congress===congress&&s.id===id)||{congress,id,plans:[],materials:[]};
+  const c=LEARNING_CONGRESSES.find(c=>c.id===congress),topics=[...new Set([...s.plans,...s.materials].flatMap(x=>x.record.learning.topics))];
+  const notes=role=>s.materials.filter(x=>x.kind==='note'&&learningMaterial(x.record.learning)===role);
+  const notePanel=(title,role)=>`<section><h3>${title}</h3>${notes(role).length?notes(role).map(x=>`<article class="learning-card"><h4>${esc(x.record.title)}</h4>${learningMetaHtml(x.record)}${learningSourcesHtml(x.record)}<div class="learning-note-body md">${md(x.record.body||'未登録')}</div><button class="btn" onclick="learningOpenResource('note','${jsAttr(x.record.id)}')">ノートを開く・編集</button></article>`).join(''):'<p class="hint">未登録</p>'}</section>`;
+  return `<button class="btn" onclick="learningSelectTopic('')">← 学習ホーム</button><p class="hint">${esc(c?.label||congress)} ／ ${esc(id)}</p><h2>${esc(learningSessionLabel(id))}</h2><h3>${esc(learningSessionTitle(s))}</h3>${learningSessionState(s)}<div class="learning-toolbar"><button class="btn" onclick="learningOpenLinker()">既存教材を関連付け</button><button class="btn" onclick="learningSessionNew('note')">ノートを追加</button><button class="btn" onclick="learningSessionNew('paper')">論文を追加</button>${!s.plans.length?'<button class="btn" onclick="learningSessionNew(\'plan\')">講演情報・学習計画を追加</button>':''}</div>`+
+    `<section><h3>講演情報・視聴状態・学習進捗</h3>${s.plans.length?s.plans.map(x=>`<div><p>演者: ${esc(x.record.learning.speaker||'未登録')}<br>所属: ${esc(x.record.learning.affiliation||'未登録')}</p>${learningRecordHtml('plan',x.record)}</div>`).join(''):'<p class="hint">演者・所属・視聴状態・学習進捗: 未登録</p>'}</section>`+
+    notePanel('講演要約','summary')+notePanel('Take Home Messages','take-home')+notePanel('詳細な学習ノート','notes')+`<section><h3>関連原著論文</h3>${learningCards(s.materials.filter(x=>x.kind==='paper'))}</section>`+notePanel('復習問題','check')+
+    `<section><h3>関連学習テーマ</h3><div class="learning-toolbar">${topics.map(t=>{const topic=learningAreaDef(learningArea).topics.find(x=>x.id===t);return `<button class="btn" onclick="learningSelectTopic('${jsAttr(t)}')">${esc(topic?.label||t)}</button>`;}).join('')||'未登録'}</div></section><p class="hint">出典・確認日・確認状態は各教材と学習計画に表示します。講演全体の検証済み判定は行いません。</p>`;
+}
+function learningMaterial(m){return m.section==='check'?'check':m.material||'notes';}
+function learningSessionNew(kind){const current={...learningSession};learningNew(kind,true);$('learn-'+kind+'-congress').value=current.congress;$('learn-'+kind+'-sessions').value=current.id;if(kind==='paper')$('learn-paper-section').value='papers';}
+function learningSessionEditorHtml(kind,r){
+  const m=r?.learning||{},prefix='learn-'+kind,ids=learningSessionIds(kind,r),options=[...new Set([...Object.values(LEARNING_LEGACY_SESSIONS),...learningSessionIndex().flatMap(s=>s.id)])];
+  return `<div class="form-row"><label for="${prefix}-sessions">講演ID${kind==='plan'?'（1つ）':'（複数はカンマ区切り）'}</label><input id="${prefix}-sessions" list="${prefix}-session-list" value="${esc(ids.join(', '))}" placeholder="education-01"><datalist id="${prefix}-session-list">${options.map(id=>`<option value="${esc(id)}">${esc(learningSessionLabel(id))}</option>`).join('')}</datalist><p class="hint">学会と講演IDで関連付けます。空欄で関連付けを解除できます。</p></div>`+
+    (kind==='note'?`<div class="form-row"><label for="${prefix}-material">教材の種類</label><select id="${prefix}-material">${Object.entries(LEARNING_MATERIALS).map(([id,label])=>`<option value="${id}" ${learningMaterial(m)===id?'selected':''}>${esc(label)}</option>`).join('')}</select></div>`:'')+
+    (kind==='plan'?`<div class="form-row"><label for="${prefix}-speaker">演者（確認できた表記のみ）</label><input id="${prefix}-speaker" value="${esc(m.speaker||'')}"></div><div class="form-row"><label for="${prefix}-affiliation">所属</label><input id="${prefix}-affiliation" value="${esc(m.affiliation||'')}"></div>`:'');
+}
+function learningOpenLinker(){
+  if(!learningSession)return;
+  const candidates=learningRecords().filter(x=>x.kind!=='plan'&&x.record.learning.area===learningArea);
+  learningLinkContext={...learningSession,candidates:candidates.map(x=>({kind:x.kind,id:x.record.id,snapshot:JSON.stringify(x.record)}))};
+  $('detailBody').innerHTML=`<h3>${esc(learningSessionLabel(learningSession.id))}に既存教材を関連付け</h3><p class="hint">選んだ教材に講演を追加します。本文・資料キーと既存の講演関連付けは保持します。別の学会に属する資料は編集画面で確認してください。</p><label for="learningLinkSearch">教材を絞り込み</label><input id="learningLinkSearch" type="search" oninput="learningFilterLinker(this.value)" placeholder="タイトル・資料キー・本文"><div class="learning-link-list">${candidates.map((x,i)=>{const disabled=x.record.learning.congress&&x.record.learning.congress!==learningSession.congress;return `<label class="learning-link-option" data-link-index="${i}"><input type="checkbox" data-link-choice="${i}" ${disabled?'disabled':''}>${esc(x.kind==='note'?'Note':'Papers')}: ${esc(x.record.title)}<small>${esc(x.record.learning.key)}${disabled?'（別の学会）':''}</small></label>`;}).join('')||'<p>関連付け可能な教材は未登録です。</p>'}</div><p>追加するテーマ（任意・既存テーマは保持）</p><div class="learning-checks">${learningAreaDef(learningArea).topics.map(t=>`<label><input type="checkbox" data-link-topic="${t.id}">${esc(t.label)}</label>`).join('')}</div><label class="learning-consent"><input id="learningLinkConsent" type="checkbox">選択した教材と関連付けを確認しました</label><div id="learningLinkError" role="alert" class="learning-error"></div><div class="modal-actions"><button class="btn" onclick="closeOverlay('detailOverlay')">キャンセル</button><button class="btn primary" onclick="learningSaveLinks()">関連付けを保存</button></div>`;
+  $('detailOverlay').classList.add('open');
+}
+function learningFilterLinker(query){
+  const q=query.normalize('NFKC').toLocaleLowerCase();
+  for(const el of document.querySelectorAll('[data-link-index]')){const target=learningLinkContext.candidates[Number(el.dataset.linkIndex)],r=state[LEARNING_COLLECTIONS[target.kind]].find(r=>r.id===target.id);el.hidden=!r||!learningSearchText({kind:target.kind,record:r}).includes(q);}
+}
+function learningSaveLinks(){
+  const context=learningLinkContext,error=$('learningLinkError');if(!context)return;
+  const chosen=[...document.querySelectorAll('[data-link-choice]:checked')].map(e=>context.candidates[Number(e.dataset.linkChoice)]),topics=[...document.querySelectorAll('[data-link-topic]:checked')].map(e=>e.dataset.linkTopic);
+  if(!chosen.length||!$('learningLinkConsent').checked){error.textContent='教材を選択して確認欄にチェックしてください。';return;}
+  const originals={notes:state.notes,papers:state.papers},pending=state.settings.syncPending;
+  try{
+    for(const x of chosen){
+      const collection=LEARNING_COLLECTIONS[x.kind],r=state[collection].find(r=>r.id===x.id);
+      if(!r||r.deleted||!learningSafe(r)||JSON.stringify(r)!==x.snapshot)throw Error('教材が変更されました。関連付け画面を開き直してください。');
+      if(r.learning.congress&&r.learning.congress!==context.congress)throw Error('別の学会の教材です。編集画面で確認してください。');
+      const m=learningValidate({...r.learning,congress:context.congress,sessions:[...new Set([...learningSessionIds(x.kind,r),context.id])],topics:[...new Set([...r.learning.topics,...topics])]});
+      const next={...r,learning:m,tags:learningTags(r.tags,m),updatedAt:now()};
+      state[collection]=state[collection].map(r=>r.id===x.id?next:r);
+    }
+    saveState();
+  }catch(e){Object.assign(state,originals);state.settings.syncPending=pending;error.textContent=e.name==='QuotaExceededError'?'保存できませんでした。選択は保持しています。':e.message;return;}
+  closeOverlay('detailOverlay');learningLinkContext=null;render();toast('既存教材を関連付けました');
+}
+function learningShowImportResults(results){
+  learningImportResults=results;
+  const host=$('detailBody');if(!host)return;
+  host.innerHTML=`<h3>Import完了 · ${results.length}件</h3><p class="hint">教材の正本はNote・Papers・Planです。Learningからも同じ教材を開けます。取り込んだ内容は未確認・下書きです。</p>`+results.map(x=>{const r=state[LEARNING_COLLECTIONS[x.kind]].find(r=>r.id===x.id);return r?`<p>${x.updated?'更新':'新規登録'} ／ 保存先: ${({note:'Note',paper:'Papers',plan:'Plan'})[x.kind]}</p>`+learningRecordHtml(x.kind,r):'';}).join('')+'<button class="btn" onclick="closeOverlay(\'detailOverlay\');learningSelectTopic(\'\');switchTab(\'learning\')">Learningホームへ</button>';
+  $('detailOverlay').classList.add('open');
+}
+
 function renderLearning(){
   const host=$('viewLearning');if(!host)return;
   const area=learningAreaDef(learningArea)||LEARNING_AREAS[0];learningArea=area.id;
   const records=learningRecords().filter(x=>x.record.learning.area===area.id),topic=area.topics.find(t=>t.id===learningTopic);
   const header=`<div class="learning-toolbar"><h2>Learning · ${esc(area.label)}</h2><button class="btn" onclick="openLearningGuide()">Importの書式</button><button class="btn" onclick="openImport()">Import</button></div><p class="hint">患者識別情報を含まない学習資料を扱います。出典確認済みは、治療推奨や国内承認の保証を意味しません。</p>`;
   const areaSelect=LEARNING_AREAS.length>1?`<label>学習領域 <select onchange="learningArea=this.value;learningTopic='';renderLearning()">${LEARNING_AREAS.map(a=>`<option value="${esc(a.id)}" ${a.id===area.id?'selected':''}>${esc(a.label)}</option>`).join('')}</select></label>`:'';
+  if(learningSession){host.innerHTML=header+learningSessionDetailHtml();return;}
   if(!topic){
-    host.innerHTML=header+areaSelect+`<div class="learning-grid">${area.topics.map(t=>`<button class="learning-card" onclick="learningSelectTopic('${jsAttr(t.id)}')"><h3>${esc(t.label)}</h3><p>${records.filter(x=>x.record.learning.topics.includes(t.id)).length}件の学習資料・計画</p><span class="learning-meta">6つの分類から学ぶ →</span></button>`).join('')}</div>`+learningCongressHtml(records);
+    host.innerHTML=header+areaSelect+learningHomeHtml(records,area);
+    const search=$('learningSearch');
+    search?.addEventListener('compositionstart',()=>{learningComposing=true;});
+    search?.addEventListener('compositionend',e=>{learningComposing=false;learningSearch(e.target.value);});
   }else{
     const selected=records.filter(x=>x.record.learning.topics.includes(topic.id)&&x.record.learning.section===learningSection);
     const cards=list=>list.length?`<div class="learning-grid">${list.map(x=>learningRecordHtml(x.kind,x.record)).join('')}</div>`:'<p class="hint">まだ登録されていません。</p>';
@@ -4208,10 +4384,6 @@ function renderLearning(){
       (learningSection==='check'?'<div class="learning-notice">Phase 1は問題・解説のノート保管までです。採点・出題・間隔反復はPhase 2で追加予定です。</div>':'')+
       '<h3>出典確認済み</h3>'+cards(selected.filter(x=>learningVerified(x.record)))+'<h3>未確認・下書き</h3>'+cards(selected.filter(x=>!learningVerified(x.record)))+learningCongressHtml(records.filter(x=>x.record.learning.topics.includes(topic.id)));
   }
-}
-function learningCongressHtml(records){
-  const plans=records.filter(x=>x.kind==='plan'&&x.record.learning.congress==='jlcs67'&&(!learningWatchFilter||x.record.learning.watch===learningWatchFilter)).sort((a,b)=>({high:0,mid:1,low:2}[a.record.priority]??1)-({high:0,mid:1,low:2}[b.record.priority]??1));
-  return `<section style="margin-top:28px"><div class="learning-toolbar"><h2>第67回日本肺癌学会</h2><button class="btn" onclick="learningNew('plan',true)">講演の学習計画を追加</button></div><p class="hint">講演名・テーマ・優先度・視聴状態・関連ノートを管理します。演題や開催日程は登録していません。</p><label>視聴状態 <select id="learningWatchFilter" onchange="learningWatchFilter=this.value;renderLearning()"><option value="">すべて</option>${Object.entries(LEARNING_WATCH).map(([k,v])=>`<option value="${k}" ${learningWatchFilter===k?'selected':''}>${v}</option>`).join('')}</select></label><div class="learning-plan-list">${plans.length?plans.map(x=>learningRecordHtml(x.kind,x.record)).join(''):'<p class="hint">該当する学習計画はありません。</p>'}</div></section>`;
 }
 function learningNew(kind,congress=false){
   if(kind==='note')openNoteModal();else if(kind==='paper')openPaperModal();else openPlanModal();
@@ -4234,6 +4406,7 @@ function mountLearningEditor(kind,record){
     <div class="form-grid"><div class="form-row"><label for="${prefix}-checked">確認日</label><input type="date" id="${prefix}-checked" max="${todayStr()}" value="${esc(m.checked||'')}"></div><div class="form-row"><label for="${prefix}-verification">確認状態</label><select id="${prefix}-verification"><option value="unverified">未確認・下書き</option><option value="verified">出典確認済み（自分で確認）</option></select></div></div>
     <p class="hint">本文の編集・追記後は、出典確認済みを再選択するまで未確認に戻ります。AIの出力だけでは確認済みにしないでください。</p>
     <div class="form-row"><label for="${prefix}-congress">学会</label><select id="${prefix}-congress"><option value="">なし</option>${LEARNING_CONGRESSES.map(c=>`<option value="${c.id}" ${m.congress===c.id?'selected':''}>${esc(c.label)}</option>`).join('')}</select></div>
+    ${learningSessionEditorHtml(kind,record)}
     ${kind==='plan'?`<div class="form-row"><label for="${prefix}-watch">視聴状態</label><select id="${prefix}-watch">${Object.entries(LEARNING_WATCH).map(([k,v])=>`<option value="${k}" ${(m.watch||'planned')===k?'selected':''}>${v}</option>`).join('')}</select></div><div class="form-row"><label for="${prefix}-notes">関連ノートの資料キー（カンマ区切り）</label><input id="${prefix}-notes" value="${esc((m.noteKeys||[]).join(', '))}" list="${prefix}-note-list"><datalist id="${prefix}-note-list">${liveNotes().filter(n=>learningSafe(n)&&n.learning.area===area.id).map(n=>`<option value="${esc(n.learning.key)}">${esc(n.title)}</option>`).join('')}</datalist></div>`:''}
     <label class="learning-consent"><input type="checkbox" id="${prefix}-privacy">本文・リンクを含め、患者識別情報がないことを確認しました</label></div><div id="${prefix}-error" class="learning-error" role="alert"></div>`;
   learningToggleEditor(kind);
@@ -4249,7 +4422,8 @@ function applyLearningEditor(kind,data,record){
     if(learningHasPatientFields({...record,...data}))throw Error('患者IDや症例への紐付けがある記録はLearningに登録できません。患者情報を含まない新しい学習資料を作成してください。');
     if(!$(prefix+'-privacy').checked)throw Error('患者識別情報を含まないことを確認してください。');
     if(kind==='paper'&&(data.links||[]).some(u=>!learningSourceValid(u)))throw Error('Learning論文のリンクは http(s) のURLを指定してください。');
-    const m=learningValidate({version:1,area:$(prefix+'-area').value,topics:[...$(prefix).querySelectorAll('[data-learning-topic]:checked')].map(x=>x.dataset.learningTopic),section:$(prefix+'-section').value,key:$(prefix+'-key').value,sources:splitLines($(prefix+'-sources').value),checked:$(prefix+'-checked').value,verification:$(prefix+'-verification').value,congress:$(prefix+'-congress').value,watch:kind==='plan'?$(prefix+'-watch').value:'planned',noteKeys:kind==='plan'?learningCSV($(prefix+'-notes').value):[],privacy:'non-patient'});
+    const m=learningValidate({...record?.learning,version:1,sessions:learningCSV($(prefix+'-sessions').value),material:kind==='note'?$(prefix+'-material').value:'',speaker:kind==='plan'?$(prefix+'-speaker').value.trim():'',affiliation:kind==='plan'?$(prefix+'-affiliation').value.trim():'',area:$(prefix+'-area').value,topics:[...$(prefix).querySelectorAll('[data-learning-topic]:checked')].map(x=>x.dataset.learningTopic),section:$(prefix+'-section').value,key:$(prefix+'-key').value,sources:splitLines($(prefix+'-sources').value),checked:$(prefix+'-checked').value,verification:$(prefix+'-verification').value,congress:$(prefix+'-congress').value,watch:kind==='plan'?$(prefix+'-watch').value:'planned',noteKeys:kind==='plan'?learningCSV($(prefix+'-notes').value):[],privacy:'non-patient'});
+    if(kind==='plan'&&m.sessions.length>1)throw Error('Planの講演IDは1つにしてください。');
     if((state[LEARNING_COLLECTIONS[kind]]||[]).some(r=>!r.deleted&&r.id!==record?.id&&r.learning?.area===m.area&&r.learning?.key===m.key))throw Error('同じ資料キーがすでに存在します。既存資料を編集してください。');
     data.learning=m;data.tags=learningTags(data.tags||record?.tags,m);data.confidence=m.verification==='verified'?'confirmed':'review';
     if(kind==='plan'){data.kind='study';data.pid='';}return true;
@@ -4267,7 +4441,7 @@ function learningImportMetadata(type,rec){
   if(!rec.learning)return null;
   if(!Object.hasOwn(LEARNING_COLLECTIONS,type))throw Error('Learningは @note / @paper / @plan のみ対応しています。');
   if(learningHasPatientFields(rec))throw Error('Learningには患者識別情報を取り込めません。');
-  return learningValidate({version:1,area:rec.learning.trim(),topics:learningCSV(rec.topics),section:(rec.section||'').trim(),key:(rec.key||'').trim(),sources:splitLines(rec.sources||''),checked:(rec.checked||'').trim(),verification:'unverified',congress:(rec.congress||'').trim(),watch:(rec.watch||'planned').trim(),noteKeys:learningCSV(rec.notekeys),privacy:(rec.privacy||'').trim()});
+  return learningValidate({version:1,...(Object.hasOwn(rec,'session')?{sessions:learningCSV(rec.session)}:{}),...(Object.hasOwn(rec,'material')?{material:rec.material.trim()}:{}),...(Object.hasOwn(rec,'speaker')?{speaker:rec.speaker.trim()}:{}),...(Object.hasOwn(rec,'affiliation')?{affiliation:rec.affiliation.trim()}:{}),area:rec.learning.trim(),topics:learningCSV(rec.topics),section:(rec.section||'').trim(),key:(rec.key||'').trim(),sources:splitLines(rec.sources||''),checked:(rec.checked||'').trim(),verification:'unverified',congress:(rec.congress||'').trim(),watch:(rec.watch||'planned').trim(),noteKeys:learningCSV(rec.notekeys),privacy:(rec.privacy||'').trim()});
 }
 function learningPrepareImport(queue){
   const seen=new Set();
@@ -4279,7 +4453,14 @@ function learningPrepareImport(queue){
     if(existing.length>1)throw Error('既存の資料キーが重複しています: '+m.key);
     if(existing[0]?.deleted)throw Error('削除済みの資料キーです。新しいキーを使用してください: '+m.key);
     if(existing[0]&&!learningSafe(existing[0]))throw Error('既存資料をLearningとして安全に更新できません: '+m.key);
-    if(existing[0]&&e.kind==='plan')e.data.learning.watch=existing[0].learning.watch;
+    if(existing[0]){
+      const old=existing[0].learning,provided=e.learningFields||[];
+      for(const [field,importKey] of [['sessions','session'],['material','material'],['speaker','speaker'],['affiliation','affiliation'],['congress','congress']]){
+        if(!provided.includes(importKey)&&Object.hasOwn(old,field))m[field]=old[field];
+      }
+      learningValidate(m);
+      if(e.kind==='plan')m.watch=old.watch;
+    }
     e.learningTargetId=existing[0]?.id||null;e.learningTargetVersion=existing[0]?.updatedAt||'';
   }
   return queue;
@@ -4308,12 +4489,13 @@ function learningDoImport(){
     }
     saveState();
   }catch(e){Object.assign(state,originals);state.settings.syncPending=pending;status.textContent=e.name==='QuotaExceededError'?'保存容量が不足しています。入力は保持しています。':e.message;return true;}
-  _importQueue=[];closeOverlay('importOverlay');render();toast('Learningへ取り込みました（未確認・下書き）');return true;
+  const results=_importQueue.map(e=>({kind:e.kind,id:e.learningTargetId||e.data.id,updated:!!e.learningTargetId}));
+  _importQueue=[];closeOverlay('importOverlay');render();toast('Learningへ取り込みました（未確認・下書き）');learningShowImportResults(results);return true;
 }
 function openLearningGuide(){
   const area=learningAreaDef(learningArea),topic=learningTopic||'egfr';
-  const sample=`@note\nlearning: ${area.id}\nkey: my-learning-note-001\ntopics: ${topic}\nsection: ${learningSection}\nprivacy: non-patient\ntitle: 学習ノートのタイトル\nsources:\nchecked:\nconfidence: 要確認\nbody:\n## 学習内容\n- 出典を確認して記入\n## 未確認事項\n- 確認が必要な点`;
-  $('detailBody').innerHTML=`<h3>Learning用Import</h3><p>既存のImportに貼り付け、プレビュー後に登録します。同じ種別・領域・資料キーは内容の置き換え候補になります。通常資料と分けて取り込んでください。</p><p>全取り込みは未確認・下書きです。出典を自分で確認してから、編集画面で確認日と確認状態を設定してください。</p><p>テーマ: ${area.topics.map(t=>esc(t.id)+' = '+esc(t.label)).join(' / ')}</p><p>分類: ${LEARNING_SECTIONS.map(s=>esc(s.id)+' = '+esc(s.label)).join(' / ')}</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">${esc(sample)}</pre><p>@paper は既存の citation / p / i / c / o / results 等に上記のLearning項目を追加。@plan は title / priority（high・mid・low）/ due / steps と congress: jlcs67 / watch（planned・watching・watched・reviewed）/ notekeys を使います。複数レコードは --- の行で区切ります。</p><p>患者ID・氏名・症例への紐付けは使用できません。本文やURLに含まれる識別情報も、取り込み前に除去してください。</p><button class="btn" onclick="closeOverlay('detailOverlay')">閉じる</button>`;
+  const sample=`@note\nlearning: ${area.id}\nkey: my-learning-note-001\ncongress: jlcs67\nsession: education-01\nmaterial: notes\ntopics: ${topic}\nsection: ${learningSection}\nprivacy: non-patient\ntitle: 学習ノートのタイトル\nsources:\nchecked:\nconfidence: 要確認\nbody:\n## 学習内容\n- 出典を確認して記入\n## 未確認事項\n- 確認が必要な点`;
+  $('detailBody').innerHTML=`<h3>Learning用Import</h3><p>既存のImportに貼り付け、プレビュー後に登録します。同じ種別・領域・資料キーは内容の置き換え候補になります。通常資料と分けて取り込んでください。</p><p>全取り込みは未確認・下書きです。出典を自分で確認してから、編集画面で確認日と確認状態を設定してください。</p><p>テーマ: ${area.topics.map(t=>esc(t.id)+' = '+esc(t.label)).join(' / ')}</p><p>分類: ${LEARNING_SECTIONS.map(s=>esc(s.id)+' = '+esc(s.label)).join(' / ')}</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">${esc(sample)}</pre><p>@paper は既存の citation / p / i / c / o / results 等に上記のLearning項目を追加。@plan は title / priority（high・mid・low）/ due / steps と congress: jlcs67 / watch（planned・watching・watched・reviewed）/ notekeys を使います。複数レコードは --- の行で区切ります。</p><p>講演の関連付け: congress: jlcs67 と session: education-01。Note/Papersはカンマ区切りで複数講演を指定できます。Noteのmaterialは notes / summary / take-home / check（checkはsectionもcheck）。Planのspeaker / affiliationは未確認なら空欄。資料キーを維持して改訂してください。</p><p>講演ID: ${Object.values(LEARNING_LEGACY_SESSIONS).map(id=>esc(id)+' = '+esc(learningSessionLabel(id))).join(' / ')}</p><p>患者ID・氏名・症例への紐付けは使用できません。本文やURLに含まれる識別情報も、取り込み前に除去してください。</p><button class="btn" onclick="closeOverlay('detailOverlay')">閉じる</button>`;
   $('detailOverlay').classList.add('open');
 }
 /* End Learning Phase 1 */
@@ -4348,7 +4530,7 @@ function parseImport(text){
   return records;
 }
 function recToEntity(type, rec){
-  if(!rec.learning&&['topics','section','key','privacy'].some(k=>Object.hasOwn(rec,k)))throw Error('Learning用の項目には learning: lung-cancer が必要です。');
+  if(!rec.learning&&['topics','section','key','privacy','session','material','speaker','affiliation'].some(k=>Object.hasOwn(rec,k)))throw Error('Learning用の項目には learning: lung-cancer が必要です。');
   const learning=learningImportMetadata(type,rec);
   if(type==='plan'&&!learning)throw Error('@plan はLearning用の形式で取り込んでください。');
   if(learning&&!(rec.title||'').trim())throw Error('Learningの資料にはタイトルが必要です。');
@@ -4357,10 +4539,15 @@ function recToEntity(type, rec){
     const priority=(rec.priority||'mid').trim(),due=(rec.due||'').trim();
     if(!['high','mid','low'].includes(priority))throw Error('priority は high / mid / low を指定してください。');
     if(due&&(!/^\d{4}-\d{2}-\d{2}$/.test(due)||isNaN(new Date(due+'T00:00:00Z'))||new Date(due+'T00:00:00Z').toISOString().slice(0,10)!==due))throw Error('期日が不正です。');
+    if(rec.status&&!['todo','doing','done'].includes(rec.status.trim()))throw Error('Planのstatusは todo / doing / done を指定してください。');
+    if(learning.sessions?.length>1)throw Error('Planの講演IDは1つにしてください。');
     const checklist=parseChecklist(rec.steps||'');
-    entity={kind:'plan',data:{id:uid(),createdAt:now(),updatedAt:now(),deleted:false,theme:rec.title.trim(),kind:'study',pid:'',motive:'interest',due,priority,status:'todo',checklist,steps:checklistToText(checklist),caseIds:[]}};
+    entity={kind:'plan',data:{id:uid(),createdAt:now(),updatedAt:now(),deleted:false,theme:rec.title.trim(),kind:'study',pid:'',motive:'interest',due,priority,status:(rec.status||'todo').trim(),checklist,steps:checklistToText(checklist),caseIds:[]}};
   }else entity=recToEntityLegacy(type,rec);
   if(entity&&learning){
+    if(type!=='note'&&learning.material)throw Error('materialは@note専用です。');
+    if(type!=='plan'&&(learning.speaker||learning.affiliation))throw Error('speaker / affiliationは@plan専用です。');
+    entity.learningFields=Object.keys(rec);
     entity.data.learning=learning;entity.data.tags=learningTags(learningCSV(rec.tags),learning);entity.data.confidence='review';
     if(type==='note'&&!entity.data.folder)entity.data.folder='Learning / '+learningAreaDef(learning.area).label;
     if(type==='paper'&&(entity.data.links||[]).some(u=>!learningSourceValid(u)))throw Error('Learning論文のlinksは http(s) のURLを指定してください。');
