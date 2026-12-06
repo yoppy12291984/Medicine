@@ -21,6 +21,7 @@
   --shadow:0 1px 2px rgba(31,42,48,.05);
   --shadow-lg:0 8px 30px rgba(31,42,48,.14);
   --radius:12px;
+  --list-title-size:13.5px;
   --font-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
   --font-display:"Space Grotesk","Zen Kaku Gothic New",sans-serif;
   --font-stamp:"Hiragino Mincho ProN","Yu Mincho",serif;
@@ -191,7 +192,7 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px 90px;overflow-x:hidden}
 .dp-task input[type=checkbox]{width:17px;height:17px;flex-shrink:0;accent-color:var(--pine)}
 .dp-task.done span{text-decoration:line-through;color:var(--ink-soft)}
 .ward-card .wc-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
-.ward-card .wc-id{font-weight:700;font-size:15px}
+.ward-card .wc-id{font-weight:700;font-size:var(--list-title-size)}
 .ward-card .wc-num{font-weight:700;font-size:13px;color:var(--ink-soft);background:var(--wash);border-radius:6px;padding:1px 8px;flex-shrink:0}
 .ward-card .wc-wing{font-weight:700;font-size:12.5px;color:var(--pine);background:var(--pine-soft);border-radius:6px;padding:1px 8px;flex-shrink:0}
 .ward-card .wc-demo{font-size:12.5px;color:var(--ink-soft);margin-left:2px}
@@ -234,7 +235,7 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px 90px;overflow-x:hidden}
 .ward-table tbody tr{cursor:pointer}
 .ward-table tbody tr:hover{background:var(--paper)}
 .ward-table .wt-num{color:var(--ink-soft);font-weight:700;text-align:center;width:32px}
-.ward-table .wt-name>div:first-child{font-weight:600}
+.ward-table .wt-name>div:first-child{font-size:var(--list-title-size);font-weight:600}
 .ward-table .wt-id{color:var(--ink-soft);font-size:12px;white-space:nowrap}
 .ward-table .wt-wing{font-weight:600;font-size:12.5px;white-space:nowrap}
 .ward-table .wt-sub{font-size:11px;color:var(--ink-soft)}
@@ -282,7 +283,7 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px 90px;overflow-x:hidden}
 .cloud-btns .btn{flex:1;min-width:130px}
 .plan-card .theme-row{display:flex;align-items:flex-start;gap:9px;margin-bottom:5px}
 .plan-card .theme-check{width:20px;height:20px;flex-shrink:0;margin-top:1px;accent-color:var(--pine);cursor:pointer}
-.plan-card .theme{font-weight:700;font-size:15px;flex:1}
+.plan-card .theme{font-weight:700;font-size:var(--list-title-size);flex:1}
 .plan-card .theme-done{text-decoration:line-through;color:var(--ink-soft)}
 .due-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px}
 .due-row .date{font-weight:700;color:var(--ink)}
@@ -339,7 +340,7 @@ table.dtable th{text-align:left;font-size:11.5px;font-weight:700;color:var(--ink
 table.dtable td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 table.dtable tr{cursor:pointer}
 table.dtable tbody tr:hover{background:var(--paper)}
-table.dtable .t-title{font-weight:700;color:var(--ink);max-width:280px}
+table.dtable .t-title{font-size:var(--list-title-size);font-weight:700;color:var(--ink);max-width:280px}
 table.dtable .t-cat{color:var(--pine);font-size:12px;white-space:nowrap}
 table.dtable .t-date{color:var(--ink-soft);font-size:12px;white-space:nowrap}
 table.dtable .t-tags{display:flex;flex-wrap:wrap;gap:3px}
@@ -351,7 +352,7 @@ table.dtable .t-conf{white-space:nowrap}
 #paperTable .t-title,#galleryTable .t-title,#studyTable .t-title{max-width:none;padding:0}
 #paperGrid,#galleryGrid,#studyGrid{grid-template-columns:1fr;gap:8px}
 .compact-resource{display:block;width:100%;min-height:56px;padding:12px 16px;text-align:left;line-height:1.5}
-.compact-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal;font-size:16px;font-weight:700}
+.compact-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal;font-size:var(--list-title-size);font-weight:700}
 .compact-meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:12px;font-weight:400;color:var(--ink-soft);overflow-wrap:anywhere}
 .compact-meta>span{min-width:0}
 .dtable .compact-resource{border:0;background:transparent;padding:12px}
@@ -364,10 +365,10 @@ table.dtable .t-conf{white-space:nowrap}
 .case-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;box-shadow:var(--shadow);cursor:pointer}
 .case-card:hover{border-color:var(--pine)}
 #caseGrid{grid-template-columns:1fr;gap:8px}
-#caseGrid .case-name{width:100%;min-height:56px;padding:14px 16px;text-align:left;font-size:16px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+#caseGrid .case-name{width:100%;min-height:56px;padding:14px 16px;text-align:left;font-size:var(--list-title-size);font-weight:700;line-height:1.5;overflow-wrap:anywhere}
 #caseTable table.dtable{min-width:0;table-layout:fixed}
 #caseTable .dtable .t-title{max-width:none;padding:0}
-.case-name-link{display:block;width:100%;min-height:56px;padding:14px 12px;border:0;background:transparent;text-align:left;font-size:16px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.case-name-link{display:block;width:100%;min-height:56px;padding:14px 12px;border:0;background:transparent;text-align:left;font-size:var(--list-title-size);font-weight:700;line-height:1.5;overflow-wrap:anywhere}
 #caseGrid .case-name:focus-visible,.case-name-link:focus-visible{outline:2px solid var(--pine);outline-offset:-3px}
 #caseTable .sel-cell{width:44px}
 .case-filters{margin-bottom:12px}
@@ -377,7 +378,7 @@ table.dtable .t-conf{white-space:nowrap}
 #viewCases>.filter-bar input[type=search]{flex-basis:100%;min-width:0}
 #viewCases>.filter-bar select,#caseViewToggle{min-height:44px}
 #noteGrid,#txGrid{grid-template-columns:1fr;gap:8px}
-.note-name-button,.tx-name-button{display:block;width:100%;min-height:56px;padding:12px 16px;text-align:left;font-size:16px;font-weight:700;line-height:1.5}
+.note-name-button,.tx-name-button{display:block;width:100%;min-height:56px;padding:12px 16px;text-align:left;font-size:var(--list-title-size);font-weight:700;line-height:1.5}
 .note-name-text,.tx-name-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal}
 .note-name-button:focus-visible,.tx-name-button:focus-visible{outline:2px solid var(--pine);outline-offset:-3px}
 #noteTable table.dtable,#txTable table.dtable{min-width:0;table-layout:fixed}
@@ -390,7 +391,7 @@ table.dtable .t-conf{white-space:nowrap}
 #viewNotes>.filter-bar input[type=search],#viewTx>.filter-bar input[type=search]{min-width:0;min-height:44px}
 #noteViewToggle,#txViewToggle{min-height:44px;flex-shrink:0}
 .case-card .cat{font-size:11px;letter-spacing:.08em;color:var(--pine);font-weight:700;margin-bottom:2px}
-.case-card .title{font-weight:700;font-size:15px;margin-bottom:6px}
+.case-card .title{font-weight:700;font-size:var(--list-title-size);margin-bottom:6px}
 .card-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;min-height:20px}
 .card-top .cat{margin:0}
 .card-top .spacer{flex:1}
@@ -562,15 +563,15 @@ header #settingsBtn,header #themeBtn{width:44px;padding:0}
 .learning-session-group summary{cursor:pointer;min-height:44px;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
 .learning-session-group summary span{font-size:12px;color:var(--ink-soft);margin-left:8px}
 .learning-session-title{display:flex!important;flex-direction:column;align-items:flex-start!important;white-space:normal!important;text-align:left;max-width:100%;width:100%;gap:5px;overflow-wrap:anywhere}
-.learning-session-title strong{color:var(--pine);font-size:17px}
-.learning-session-title span{font-size:14px}
+.learning-session-title strong{color:var(--pine);font-size:var(--list-title-size)}
+.learning-session-title span{font-size:var(--list-title-size)}
 .learning-status-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:12px}
 .learning-status-row span{padding:5px 8px;background:var(--paper);border-radius:6px}
 .learning-note-body{overflow-wrap:anywhere;line-height:1.8;margin:14px 0}
 .learning-recent-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px}
 .learning-recent-item{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
 .learning-recent-item .learning-toolbar{margin:4px 0 0;gap:6px}
-.learning-recent-item .btn{white-space:normal;overflow-wrap:anywhere;text-align:left;max-width:100%}
+.learning-recent-item .btn{font-size:var(--list-title-size);white-space:normal;overflow-wrap:anywhere;text-align:left;max-width:100%}
 .learning-link-list{max-height:340px;overflow:auto;margin:12px 0}
 .learning-link-option{display:block;padding:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .learning-link-option[hidden]{display:none}
@@ -583,7 +584,7 @@ header #settingsBtn,header #themeBtn{width:44px;padding:0}
 .learning-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .learning-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0;overflow-wrap:anywhere}
 button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointer;min-height:112px}
-.learning-card h3{font-size:16px;margin:0 0 8px}
+.learning-card h3{font-size:var(--list-title-size);margin:0 0 8px}
 .learning-card p{margin:8px 0;font-size:13px;color:var(--ink-soft)}
 .learning-sections{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
 .learning-sections button,.learning-toolbar button,#viewLearning .btn,.learning-fields .btn{min-height:44px;white-space:normal}
@@ -602,6 +603,14 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
 .learning-plan-list{display:grid;gap:10px;margin-top:12px}
 #viewLearning select,#viewLearning input{font:inherit;min-height:44px;max-width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
 @media(max-width:600px){.learning-grid{grid-template-columns:1fr}.learning-toolbar h2{flex-basis:100%}.learning-sections{display:grid;grid-template-columns:1fr 1fr}.learning-sections button{font-size:12px;padding:8px}.learning-fields input:not([type="checkbox"]),.learning-fields select,.learning-fields textarea{font-size:16px}.learning-card{padding:14px}}
+
+/* Compact emergency list; all record titles use the same reading size. */
+#ddxGrid{grid-template-columns:1fr;gap:8px}
+#ddxTable table.dtable{min-width:0;table-layout:fixed}
+#ddxTable .sel-cell{width:44px}
+#ddxTable .t-title{max-width:none;padding:0}
+#viewDdx>.filter-bar input[type=search]{min-width:0;min-height:44px}
+#ddxViewToggle{min-height:44px;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -777,8 +786,11 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
       <input type="search" id="ddxSearch" placeholder="主訴・鑑別を検索(失神, 腹痛 …)" oninput="renderDdx()">
       <button class="icon-btn" id="ddxViewToggle" onclick="toggleView('ddx')">⊞ 表</button>
     </div>
-    <div class="tag-chips" id="ddxGroupChips"></div>
-    <div class="tag-chips" id="ddxChips"></div>
+    <details class="resource-filters" id="ddxFilters">
+      <summary>絞り込み<span class="resource-filter-state" id="ddxFilterState"></span></summary>
+      <div class="tag-chips" id="ddxGroupChips"></div>
+      <div class="tag-chips" id="ddxChips"></div>
+    </details>
     <div class="case-grid" id="ddxGrid"></div>
     <div id="ddxTable" style="display:none"></div>
   </section>
@@ -1535,7 +1547,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",tabs:[{"id":"ward","selec
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.72.3';
+const APP_VERSION = 'v2.72.4';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -3485,6 +3497,7 @@ function renderDdx(){
   const gf=groupFilters['ddx']||'';
   const tags=allDdxTags(); window._ddxTagList=tags;
   activeDdxTags=new Set([...activeDdxTags].filter(t=>tags.includes(t)));
+  $('ddxFilterState').textContent=(gf||activeDdxTags.size)?'適用中':'';
   $('ddxChips').innerHTML=tags.map((t,i)=>`<button class="chip ${activeDdxTags.has(t)?'on':''}" onclick="toggleDdxTag(${i})">${esc(t)}</button>`).join('');
   const q=$('ddxSearch').value.trim().toLowerCase();
   const list=liveDdx().filter(d=>{
@@ -3497,33 +3510,12 @@ function renderDdx(){
     return true;
   }).sort((a,b)=>(a.title||'').localeCompare(b.title||'','ja'));
   const cardView=applyViewMode('ddx','ddxGrid','ddxTable','ddxViewToggle');
+  const ddxButton=d=>`<button type="button" class="compact-resource ${cardView?'case-card':''}" onclick="openDdxDetail('${jsAttr(d.id)}')"><span class="compact-title">${esc(d.title||'名称未登録')}</span></button>`;
   if(cardView){
-  $('ddxGrid').innerHTML=list.map(d=>{
-    const killers=(d.killer||[]);
-    return `
-    <div class="case-card ddx-card" onclick="openDdxDetail('${jsAttr(d.id)}')">
-      <div class="card-top">
-        <div class="cat" style="color:var(--shu)">🩺 主訴</div>
-        <div class="spacer"></div>
-        ${entGroups(d).length?`<div class="kind-badge kind-conf">${esc(entGroups(d)[0])}</div>`:''}
-      </div>
-      <div class="title" style="padding-right:0">${esc(d.title)}</div>
-      ${killers.length?`<div class="killer-row">${killers.slice(0,4).map(k=>`<span>🚨 ${esc(k)}</span>`).join('')}${killers.length>4?`<span style="background:none;color:var(--ink-soft)">+${killers.length-4}</span>`:''}</div>`:''}
-      ${(d.exams&&d.exams.length||d.labs&&d.labs.length)?`<div class="order-chips">${(d.exams||[]).slice(0,4).map(x=>`<span class="order-chip exam">🔬 ${esc(x)}</span>`).join('')}${(d.labs||[]).slice(0,4).map(x=>`<span class="order-chip lab">🩸 ${esc(x)}</span>`).join('')}</div>`:''}
-      <div class="ddx-count">鑑別 ${(d.list||[]).length}件${(d.redflag||[]).length?` ／ 🚩${(d.redflag||[]).length}`:''}</div>
-      <div class="tags" style="margin-top:6px">${(d.tags||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div>
-    </div>`;
-  }).join('')||'<div class="empty">主訴の鑑別はまだありません。＋で追加。</div>';
+    $('ddxGrid').innerHTML=list.map(ddxButton).join('')||'<div class="empty">該当する主訴の鑑別はありません。</div>';
   }else{
-    const rows=list.map(d=>`<tr onclick="openDdxDetail('${jsAttr(d.id)}')">
-      <td class="t-title">${esc(d.title)}</td>
-      <td class="t-cat">${entGroups(d).length?esc(entGroups(d)[0]):''}</td>
-      <td class="t-conf" style="color:var(--shu)">${(d.killer||[]).length?'🚨 '+(d.killer||[]).length:''}</td>
-      <td class="t-date">${(d.list||[]).length}件</td>
-      <td class="t-conf" style="color:var(--shu)">${(d.redflag||[]).length?'🚩 '+(d.redflag||[]).length:''}</td>
-      <td><div class="t-tags">${(d.tags||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div></td>
-    </tr>`);
-    $('ddxTable').innerHTML=dtableSel('ddx',['主訴','グループ','Killer','鑑別数','Red flag','タグ'],rows,list.map(d=>d.id));
+    const rows=list.map(d=>`<tr><td class="t-title">${ddxButton(d)}</td></tr>`);
+    $('ddxTable').innerHTML=dtableSel('ddx',['タイトル'],rows,list.map(d=>d.id));
   }
 }
 function toggleDdxTag(i){
@@ -3584,6 +3576,7 @@ function openDdxDetail(id){
     <div class="detail-head"><div class="t">
       <div class="cat" style="color:var(--shu)">🩺 主訴からの鑑別</div>
       <h3>${esc(d.title)}</h3>
+      ${entGroups(d).length?`<div style="font-size:12.5px;color:var(--ink-soft)">グループ: ${entGroups(d).map(g=>esc(g)).join(" ／ ")}</div>`:""}
       <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${(d.tags||[]).map(x=>`<span style="font-size:11px;color:var(--ink-soft);background:var(--paper);border-radius:4px;padding:1px 6px">${esc(x)}</span>`).join('')}</div>
     </div></div>
     ${orderSectionHtml(d.exams, d.labs)}
