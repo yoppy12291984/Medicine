@@ -567,6 +567,7 @@ header #settingsBtn,header #themeBtn{width:44px;padding:0}
 .learning-session-title span{font-size:var(--list-title-size)}
 .learning-status-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:12px}
 .learning-status-row span{padding:5px 8px;background:var(--paper);border-radius:6px}
+.learning-status-row .learning-ready{color:var(--pine);font-weight:700}
 .learning-note-body{overflow-wrap:anywhere;line-height:1.8;margin:14px 0}
 .learning-recent-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px}
 .learning-recent-item{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
@@ -641,7 +642,7 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 .toast{bottom:calc(var(--primary-nav-height) + 80px)}
 .quick-heading{font-size:18px;margin:2px 0 6px}
 .quick-search-box{display:flex;gap:8px;margin:16px 0 8px}
-#quickSearch{flex:1;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:16px}
+#quickSearch,#quickDomainSearch{flex:1;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:16px;background:var(--surface);color:var(--ink)}
 .quick-scopes{display:flex;gap:4px;overflow-x:auto;margin-bottom:14px}
 .quick-scopes button{min-height:44px;padding:8px 12px;background:none;border:0;border-bottom:2px solid transparent;color:var(--ink-soft);font-size:13px}
 .quick-scopes button.active{border-bottom-color:var(--nav-accent);color:var(--ink)}
@@ -703,6 +704,12 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 .quiz-answer{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
 .quiz-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .quiz-actions button{min-height:44px;white-space:nowrap}
+.specialty-filter{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:12px;color:var(--ink-soft)}
+.specialty-filter select{min-height:44px;max-width:240px;flex:1;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font-size:14px}
+.specialty-editor{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.specialty-editor legend{font-size:13px;color:var(--ink-soft)}
+.specialty-editor .quick-scopes{flex-wrap:wrap}
+.specialty-editor button{min-height:40px}
 #quickMemoForm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 8px;max-width:760px}
 #quickMemoForm label{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:10px;flex:1 1 260px;min-width:0;font-size:12px;color:var(--ink-soft)}
 #quickMemoForm label:first-child{flex:0 1 190px}
@@ -762,6 +769,7 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 
 <main>
   <section id="viewQuick" style="display:none" aria-label="Quick clinical search"><h2 class="quick-heading">Quick Search</h2><p class="hint">保存済みの治療・薬剤・救急対応と、過去の患者記録を検索します。</p><div class="quick-search-box"><input type="search" id="quickSearch" autocomplete="off" aria-label="Search treatments or patient records" placeholder="薬剤・症状・病名・患者ID" oninput="if(!event.isComposing)renderQuickSearch()" oncompositionend="renderQuickSearch()"><button type="button" class="btn" onclick="clearQuickSearch()">Clear</button></div><div id="quickScopes" class="quick-scopes" aria-label="Search scope"></div><div id="quickResults" aria-live="polite"></div></section>
+  <section id="viewQuickDomain" style="display:none"></section>
   <section id="viewLearning" style="display:none" aria-label="Learning"></section>
   <section id="viewQuickmemo" style="display:none">
     <h2 style="font-size:18px;margin:0 0 6px">Sticky</h2>
@@ -836,6 +844,7 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
       </select>
       <button class="icon-btn" id="caseViewToggle" onclick="toggleCaseView()">⊞ 表</button>
     </div>
+    <div id="caseSpecialty"></div>
     <details class="case-filters" id="caseFilters">
       <summary>絞り込み<span id="caseFilterState"></span></summary>
       <div class="filter-bar">
@@ -883,6 +892,7 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
       <input type="search" id="txSearch" placeholder="治療・投薬を検索" oninput="renderTx()">
       <button class="icon-btn" id="txViewToggle" onclick="toggleView('tx')">⊞ 表</button>
     </div>
+    <div id="txSpecialty"></div>
     <details class="tx-filters" id="txFilters">
       <summary>絞り込み<span id="txFilterState"></span></summary>
       <div class="tag-chips" id="txGroupChips"></div>
@@ -898,6 +908,7 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
       <input type="search" id="ddxSearch" placeholder="主訴・鑑別を検索(失神, 腹痛 …)" oninput="renderDdx()">
       <button class="icon-btn" id="ddxViewToggle" onclick="toggleView('ddx')">⊞ 表</button>
     </div>
+    <div id="ddxSpecialty"></div>
     <details class="resource-filters" id="ddxFilters">
       <summary>絞り込み<span class="resource-filter-state" id="ddxFilterState"></span></summary>
       <div class="tag-chips" id="ddxGroupChips"></div>
@@ -1056,6 +1067,7 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
   <div class="modal">
     <h3 id="planModalTitle">計画を追加</h3>
     <div class="form-row"><label>テーマ名</label><input type="text" id="pTheme" placeholder="例:MET exon 14 skipping NSCLCの薬剤整理"></div>
+    <div class="form-row"><label for="pScope">Plan type</label><select id="pScope"><option value="clinical">Clinical</option><option value="study">Study</option></select><span class="hint">患者ID・症例リンクのある計画はClinical、LearningはStudyに表示します。</span></div>
     <div class="form-row"><label>患者ID(任意)</label><input type="text" id="pPid" placeholder="院内IDなど(先頭に飾りが付いて表示されます)"></div>
     <div class="form-grid">
       <div class="form-row"><label>種別</label>
@@ -1670,7 +1682,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.74.0';
+const APP_VERSION = 'v2.75.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -1709,6 +1721,15 @@ const PLAN_STATUS_LABEL = {todo:'やること', doing:'進行中', done:'完了'
 const PLAN_KIND_LABEL = {study:'学習', opd:'外来予習', conf:'カンファ提出', surg:'外科相談', paper:'論文', consult:'コンサルト', submit:'提出物', exam:'検査', other:'その他'};
 const PLAN_KIND_CLASS = {study:'kind-study', opd:'kind-opd', conf:'kind-conf', surg:'kind-surg', paper:'kind-paper', consult:'kind-consult', submit:'kind-submit', exam:'kind-exam', other:'kind-other'};
 let activePlanKind = '';
+let planScope='clinical';
+function planScopeFor(p){
+  if(p.learning)return 'study';
+  if(p.pid||(p.caseIds||[]).length)return 'clinical';
+  if(['clinical','study'].includes(p.planScope))return p.planScope;
+  return ['study','paper'].includes(p.kind||'study')?'study':'clinical';
+}
+function scopedPlans(){return livePlans().filter(p=>planScopeFor(p)===planScope);}
+function setPlanScope(scope){planScope=scope==='study'?'study':'clinical';activePlanKind='';calSelected='';renderMedNavigation();renderPlans();}
 // checklist: parse text lines into [{text,done}], and serialize back
 function parseChecklist(text){
   return (text||'').split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
@@ -1962,7 +1983,7 @@ function groupMgmtRemove(tab, i){
 
 /* ---------- タブ名のカスタマイズ ---------- */
 const TAB_ORDER=['ward','plans','cases','notes','tx','ddx','papers','gallery','study','img','safety','memo','quickmemo','learning','quick'];
-const TAB_DEFAULT={quick:'Search',learning:'Learning',quickmemo:'Sticky',memo:'Memo',plans:'Plan',cases:'Case',notes:'Note',tx:'Treatment',ddx:'ER',papers:'Papers',gallery:'CR',study:'CT',img:'CT/DDx',safety:'Safety',ward:'Ward'};
+const TAB_DEFAULT={quick:'Search',learning:'Learning',quickmemo:'Sticky',memo:'Memo',plans:'Plan',cases:'Case',notes:'Note',tx:'Treatment',ddx:'DDx',papers:'Papers',gallery:'CR',study:'CT',img:'CT/DDx',safety:'Safety',ward:'Ward'};
 function tabLabelRecord(){
   let r=state.meta.find(m=>m.id==='tabLabels');
   if(!r){ r={id:'tabLabels', map:{}, updatedAt:now()}; state.meta.push(r); }
@@ -1972,7 +1993,7 @@ function tabLabelRecord(){
 function tabLabel(tab){
   const r=tabLabelRecord();
   const label=String(r.map[tab]||'').trim();
-  if((tab==='tx'&&label==='Tx')||(tab==='ddx'&&label==='ER/DDx'))return TAB_DEFAULT[tab];
+  if((tab==='tx'&&label==='Tx')||(tab==='ddx'&&['ER','ER/DDx'].includes(label)))return TAB_DEFAULT[tab];
   return label&&/^[\x20-\x7e]+$/.test(label)&&/[a-z]/i.test(label)?label:(TAB_DEFAULT[tab]||tab);
 }
 function applyTabLabels(){
@@ -2243,11 +2264,11 @@ function renderMedNavigation(){
   bottom.innerHTML=MED_NAV_GROUPS.filter(g=>medGroupTabs(g.id).length).map(g=>`<button type="button" data-nav-group="${g.id}" class="${g.id===group?'active':''}" aria-current="${g.id===group?'page':'false'}" onclick="medSelectGroup('${g.id}')">${medIcon(g.icon)}<span>${g.label}</span></button>`).join('');
   if(group==='learning'){
     top.hidden=false;
-    top.innerHTML='<div class="workspace-row">'+['library','quiz'].map(p=>`<button type="button" data-learning-pane="${p}" class="${learningPane===p?'active':''}" aria-current="${learningPane===p?'page':'false'}" onclick="learningSetPane('${p}')">${p==='library'?'Library':'Quiz'}</button>`).join('')+'</div>';
+    top.innerHTML='<div class="workspace-row">'+['library','quiz','review'].map(p=>`<button type="button" data-learning-pane="${p}" class="${learningPane===p?'active':''}" aria-current="${learningPane===p?'page':'false'}" onclick="learningSetPane('${p}')">${{library:'Library',quiz:'Quiz',review:'Review'}[p]}</button>`).join('')+'</div>';
     return;
   }
   const tabs=medGroupTabs(group);let imageAdded=false;
-  top.hidden=tabs.length===1;
+  top.hidden=tabs.length===1&&activeTab!=='plans';
   const button=(t)=>`<button type="button" data-nav-tab="${t}" class="${activeTab===t?'active':''}" aria-current="${activeTab===t?'page':'false'}" onclick="switchTab('${t}');window.scrollTo(0,0)">${esc(tabLabel(t))}</button>`;
   const first=tabs.map(t=>{
     if(group==='library'&&MED_IMAGE_TABS.includes(t)){
@@ -2256,9 +2277,57 @@ function renderMedNavigation(){
     }
     return button(t);
   }).join('');
-  top.innerHTML=`<div class="workspace-row">${first}</div>`+(group==='library'&&MED_IMAGE_TABS.includes(activeTab)?`<div class="workspace-row image-row">${tabs.filter(t=>MED_IMAGE_TABS.includes(t)).map(button).join('')}</div>`:'');
+  top.innerHTML=`<div class="workspace-row">${first}</div>`+(group==='library'&&MED_IMAGE_TABS.includes(activeTab)?`<div class="workspace-row image-row">${tabs.filter(t=>MED_IMAGE_TABS.includes(t)).map(button).join('')}</div>`:'')+(activeTab==='plans'?`<div class="workspace-row image-row">${['clinical','study'].map(s=>`<button data-plan-scope="${s}" class="${planScope===s?'active':''}" aria-current="${planScope===s?'page':'false'}" onclick="setPlanScope('${s}')">${s==='clinical'?'Clinical':'Study'}</button>`).join('')}</div>`:'');
+  if(group==='quick'&&tabs.includes('quick')){
+    top.hidden=false;
+    top.innerHTML='<div class="workspace-row">'+`<button data-nav-tab="quick" class="${activeTab==='quick'&&!quickDomain?'active':''}" onclick="switchTab('quick')">Search</button>`+(tabs.includes('tx')?button('tx'):'')+['er','icu'].map(d=>`<button data-quick-domain="${d}" class="${activeTab==='quick'&&quickDomain===d?'active':''}" onclick="switchTab('quick','${d}')">${d.toUpperCase()}</button>`).join('')+(tabs.includes('ddx')?button('ddx'):'')+'</div>';
+  }
   for(const row of top.querySelectorAll('.workspace-row')){const current=row.querySelector('.active');if(current)row.scrollLeft=Math.max(0,current.offsetLeft-row.clientWidth/2+current.offsetWidth/2);}
 }
+const MED_DOMAINS=[{id:'respiratory',label:'Respiratory',aliases:['呼吸器','呼吸器内科','respiratory']},{id:'oncology',label:'Oncology',aliases:['肺癌','肺がん','腫瘍','oncology','nsclc','sclc']},{id:'er',label:'ER',aliases:['救急','救急科','er','emergency']},{id:'icu',label:'ICU',aliases:['icu','集中治療','critical care']},{id:'general',label:'General',aliases:['総合内科','総合診療','内科','general','general medicine']}];
+let specialtyFilters={cases:'',tx:'',ddx:''},specialtyEditors={},quickDomain='',quickDomainQuery='';
+function recordDomains(r){
+  const tags=(r.tags||[]).map(String),explicit=tags.filter(t=>t.startsWith('domain:'));
+  if(explicit.length)return MED_DOMAINS.filter(d=>explicit.includes('domain:'+d.id)).map(d=>d.id);
+  const labels=[...tags,...entGroups(r),r.category||''].map(t=>String(t).normalize('NFKC').trim().toLowerCase());
+  return MED_DOMAINS.filter(d=>d.aliases.some(a=>labels.includes(a))).map(d=>d.id);
+}
+function specialtyMatches(r,domain){const values=recordDomains(r);return !domain||(domain==='uncategorized'?!values.length:values.includes(domain));}
+function setSpecialtyFilter(kind,value){specialtyFilters[kind]=value;({cases:renderCases,tx:renderTx,ddx:renderDdx})[kind]();}
+function renderSpecialtyFilter(kind){
+  const host=$(({cases:'caseSpecialty',tx:'txSpecialty',ddx:'ddxSpecialty'})[kind]);if(!host)return;
+  host.innerHTML=`<label class="specialty-filter">Specialty<select aria-label="${kind} specialty" onchange="setSpecialtyFilter('${kind}',this.value)"><option value="">All specialties</option>${[...MED_DOMAINS,{id:'uncategorized',label:'Uncategorized'}].map(d=>`<option value="${d.id}" ${specialtyFilters[kind]===d.id?'selected':''}>${d.label}</option>`).join('')}</select></label>`;
+}
+function mountSpecialtyEditor(prefix,record){
+  const input=$(prefix+'Tags');let host=$('specialty-'+prefix);if(!host){host=document.createElement('fieldset');host.id='specialty-'+prefix;host.className='specialty-editor';input.closest('.form-row').before(host);}
+  specialtyEditors[prefix]=recordDomains(record||{});input.oninput=()=>renderSpecialtyEditor(prefix);renderSpecialtyEditor(prefix);
+}
+function specialtySelection(prefix){
+  const tags=learningCSV($(prefix+'Tags').value);
+  return tags.some(t=>t.startsWith('domain:'))?recordDomains({tags}):[...new Set([...(specialtyEditors[prefix]||[]),...recordDomains({tags})])];
+}
+function renderSpecialtyEditor(prefix){
+  const selected=specialtySelection(prefix);
+  $('specialty-'+prefix).innerHTML='<legend>Specialty</legend><div class="quick-scopes">'+MED_DOMAINS.map(d=>`<button type="button" class="${selected.includes(d.id)?'active':''}" aria-pressed="${selected.includes(d.id)}" onclick="toggleSpecialty('${prefix}','${d.id}')">${d.label}</button>`).join('')+`</div><button type="button" class="btn" onclick="suggestSpecialty('${prefix}')">Suggest</button><p class="hint">複数選択できます。Suggestはタイトル・タグからのローカル候補です。保存前に確認してください。</p>`;
+}
+function setSpecialtyTags(prefix,selected){
+  const tags=learningCSV($(prefix+'Tags').value).filter(t=>!t.startsWith('domain:'));
+  $(prefix+'Tags').value=[...tags,...(selected.length?selected.map(d=>'domain:'+d):['domain:uncategorized'])].join(', ');renderSpecialtyEditor(prefix);
+}
+function toggleSpecialty(prefix,domain){const selected=specialtySelection(prefix);setSpecialtyTags(prefix,selected.includes(domain)?selected.filter(d=>d!==domain):[...selected,domain]);}
+function suggestSpecialty(prefix){
+  const text=($(prefix+'Title').value+' '+$(prefix+'Tags').value).normalize('NFKC').toLowerCase(),selected=new Set(specialtySelection(prefix));
+  const rules={respiratory:/呼吸|肺炎|間質性|喘息|copd|respiratory/,oncology:/肺癌|肺がん|抗癌|抗がん|腫瘍|nsclc|sclc|egfr|oncology/,er:/救急|蘇生|心停止|acls|emergency/,icu:/集中治療|人工呼吸|挿管|ショック|敗血症|icu|shock|sepsis/,general:/総合内科|総合診療|general medicine/};
+  for(const d of MED_DOMAINS)if(rules[d.id].test(text))selected.add(d.id);setSpecialtyTags(prefix,[...selected]);
+}
+function renderQuickDomain(){
+  const host=$('viewQuickDomain'),domain=quickDomain;if(!host||!['er','icu'].includes(domain))return;
+  const terms=quickDomainQuery.normalize('NFKC').toLowerCase().trim().split(/\s+/);
+  const list=[...liveTx().map(record=>({kind:'tx',record})),...liveDdx().map(record=>({kind:'ddx',record}))].filter(x=>!x.record.learning&&specialtyMatches(x.record,domain)&&terms.every(t=>[x.record.title,x.record.body,x.record.doses,x.record.approach,(x.record.list||[]).join(' '),(x.record.tags||[]).join(' ')].join(' ').normalize('NFKC').toLowerCase().includes(t)));
+  host.innerHTML=`<h2 class="quick-heading">${domain.toUpperCase()}</h2><div class="quick-search-box"><input id="quickDomainSearch" type="search" aria-label="Search ${domain.toUpperCase()}" placeholder="Search ${domain.toUpperCase()}" value="${esc(quickDomainQuery)}" oninput="if(!event.isComposing)searchQuickDomain(this.value)" oncompositionend="searchQuickDomain(this.value)"></div><p class="hint">Specialtyが${domain.toUpperCase()}のTreatment・DDxをまとめて表示します。</p><div class="learning-short-list">${list.map(x=>`<button class="learning-short-row" onclick="${x.kind==='tx'?'openTxDetail':'openDdxDetail'}('${jsAttr(x.record.id)}')"><strong>${esc(x.record.title)}</strong><small>${x.kind==='tx'?'Treatment':'DDx'}</small></button>`).join('')||'<p class="hint">No materials yet. Treatment / DDxの編集画面でSpecialtyを設定してください。</p>'}</div><div class="quiz-actions"><button class="btn" onclick="newQuickDomainResource('tx')">＋ Treatment</button><button class="btn" onclick="newQuickDomainResource('ddx')">＋ DDx</button></div>`;
+}
+function searchQuickDomain(value){const pos=$('quickDomainSearch')?.selectionStart;quickDomainQuery=value;renderQuickDomain();$('quickDomainSearch')?.focus();if(pos!=null)$('quickDomainSearch')?.setSelectionRange(pos,pos);}
+function newQuickDomainResource(kind){if(kind==='tx')openTxModal();else openDdxModal();setSpecialtyTags(kind==='tx'?'t':'d',[quickDomain]);}
 let quickScope='all';
 function quickNormalize(value){return String(value||'').normalize('NFKC').toLowerCase();}
 function quickDisplayPid(record){return record.pid?displayPid({...record}):'';}
@@ -2266,7 +2335,7 @@ function quickSearchRecords(){
   const out=[];
   const add=(kind,r,title,source,scope,fields)=>{if(r.deleted||r.learning)return;out.push({kind,record:r,title:title||'Untitled',source,scope,hay:quickNormalize([title,r.pid,quickDisplayPid(r),...fields].join(' '))});};
   liveTx().forEach(r=>add('tx',r,r.title,'Treatment','treatment',[r.doses,r.body,(r.tags||[]).join(' '),(r.mixing||[]).join(' ')]));
-  liveDdx().forEach(r=>add('ddx',r,r.title,'ER/DDx','er',[r.body,r.approach,(r.killer||[]).join(' '),(r.list||[]).join(' '),(r.tags||[]).join(' ')]));
+  liveDdx().forEach(r=>add('ddx',r,r.title,'DDx','er',[r.body,r.approach,(r.killer||[]).join(' '),(r.list||[]).join(' '),(r.tags||[]).join(' ')]));
   liveWard().forEach(r=>add('ward',r,r.name||r.dx,'Ward','patients',[r.name,r.dx,r.status]));
   liveCases().forEach(r=>add('cases',r,r.title,'Case','patients',[r.pname,r.point,r.memo,r.category,(r.tags||[]).join(' ')]));
   liveImages().forEach(r=>add('images',r,r.title,({typical:'CR',study:'CT',mine:'CT/DDx'})[r.use||'typical'],'patients',[r.findings,r.dx,r.body,(r.tags||[]).join(' ')]));
@@ -2277,7 +2346,8 @@ function quickSearchRecords(){
 function setQuickScope(scope){quickScope=scope;renderQuickSearch();}
 function clearQuickSearch(){$('quickSearch').value='';renderQuickSearch();$('quickSearch').focus();}
 function renderQuickSearch(){
-  const scopes={all:'All',treatment:'Treatment',er:'ER',patients:'Patients'};
+  if(quickDomain){renderQuickDomain();return;}
+  const scopes={all:'All',treatment:'Treatment',er:'DDx',patients:'Patients'};
   $('quickScopes').innerHTML=Object.entries(scopes).map(([id,label])=>`<button type="button" class="${quickScope===id?'active':''}" aria-pressed="${quickScope===id}" onclick="setQuickScope('${id}')">${label}</button>`).join('');
   const terms=quickNormalize($('quickSearch').value).trim().split(/\s+/).filter(Boolean);
   if(!terms.length){$('quickResults').innerHTML='<p class="hint">薬剤名・症状・病名・IDを入力してください。患者記録は検索してから表示します。</p>';return;}
@@ -2309,10 +2379,12 @@ function saveStickyCapture(){
   if(!persistQuickMemo()){state.meta.splice(state.meta.indexOf(record),1);$('stickyCaptureError').textContent='保存できませんでした。入力は残しています。';return;}
   discardStickyCapture();if(activeTab==='quickmemo')renderQuickMemo();if(activeTab==='quick')renderQuickSearch();toast('Stickyに保存しました');
 }
-function switchTab(tab){
+function switchTab(tab,domain=''){
   if(!appTabPrefs.visible().includes(tab))tab=appTabPrefs.initial();
+  quickDomain=tab==='quick'&&['er','icu'].includes(domain)?domain:'';quickDomainQuery='';
   activeTab=tab;
-  $('viewQuick').style.display=tab==='quick'?'':'none';
+  $('viewQuick').style.display=tab==='quick'&&!quickDomain?'':'none';
+  $('viewQuickDomain').style.display=tab==='quick'&&quickDomain?'':'none';
   $('tabQuick').classList.toggle('active',tab==='quick');
   renderMedNavigation();
   $('viewLearning').style.display=tab==='learning'?'':'none';
@@ -2371,7 +2443,7 @@ function renderCalendar(){
   const y=calBase.getFullYear(), m=calBase.getMonth();
   $('calTitle').textContent = y+'年 '+(m+1)+'月';
   const dues = {};
-  livePlans().forEach(p => { if(p.due) (dues[p.due]=dues[p.due]||[]).push(p); });
+  scopedPlans().forEach(p => { if(p.due) (dues[p.due]=dues[p.due]||[]).push(p); });
   const first = new Date(y,m,1).getDay();
   const dim = new Date(y,m+1,0).getDate();
   const dimPrev = new Date(y,m,0).getDate();
@@ -3093,15 +3165,16 @@ function wardCalToday(){ wardCalBase=new Date(); wardCalBase.setDate(1); wardCal
 function wardCalSelect(ds){ wardCalSelected=(wardCalSelected===ds)?'':ds; renderWardCal(); }
 
 function renderPlans(){
+  $('viewPlans').querySelector('.today-todo').style.display=planScope==='clinical'?'':'none';
   renderTodos();
   renderCalendar();
   // kind filter chips
-  const kinds=['study','opd','conf','surg','other'];
-  const counts={}; livePlans().forEach(p=>{ const k=p.kind||'study'; counts[k]=(counts[k]||0)+1; });
+  const kinds=['study','paper','opd','conf','surg','consult','submit','exam','other'];
+  const counts={}; scopedPlans().forEach(p=>{ const k=p.kind||'study'; counts[k]=(counts[k]||0)+1; });
   $('planKindChips').innerHTML=`<button class="chip ${activePlanKind===''?'on':''}" onclick="setPlanKind('')">すべて</button>`+
     kinds.filter(k=>counts[k]).map(k=>`<button class="chip ${activePlanKind===k?'on':''}" onclick="setPlanKind('${jsAttr(k)}')">${PLAN_KIND_LABEL[k]} ${counts[k]}</button>`).join('');
   const cols={todo:[],doing:[],done:[]};
-  const plans = livePlans().filter(p=>!activePlanKind||(p.kind||'study')===activePlanKind).slice().sort((a,b)=>{
+  const plans = scopedPlans().filter(p=>!activePlanKind||(p.kind||'study')===activePlanKind).slice().sort((a,b)=>{
     const da=a.due||'9999', db_=b.due||'9999';
     if(da!==db_) return da<db_?-1:1;
     const pr={high:0,mid:1,low:2};
@@ -3175,7 +3248,7 @@ function deletePlanQuick(id){
 }
 function openPlanHistory(){ renderPlanHistory(); $('planHistOverlay').classList.add('open'); }
 function renderPlanHistory(){
-  const all=(state.plans||[]).filter(p=>p.deleted)
+  const all=(state.plans||[]).filter(p=>p.deleted&&planScopeFor(p)===planScope)
     .sort((a,b)=>(a.updatedAt||'')<(b.updatedAt||'')?1:-1);
   const host=$('planHistBody'); if(!host) return;
   if(!all.length){ host.innerHTML='<div class="tt-empty">削除した計画はありません。</div>'; return; }
@@ -3194,7 +3267,8 @@ function openPlanModal(id){
   editingPlanId=id||null;
   const p=id?state.plans.find(x=>x.id===id):null;
   $('planModalTitle').textContent=p?'計画を編集':'計画を追加';
-  $('pTheme').value=p?.theme||''; $('pKind').value=p?.kind||'study';
+  $('pTheme').value=p?.theme||''; $('pKind').value=p?.kind||(planScope==='study'?'study':'opd');
+  $('pScope').value=p?planScopeFor(p):planScope;$('pScope').disabled=false;
   $('pPid').value=p?.pid||'';
   $('pMotive').value=p?.motive||'interest';
   $('pDue').value=p?.due||''; $('pPriority').value=p?.priority||'mid';
@@ -3210,7 +3284,7 @@ function savePlan(){
   const theme=$('pTheme').value.trim();
   if(!theme){ toast('テーマ名を入力してください'); return; }
   const checklist=parseChecklist($('pSteps').value);
-  const data={theme,kind:$('pKind').value,pid:$('pPid').value.trim(),motive:$('pMotive').value,due:$('pDue').value||'',priority:$('pPriority').value,status:$('pStatus').value,checklist,steps:checklistToText(checklist),updatedAt:now()};
+  const data={theme,kind:$('pKind').value,planScope:$('pScope').value,pid:$('pPid').value.trim(),motive:$('pMotive').value,due:$('pDue').value||'',priority:$('pPriority').value,status:$('pStatus').value,checklist,steps:checklistToText(checklist),updatedAt:now()};
   if(!applyLearningEditor('plan',data,state.plans.find(p=>p.id===editingPlanId)))return;
   if(data.learning){commitLearningEditor('plan',data,editingPlanId);return;}
   if(editingPlanId) Object.assign(state.plans.find(x=>x.id===editingPlanId),data);
@@ -3257,6 +3331,7 @@ function allTags(){
   return [...s].sort((a,b)=>a.localeCompare(b,'ja'));
 }
 function renderCases(){
+  renderSpecialtyFilter('cases');
   const cat=$('caseCatFilter'); const cur=cat.value;
   cat.innerHTML='<option value="">全カテゴリ</option>'+getCategories().map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
   const stf=$('caseStatusFilter'); const curStf=stf.value;
@@ -3272,6 +3347,7 @@ function renderCases(){
   const sortBy=$('caseSort').value;
   $('caseFilterState').textContent=(cur||st||src||gf||activeTags.size)?'適用中':'';
   const list=liveCases().filter(c=>{
+    if(!specialtyMatches(c,specialtyFilters.cases))return false;
     if(gf&&!entGroups(c).includes(gf)) return false;
     if(cur&&c.category!==cur) return false;
     if(st&&c.status!==st) return false;
@@ -3393,6 +3469,7 @@ function openCaseModal(id,presetPlanId){
     : '<option value="">(ステータスなし)</option>';
   $('cConfidence').value=c?.confidence||'';
   $('cTags').value=(c?.tags||[]).join(', ');
+  mountSpecialtyEditor('c',c);
   $('cPoint').value=c?.point||''; $('cMemo').value=c?.memo||''; $('cIc').value=c?.ic||'';
   $('cLinks').value=(c?.links||[]).join('\n');
   const cats=getCategories();
@@ -3614,6 +3691,7 @@ function allTxTags(){
   return [...s].sort((a,b)=>a.localeCompare(b,'ja'));
 }
 function renderTx(){
+  renderSpecialtyFilter('tx');
   const gw=$('globalWeight'); if(gw && gw.value==='') gw.value=state.settings.globalWeight||state.settings.lastWeight||'';
   $('txGroupChips').innerHTML=groupChipsHtml('tx', groupFilters['tx']||'');
   const gf=groupFilters['tx']||'';
@@ -3623,6 +3701,7 @@ function renderTx(){
   $('txChips').innerHTML=tags.map((t,i)=>`<button class="chip ${activeTxTags.has(t)?'on':''}" onclick="toggleTxTag(${i})">${esc(t)}</button>`).join('');
   const q=$('txSearch').value.trim().toLowerCase();
   const list=liveTx().filter(t=>{
+    if(!specialtyMatches(t,specialtyFilters.tx))return false;
     if(gf&&!entGroups(t).includes(gf)) return false;
     if(activeTxTags.size&&![...activeTxTags].every(x=>(t.tags||[]).includes(x))) return false;
     if(q&&![t.title,t.body,t.doses,(t.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)) return false;
@@ -3653,6 +3732,7 @@ function openTxModal(id){
   const t=id?state.treatments.find(x=>x.id===id):null;
   $('txModalTitle').textContent=t?'治療・投薬を編集':'治療・投薬を追加';
   $('tTitle').value=t?.title||''; $('tTags').value=(t?.tags||[]).join(', ');
+  mountSpecialtyEditor('t',t);
   $('tPid').value=t?.pid||'';
   $('tConfidence').value=t?.confidence||'';
   $('tGroupWrap').innerHTML=groupSelectHtml('tx','tGroup', t?entGroups(t):(groupFilters['tx']?[groupFilters['tx']]:[]));
@@ -3676,13 +3756,13 @@ function saveTx(){
   };
   if(editingTxId) Object.assign(state.treatments.find(x=>x.id===editingTxId),data);
   else state.treatments.push(Object.assign({id:uid(),createdAt:now(),deleted:false},data));
-  saveState(); closeOverlay('txOverlay'); renderTx(); toast('保存しました');
+  saveState(); closeOverlay('txOverlay'); renderTx();if(activeTab==='quick'&&quickDomain)renderQuickDomain();toast('保存しました');
 }
 function deleteTx(){
   if(!editingTxId||!confirm('この治療・投薬を削除しますか?')) return;
   const t=state.treatments.find(x=>x.id===editingTxId);
   t.deleted=true; t.updatedAt=now();
-  saveState(); closeOverlay('txOverlay'); renderTx(); toast('削除しました');
+  saveState(); closeOverlay('txOverlay'); renderTx();if(activeTab==='quick'&&quickDomain)renderQuickDomain();toast('削除しました');
 }
 function togglePin(id){
   const t=state.treatments.find(x=>x.id===id); if(!t) return;
@@ -3704,6 +3784,7 @@ function allDdxTags(){
   return [...s].sort((a,b)=>a.localeCompare(b,'ja'));
 }
 function renderDdx(){
+  renderSpecialtyFilter('ddx');
   $('ddxGroupChips').innerHTML=groupChipsHtml('ddx', groupFilters['ddx']||'');
   const gf=groupFilters['ddx']||'';
   const tags=allDdxTags(); window._ddxTagList=tags;
@@ -3712,6 +3793,7 @@ function renderDdx(){
   $('ddxChips').innerHTML=tags.map((t,i)=>`<button class="chip ${activeDdxTags.has(t)?'on':''}" onclick="toggleDdxTag(${i})">${esc(t)}</button>`).join('');
   const q=$('ddxSearch').value.trim().toLowerCase();
   const list=liveDdx().filter(d=>{
+    if(!specialtyMatches(d,specialtyFilters.ddx))return false;
     if(gf&&!entGroups(d).includes(gf)) return false;
     if(activeDdxTags.size&&![...activeDdxTags].every(t=>(d.tags||[]).includes(t))) return false;
     if(q){
@@ -3739,6 +3821,7 @@ function openDdxModal(id){
   const d=id?state.ddx.find(x=>x.id===id):null;
   $('ddxModalTitle').textContent=d?'主訴の鑑別を編集':'主訴の鑑別を追加';
   $('dTitle').value=d?.title||''; $('dTags').value=(d?.tags||[]).join(', ');
+  mountSpecialtyEditor('d',d);
   $('dGroupWrap').innerHTML=groupSelectHtml('ddx','dGroup', d?entGroups(d):(groupFilters['ddx']?[groupFilters['ddx']]:[]));
   $('dKiller').value=(d?.killer||[]).join('\n');
   $('dList').value=(d?.list||[]).join('\n');
@@ -3763,13 +3846,13 @@ function saveDdx(){
   };
   if(editingDdxId) Object.assign(state.ddx.find(x=>x.id===editingDdxId),data);
   else state.ddx.push(Object.assign({id:uid(),createdAt:now(),deleted:false},data));
-  saveState(); closeOverlay('ddxOverlay'); renderDdx(); toast('保存しました');
+  saveState(); closeOverlay('ddxOverlay'); renderDdx();if(activeTab==='quick'&&quickDomain)renderQuickDomain();toast('保存しました');
 }
 function deleteDdx(){
   if(!editingDdxId||!confirm('この主訴の鑑別を削除しますか?')) return;
   const d=state.ddx.find(x=>x.id===editingDdxId);
   d.deleted=true; d.updatedAt=now();
-  saveState(); closeOverlay('ddxOverlay'); renderDdx(); toast('削除しました');
+  saveState(); closeOverlay('ddxOverlay'); renderDdx();if(activeTab==='quick'&&quickDomain)renderQuickDomain();toast('削除しました');
 }
 // オーダー(検査・採血)を見やすいボックスで表示。処方は別途dosesがある
 function orderSectionHtml(exams, labs){
@@ -4383,7 +4466,7 @@ function learningCongressLabel(id){return learningCongresses().find(c=>c.id===id
 const LEARNING_WATCH = {planned:'視聴予定',watching:'視聴中',watched:'視聴済み',reviewed:'復習済み'};
 const LEARNING_COLLECTIONS = {note:'notes',paper:'papers',plan:'plans'};
 let learningArea='lung-cancer', learningTopic='', learningSection='standard', learningWatchFilter='';
-let learningPane='library',learningQuizId='',learningQuizQuery='',learningQuizTopic='',learningQuizRevealed=false,learningQuizSnapshot='';
+let learningPane='library',learningQuizId='',learningQuizQuery='',learningQuizTopic='',learningQuizRevealed=false,learningQuizSnapshot='',learningQuizMessage='';
 function learningAreaDef(id){return LEARNING_AREAS.find(a=>a.id===id);}
 function learningCSV(value){return [...new Set(String(value||'').split(/[,、，\n]/).map(s=>s.trim()).filter(Boolean))];}
 function learningHasPatientFields(record){
@@ -4509,9 +4592,9 @@ function learningMatches(text){return learningQuery.normalize('NFKC').toLocaleLo
 function learningSearch(value){const pos=$('learningSearch')?.selectionStart;learningQuery=value;renderLearning();const input=$('learningSearch');input?.focus();if(pos!=null)input?.setSelectionRange(pos,pos);}
 function learningSessionTitle(s){return s.plans.map(x=>x.record.theme).filter(Boolean).join(' ／ ')||'正式名称は未登録';}
 function learningSessionState(s){
-  const watch=[...new Set(s.plans.map(x=>LEARNING_WATCH[x.record.learning.watch]||'未登録'))].join(' / ')||'未登録';
-  const progress=[...new Set(s.plans.map(x=>({todo:'未着手',doing:'学習中',done:'完了'})[x.record.status]||'未登録'))].join(' / ')||'未登録';
-  return `<div class="learning-status-row"><span>視聴: ${esc(watch)}</span><span>教材: ${s.materials.length? s.materials.length+'件':'未登録'}</span><span>学習進捗: ${esc(progress)}</span></div>`;
+  const count=s.materials.length,latest=s.materials.map(x=>x.record.updatedAt||x.record.createdAt||'').filter(v=>v&&!Number.isNaN(new Date(v).getTime())).sort().at(-1),date=latest?new Date(latest):null;
+  const label=date?date.getFullYear()+'/'+String(date.getMonth()+1).padStart(2,'0')+'/'+String(date.getDate()).padStart(2,'0'):'';
+  return `<div class="learning-status-row"><span class="${count?'learning-ready':''}">${count?'Ready':'No Materials'}</span>${count?`<span>${count} ${count===1?'material':'materials'}</span>`:''}${label?`<span>Updated ${esc(label)}</span>`:''}</div>`;
 }
 function learningSessionCard(s){return `<button class="learning-short-row learning-session-title" onclick="learningOpenSession('${jsAttr(s.congress)}','${jsAttr(s.id)}')"><strong>${esc(learningSessionLabel(s.id))}</strong><span>${esc(learningSessionTitle(s))}</span>${learningSessionState(s)}</button>`;}
 function learningCards(list){return list.length?`<div class="learning-grid">${list.map(x=>learningRecordHtml(x.kind,x.record)).join('')}</div>`:'<p class="hint">未登録</p>';}
@@ -4539,11 +4622,9 @@ function learningHomeHtml(records,area){
   const sessions=allSessions.filter(s=>learningMatches([learningSessionLabel(s.id),learningSessionTitle(s),...s.materials.map(learningSearchText),...s.plans.map(learningSearchText)].join(' ')));
   const query=learningQuery.trim();
   const recent=matches.filter(x=>x.kind!=='plan').sort((a,b)=>(b.record.updatedAt||b.record.createdAt||'').localeCompare(a.record.updatedAt||a.record.createdAt||''));
-  const underway=sessions.filter(s=>s.plans.some(x=>x.record.learning.watch==='watching'||x.record.status==='doing'));
   const search=`<label class="learning-search-label" for="learningSearch">Search</label><input id="learningSearch" type="search" placeholder="教材・学会・講演・薬剤名" value="${esc(learningQuery)}" oninput="if(!learningComposing&&!event.isComposing)learningSearch(this.value)">`;
   if(query)return search+`<h3>検索に一致する教材（${recent.length}件）</h3>`+learningShortMaterials(recent)+`<h3>講演（${sessions.length}件）</h3><div class="learning-short-list">${sessions.map(learningSessionCard).join('')}</div>`;
   return search+`<div class="learning-entry-grid"><button onclick="learningGo('congresses')"><strong>Congresses →</strong><small>学会・講演から探す</small></button><button onclick="learningGo('topics')"><strong>Topics →</strong><small>テーマから探す</small></button></div>`+
-    (underway.length?`<section><h3>Continue · 学習途中</h3><div class="learning-short-list">${underway.slice(0,1).map(learningSessionCard).join('')}</div>${underway.length>1?'<button class="btn" onclick="learningGo(\'continue\')">すべて表示</button>':''}</section>`:'')+
     `<section><div class="learning-page-head"><h3>Recent · 最近の教材</h3><button class="btn" onclick="learningGo('materials')">All materials</button></div>${learningShortMaterials(recent.slice(0,3))}</section>`;
 }
 function learningShowAllMaterials(){
@@ -4566,7 +4647,7 @@ function learningSessionDetailHtml(){
   const c=learningCongresses().find(c=>c.id===congress),topics=[...new Map([...s.plans,...s.materials].flatMap(x=>x.record.learning.topics.map(t=>[x.record.learning.area+':'+t,{area:x.record.learning.area,id:t}]))).values()];
   return `<button class="btn" onclick="learningGo('congresses','${jsAttr(congress)}')">← ${esc(c?.label||congress)}</button><p class="hint">${esc(learningSessionLabel(id))}</p><h2>${esc(learningSessionTitle(s))}</h2>${learningSessionState(s)}<h3>Materials · 学習教材</h3>${learningShortMaterials(s.materials)}`+
     `<details class="learning-options"><summary>教材の追加・関連付け</summary><div class="learning-toolbar"><button class="btn" onclick="learningOpenLinker()">既存教材を関連付け</button><button class="btn" onclick="learningSessionNew('note')">ノートを追加</button><button class="btn" onclick="learningSessionNew('paper')">論文を追加</button></div></details>`+
-    `<details class="learning-options"><summary>講演情報・視聴状態・学習進捗</summary>${s.plans.length?s.plans.map(x=>`<div><p>演者: ${esc(x.record.learning.speaker||'未登録')}<br>所属: ${esc(x.record.learning.affiliation||'未登録')}</p>${learningRecordHtml('plan',x.record)}</div>`).join(''):'<p class="hint">演者・所属・視聴状態・学習進捗: 未登録</p><button class="btn" onclick="learningSessionNew(\'plan\')">講演情報・学習計画を追加</button>'}</details>`+
+    `<details class="learning-options"><summary>Lecture details</summary><p class="hint">Readyは関連教材があることを示します。追加・更新すると教材数とUpdatedに反映します。視聴状態は下の学習計画で別に管理します。</p>${s.plans.length?s.plans.map(x=>`<div><p>演者: ${esc(x.record.learning.speaker||'未登録')}<br>所属: ${esc(x.record.learning.affiliation||'未登録')}</p>${learningRecordHtml('plan',x.record)}</div>`).join(''):'<p class="hint">演者・所属・視聴状態: 未登録</p><button class="btn" onclick="learningSessionNew(\'plan\')">講演情報・学習計画を追加</button>'}</details>`+
     `<details class="learning-options"><summary>関連学習テーマ</summary><div class="learning-toolbar">${topics.map(t=>`<button class="btn" onclick="learningSelectTopic('${jsAttr(t.id)}','${jsAttr(t.area)}')">${esc(learningAreaDef(t.area)?.topics.find(x=>x.id===t.id)?.label||t.id)}</button>`).join('')||'未登録'}</div></details><p class="hint">出典・確認日・確認状態は教材を開くと表示します。</p>`;
 }
 function learningMaterial(m){return m.section==='check'?'check':m.material||'notes';}
@@ -4614,7 +4695,8 @@ function learningShowImportResults(results){
 }
 
 function learningSetPane(pane){
-  learningPane=pane==='quiz'?'quiz':'library';learningQuizId='';learningQuizRevealed=false;
+  const next=['quiz','review'].includes(pane)?pane:'library';if(next!==learningPane){learningQuizQuery='';learningQuizTopic='';}
+  learningPane=next;learningQuizId='';learningQuizRevealed=false;learningQuizMessage='';
   renderLearning();window.scrollTo(0,0);
 }
 function learningQuizParts(body){
@@ -4623,15 +4705,35 @@ function learningQuizParts(body){
   const parts={};headings.forEach((h,i)=>{parts[h[1].toLowerCase()]=text.slice(h.index+h[0].length,headings[i+1]?.index??text.length).trim();});
   return parts.question&&parts.answer?parts:null;
 }
+function learningQuizReviewId(id){return 'learningQuizReview:'+encodeURIComponent(id);}
+function learningQuizResult(id){
+  const r=(state.meta||[]).find(x=>x.id===learningQuizReviewId(id)&&x.kind==='learningQuizReview'&&x.noteId===id&&!x.deleted);
+  return ['got-it','again'].includes(r?.result)?r.result:'';
+}
+function learningQuizMark(result){
+  if(!['got-it','again'].includes(result)||!learningQuizRevealed)return;
+  const list=learningQuizRecords(),r=list.find(x=>x.record.id===learningQuizId)?.record;
+  if(!r||!learningQuizParts(r.body)||r.body!==learningQuizSnapshot){learningQuizRevealed=false;learningQuizMessage='Question changed. Open the answer again.';renderLearning();return;}
+  const before=state.meta||[],pending=state.settings.syncPending,id=learningQuizReviewId(r.id);
+  const entry={id,kind:'learningQuizReview',noteId:r.id,result,updatedAt:now(),deleted:false};
+  state.meta=[...before.filter(x=>x.id!==id),entry];
+  try{saveState();}catch(_){state.meta=before;state.settings.syncPending=pending;learningQuizMessage='Could not save. Please try again.';renderLearning();return;}
+  learningQuizMessage=result==='again'?'Saved · Try Again':'Saved · Got It';
+  if(learningPane==='review'&&result==='got-it'){
+    const rest=list.filter(x=>x.record.id!==r.id&&learningQuizParts(x.record.body));
+    learningQuizId=rest[0]?.record.id||'';learningQuizRevealed=false;learningQuizSnapshot='';
+  }
+  renderLearning();
+}
 function learningQuizRecords(){
   const terms=learningQuizQuery.normalize('NFKC').toLocaleLowerCase().trim().split(/\s+/);
-  return learningRecords().filter(x=>x.kind==='note'&&x.record.learning.section==='check'&&(!learningQuizTopic||x.record.learning.topics.some(t=>x.record.learning.area+':'+t===learningQuizTopic))&&terms.every(t=>learningSearchText(x).includes(t))).sort((a,b)=>(b.record.updatedAt||'').localeCompare(a.record.updatedAt||''));
+  return learningRecords().filter(x=>x.kind==='note'&&x.record.learning.section==='check'&&(learningPane!=='review'||learningQuizResult(x.record.id)==='again')&&(!learningQuizTopic||x.record.learning.topics.some(t=>x.record.learning.area+':'+t===learningQuizTopic))&&terms.every(t=>learningSearchText(x).includes(t))).sort((a,b)=>(b.record.updatedAt||'').localeCompare(a.record.updatedAt||''));
 }
 function learningQuizSearch(value){
   const pos=$('quizSearch')?.selectionStart;learningQuizQuery=value;renderLearning();$('quizSearch')?.focus();if(pos!=null)$('quizSearch')?.setSelectionRange(pos,pos);
 }
 function learningQuizOpen(id){
-  learningQuizId=id;learningQuizRevealed=false;learningQuizSnapshot='';renderLearning();window.scrollTo(0,0);
+  learningQuizId=id;learningQuizRevealed=false;learningQuizSnapshot='';learningQuizMessage='';renderLearning();window.scrollTo(0,0);
 }
 function learningQuizReveal(){learningQuizRevealed=!learningQuizRevealed;renderLearning();$('quizReveal')?.focus();}
 function learningQuizNew(){
@@ -4643,23 +4745,28 @@ function learningQuizNew(){
   learningArea=previous.area;learningTopic=previous.topic;learningSection=previous.section;$('nTitle').focus();
 }
 function learningQuizGuide(){
-  $('detailBody').innerHTML='<h3>Quiz format</h3><p>1つのNoteを1問として使います。Learningの分類はKnowledge Check、教材の種類は復習問題を選びます。本文の見出しは次の英語表記にしてください。</p><pre class="quiz-text">## Question\n問題文\n\n## Answer\n答え\n\n## Explanation\n解説</pre><p>QuestionとAnswerは必須です。Explanationは省略できます。複数問は別の資料キーで1問ずつ登録します。既存の問題ノートは自動分割・変更しません。</p><p>Importは @note / section: check / material: check。出典・確認日・患者識別情報なしの確認は既存のLearning書式と同じです。採点・解答履歴は記録しません。</p><button class="btn" onclick="closeOverlay(\'detailOverlay\')">Close</button>';
+  $('detailBody').innerHTML='<h3>Quiz format</h3><p>1つのNoteを1問として使います。Learningの分類はKnowledge Check、教材の種類は復習問題を選びます。本文の見出しは次の英語表記にしてください。</p><pre class="quiz-text">## Question\n問題文\n\n## Answer\n答え\n\n## Explanation\n解説</pre><p>QuestionとAnswerは必須です。Explanationは省略できます。複数問は別の資料キーで1問ずつ登録します。既存の問題ノートは自動分割・変更しません。</p><p>Importは @note / section: check / material: check。出典・確認日・患者識別情報なしの確認は既存のLearning書式と同じです。採点・詳細な解答履歴は記録せず、最新のGot It／Try Againを保存します。</p><button class="btn" onclick="closeOverlay(\'detailOverlay\')">Close</button>';
   $('detailOverlay').classList.add('open');
 }
+function learningQuizDecisionHtml(r){
+  const result=learningQuizResult(r.id);
+  return `<div class="quiz-actions" aria-label="Self assessment"><button id="quizGotIt" class="btn ${result==='got-it'?'primary':''}" aria-pressed="${result==='got-it'}" onclick="learningQuizMark('got-it')">Got It</button><button id="quizTryAgain" class="btn ${result==='again'?'primary':''}" aria-pressed="${result==='again'}" onclick="learningQuizMark('again')">Try Again</button></div>`;
+}
 function learningQuizHtml(){
+  const review=learningPane==='review',label=review?'Review':'Quiz',feedback=`<p id="quizFeedback" class="hint" role="status">${esc(learningQuizMessage)}</p>`;
   const list=learningQuizRecords(),ready=list.filter(x=>learningQuizParts(x.record.body)),item=list.find(x=>x.record.id===learningQuizId),r=item?.record,parts=r&&learningQuizParts(r.body);
   if(r&&parts){
     if(learningQuizSnapshot!==r.body){learningQuizRevealed=false;learningQuizSnapshot=r.body;}
     const index=ready.findIndex(x=>x.record.id===r.id);
-    return `<div class="learning-page-head"><button class="btn" onclick="learningQuizOpen('')">← Quiz</button><span class="hint">${index+1} / ${ready.length}</span><button class="btn" onclick="openNoteModal('${jsAttr(r.id)}')">Edit</button></div><h2>${esc(r.title)}</h2><p class="hint">${learningVerified(r)?'Source checked':'Unverified · Draft'} · ${esc(r.learning.checked||'No check date')}</p><article class="quiz-card"><h3>Question</h3><div class="quiz-text">${esc(parts.question)}</div><div class="quiz-actions"><button class="btn primary" id="quizReveal" aria-expanded="${learningQuizRevealed}" onclick="learningQuizReveal()">${learningQuizRevealed?'Hide Answer':'Show Answer'}</button></div>${learningQuizRevealed?`<div class="quiz-answer"><h3>Answer</h3><div class="quiz-text">${esc(parts.answer)}</div>${parts.explanation?`<h3 style="margin-top:20px">Explanation</h3><div class="quiz-text">${esc(parts.explanation)}</div>`:''}</div>`:''}</article><div class="quiz-actions"><button class="btn" ${index===0?'disabled':`onclick="learningQuizOpen('${jsAttr(ready[index-1].record.id)}')"`}>Previous</button><button class="btn" ${index===ready.length-1?'disabled':`onclick="learningQuizOpen('${jsAttr(ready[index+1].record.id)}')"`}>Next</button></div><details class="learning-options"><summary>Sources &amp; Topics</summary>${learningMetaHtml(r)}${learningSourcesHtml(r)}<div class="learning-toolbar">${learningSessionButtons('note',r)}</div></details>`;
+    return `<div class="learning-page-head"><button class="btn" onclick="learningQuizOpen('')">← ${label}</button><span class="hint">${index+1} / ${ready.length}</span><button class="btn" onclick="openNoteModal('${jsAttr(r.id)}')">Edit</button></div>${feedback}<h2>${esc(r.title)}</h2><p class="hint">${learningVerified(r)?'Source checked':'Unverified · Draft'} · ${esc(r.learning.checked||'No check date')}</p><article class="quiz-card"><h3>Question</h3><div class="quiz-text">${esc(parts.question)}</div><div class="quiz-actions"><button class="btn primary" id="quizReveal" aria-expanded="${learningQuizRevealed}" onclick="learningQuizReveal()">${learningQuizRevealed?'Hide Answer':'Show Answer'}</button></div>${learningQuizRevealed?`<div class="quiz-answer"><h3>Answer</h3><div class="quiz-text">${esc(parts.answer)}</div>${parts.explanation?`<h3 style="margin-top:20px">Explanation</h3><div class="quiz-text">${esc(parts.explanation)}</div>`:''}</div>`:''}</article>${learningQuizRevealed?learningQuizDecisionHtml(r):''}<div class="quiz-actions"><button class="btn" ${index===0?'disabled':`onclick="learningQuizOpen('${jsAttr(ready[index-1].record.id)}')"`}>Previous</button><button class="btn" ${index===ready.length-1?'disabled':`onclick="learningQuizOpen('${jsAttr(ready[index+1].record.id)}')"`}>Next</button></div><details class="learning-options"><summary>Sources &amp; Topics</summary>${learningMetaHtml(r)}${learningSourcesHtml(r)}<div class="learning-toolbar">${learningSessionButtons('note',r)}</div></details>`;
   }
   learningQuizId='';learningQuizRevealed=false;
-  return `<div class="learning-page-head"><h2>Quiz</h2><div class="learning-toolbar"><button class="btn" onclick="learningQuizNew()">＋ Add Question</button><button class="btn" onclick="openImport()">Import</button></div></div><p class="hint">問題を読んでから、Show Answerで答え・解説を確認できます。</p><div class="quiz-toolbar"><input class="learning-control" id="quizSearch" aria-label="Search questions" placeholder="Search questions" value="${esc(learningQuizQuery)}" oninput="if(!event.isComposing)learningQuizSearch(this.value)" oncompositionend="learningQuizSearch(this.value)"><select class="learning-control" id="quizTopic" aria-label="Filter by topic" onchange="learningQuizTopic=this.value;renderLearning()"><option value="">All topics</option>${LEARNING_AREAS.map(a=>`<optgroup label="${esc(a.label)}">${a.topics.map(t=>`<option value="${a.id}:${t.id}" ${learningQuizTopic===a.id+':'+t.id?'selected':''}>${esc(t.label)}</option>`).join('')}</optgroup>`).join('')}</select></div><p class="hint">${ready.length} ready · ${list.length} notes</p>${list.length?'<div class="learning-short-list">'+list.map(({record:n})=>`<button class="learning-short-row" onclick="${learningQuizParts(n.body)?`learningQuizOpen('${jsAttr(n.id)}')`:`openNoteModal('${jsAttr(n.id)}')`}"><strong>${esc(n.title)}</strong><small>${learningQuizParts(n.body)?'Question':'Format needed · Edit note'} · ${learningVerified(n)?'Source checked':'Unverified · Draft'}</small></button>`).join('')+'</div>':'<p class="hint">No questions yet. ImportまたはAdd Questionから追加してください。</p>'}<details class="learning-options"><summary>How to add questions</summary><p class="hint">既存の復習ノートも表示します。形式が合わないノートはFormat neededから編集できます。本文や資料キーは自動変更しません。</p><button class="btn" onclick="learningQuizGuide()">Quiz format</button></details>`;
+  return `<div class="learning-page-head"><h2>${label}</h2><div class="learning-toolbar"><button class="btn" onclick="learningQuizNew()">＋ Add Question</button><button class="btn" onclick="openImport()">Import</button></div></div>${feedback}<p class="hint">${review?'Try Againを選んだ問題だけを表示します。Got ItでReviewから外れます。':'問題を読んでからShow Answerで答えを確認し、Got It／Try Againを選べます。'}</p><div class="quiz-toolbar"><input class="learning-control" id="quizSearch" aria-label="Search questions" placeholder="Search questions" value="${esc(learningQuizQuery)}" oninput="if(!event.isComposing)learningQuizSearch(this.value)" oncompositionend="learningQuizSearch(this.value)"><select class="learning-control" id="quizTopic" aria-label="Filter by topic" onchange="learningQuizTopic=this.value;renderLearning()"><option value="">All topics</option>${LEARNING_AREAS.map(a=>`<optgroup label="${esc(a.label)}">${a.topics.map(t=>`<option value="${a.id}:${t.id}" ${learningQuizTopic===a.id+':'+t.id?'selected':''}>${esc(t.label)}</option>`).join('')}</optgroup>`).join('')}</select></div><p class="hint">${ready.length} ready · ${list.length} notes</p>${list.length?'<div class="learning-short-list">'+list.map(({record:n})=>`<button class="learning-short-row" onclick="${learningQuizParts(n.body)?`learningQuizOpen('${jsAttr(n.id)}')`:`openNoteModal('${jsAttr(n.id)}')`}"><strong>${esc(n.title)}</strong><small>${learningQuizParts(n.body)?({again:'Try Again','got-it':'Got It'}[learningQuizResult(n.id)]||'Question'):'Format needed · Edit note'} · ${learningVerified(n)?'Source checked':'Unverified · Draft'}</small></button>`).join('')+'</div>':`<p class="hint">${learningQuizQuery||learningQuizTopic?'No matching questions.':review?'All Clear · Try Againの問題はありません。':'No questions yet. ImportまたはAdd Questionから追加してください。'}</p>`}<details class="learning-options"><summary>How to add questions</summary><p class="hint">既存の復習ノートも表示します。形式が合わないノートはFormat neededから編集できます。本文や資料キーは自動変更しません。</p><button class="btn" onclick="learningQuizGuide()">Quiz format</button></details>`;
 }
 function renderLearning(){
   const host=$('viewLearning');if(!host)return;
   if(activeTab==='learning')renderMedNavigation();
-  if(learningPane==='quiz'){host.innerHTML=learningQuizHtml();return;}
+  if(learningPane==='quiz'||learningPane==='review'){host.innerHTML=learningQuizHtml();return;}
   const area=learningAreaDef(learningArea)||LEARNING_AREAS[0];learningArea=area.id;
   const records=learningRecords(),topic=area.topics.find(t=>t.id===learningTopic);
   const header=`<div class="learning-page-head"><${learningPage==='home'&&!learningSession?'h2':'button class="btn" onclick="learningGo()"'}>${learningPage==='home'&&!learningSession?'Learning':'← Learning'}</${learningPage==='home'&&!learningSession?'h2':'button'}><button class="btn" onclick="openImport()">Import</button></div>`;
@@ -4670,7 +4777,6 @@ function renderLearning(){
     if(learningPage==='congresses')body=learningCongress?learningCongressHtml(records):learningCongressListHtml(records);
     else if(learningPage==='topics')body=learningTopicListHtml(records);
     else if(learningPage==='materials')body='<h2>All materials</h2>'+learningShortMaterials(records.filter(x=>x.kind!=='plan').sort((a,b)=>(b.record.updatedAt||'').localeCompare(a.record.updatedAt||'')));
-    else if(learningPage==='continue')body='<h2>Continue</h2><div class="learning-short-list">'+learningSessionIndex(records).filter(s=>s.plans.some(x=>x.record.learning.watch==='watching'||x.record.status==='doing')).map(learningSessionCard).join('')+'</div>';
     else body=learningHomeHtml(records,area);
     host.innerHTML=header+body+help;
     const search=$('learningSearch');
@@ -4680,7 +4786,7 @@ function renderLearning(){
     const selected=records.filter(x=>x.record.learning.area===area.id&&x.record.learning.topics.includes(topic.id)&&(learningSection==='all'||x.record.learning.section===learningSection));
     host.innerHTML=header+`<button class="btn" onclick="learningGo('topics')">← Topics</button><h2>${esc(topic.label)}</h2><label>Filter<select class="learning-control" id="learningSectionFilter" onchange="learningSelectSection(this.value)"><option value="all">All materials</option>${LEARNING_SECTIONS.map(s=>`<option value="${s.id}" ${s.id===learningSection?'selected':''}>${esc(s.label)} · ${esc(s.sub)}</option>`).join('')}</select></label>`+
       (learningSection==='standard'?'<div class="learning-notice">Current Standardは整理用の分類です。未確認の内容は下書きとして分けて表示します。適応・国内承認・ガイドラインの確認を本文に記録してください。</div>':'')+
-      (learningSection==='check'?'<div class="learning-notice">上のQuizから問題を開き、答え・解説を確認できます。採点・解答履歴・間隔反復は未対応です。</div>':'')+
+      (learningSection==='check'?'<div class="learning-notice">上のQuizから問題を開き、答え・解説を確認できます。Got It／Try Againを選び、Reviewで解き直せます。採点・詳細な解答履歴・間隔反復は未対応です。</div>':'')+
       learningShortMaterials(selected)+`<details class="learning-options"><summary>教材を追加</summary><div class="learning-toolbar"><button class="btn" onclick="learningNew('note')">ノートを追加</button><button class="btn" onclick="learningNew('paper')">論文を追加</button><button class="btn" onclick="learningNew('plan')">学習計画を追加</button></div></details>`+help;
   }
 }
@@ -4730,7 +4836,7 @@ function learningEditorArea(kind){
 }
 function learningToggleEditor(kind){
   const enabled=$('learn-'+kind+'-enabled').checked;$('learn-'+kind+'-fields').hidden=!enabled;
-  if(kind==='plan'){$('pPid').closest('.form-row').style.display=enabled?'none':'';$('pKind').disabled=enabled;if(enabled)$('pKind').value='study';}
+  if(kind==='plan'){$('pPid').closest('.form-row').style.display=enabled?'none':'';$('pKind').disabled=enabled;$('pScope').disabled=enabled;if(enabled){$('pKind').value='study';$('pScope').value='study';}}
 }
 function applyLearningEditor(kind,data,record){
   const prefix='learn-'+kind;if(!$(prefix+'-enabled')?.checked)return true;
@@ -5325,11 +5431,11 @@ appTabPrefs.boot();
 // 本文の横スワイプだけをタブ移動に使う。入力・ダイアログ・横スクロールは優先する。
 function installMedicineSwipe(){
  let gesture=null;
- const current=()=>activeTab;
- const visibleTabs=()=>medGroupTabs(medGroupFor(activeTab));
+ const current=()=>activeTab==='quick'&&quickDomain?'quick:'+quickDomain:activeTab;
+ const visibleTabs=()=>{const tabs=medGroupTabs(medGroupFor(activeTab));return medGroupFor(activeTab)==='quick'&&tabs.includes('quick')?['quick',...(tabs.includes('tx')?['tx']:[]),'quick:er','quick:icu',...(tabs.includes('ddx')?['ddx']:[])]:tabs;};
  function blocked(target){
   if(document.querySelector('dialog[open],.overlay.open')||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return true;
-  if(!target.closest('#viewWard,#viewPlans,#viewCases,#viewNotes,#viewTx,#viewDdx,#viewPapers,#viewGallery,#viewStudy,#viewImg,#viewSafety,#viewMemo,#viewQuickmemo,#viewLearning,#viewQuick'))return true;
+  if(!target.closest('#viewWard,#viewPlans,#viewCases,#viewNotes,#viewTx,#viewDdx,#viewPapers,#viewGallery,#viewStudy,#viewImg,#viewSafety,#viewMemo,#viewQuickmemo,#viewLearning,#viewQuick,#viewQuickDomain'))return true;
   if(target.closest('input,textarea,select,button,a,[contenteditable="true"],canvas,[draggable="true"]'))return true;
   for(let el=target;el&&el!==document.body;el=el.parentElement){
    if(el.scrollWidth>el.clientWidth+5&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;
@@ -5352,7 +5458,7 @@ function installMedicineSwipe(){
   const dx=t.clientX-start.x,dy=t.clientY-start.y;
   if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.6||document.querySelector('dialog[open],.overlay.open'))return;
   const order=visibleTabs(),next=order.indexOf(start.tab)+(dx<0?1:-1);
-  if(next>=0&&next<order.length){switchTab(order[next]);const btn=document.querySelector('.tabs button.active');if(btn)btn.scrollIntoView({inline:'nearest',block:'nearest'});}
+  if(next>=0&&next<order.length){const target=order[next];if(target.startsWith('quick:'))switchTab('quick',target.split(':')[1]);else switchTab(target);const btn=document.querySelector('.tabs button.active');if(btn)btn.scrollIntoView({inline:'nearest',block:'nearest'});}
  },{passive:true});
 }
 
