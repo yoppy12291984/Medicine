@@ -359,6 +359,32 @@ table.dtable .t-conf{white-space:nowrap}
 #paperTable table.dtable .stamp{position:static;display:inline-block;white-space:normal;line-height:1.4;padding:4px 6px}
 .case-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;box-shadow:var(--shadow);cursor:pointer}
 .case-card:hover{border-color:var(--pine)}
+#caseGrid{grid-template-columns:1fr;gap:8px}
+#caseGrid .case-name{width:100%;min-height:56px;padding:14px 16px;text-align:left;font-size:16px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+#caseTable table.dtable{min-width:0;table-layout:fixed}
+#caseTable .dtable .t-title{max-width:none;padding:0}
+.case-name-link{display:block;width:100%;min-height:56px;padding:14px 12px;border:0;background:transparent;text-align:left;font-size:16px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+#caseGrid .case-name:focus-visible,.case-name-link:focus-visible{outline:2px solid var(--pine);outline-offset:-3px}
+#caseTable .sel-cell{width:44px}
+.case-filters{margin-bottom:12px}
+.case-filters>summary{cursor:pointer;color:var(--ink-soft);min-height:44px;padding:10px 0;font-size:13px}
+.case-filters .filter-bar select{max-width:100%}
+#caseFilterState{color:var(--pine);font-weight:700;margin-left:8px}
+#viewCases>.filter-bar input[type=search]{flex-basis:100%;min-width:0}
+#viewCases>.filter-bar select,#caseViewToggle{min-height:44px}
+#noteGrid,#txGrid{grid-template-columns:1fr;gap:8px}
+.note-name-button,.tx-name-button{display:block;width:100%;min-height:56px;padding:12px 16px;text-align:left;font-size:16px;font-weight:700;line-height:1.5}
+.note-name-text,.tx-name-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal}
+.note-name-button:focus-visible,.tx-name-button:focus-visible{outline:2px solid var(--pine);outline-offset:-3px}
+#noteTable table.dtable,#txTable table.dtable{min-width:0;table-layout:fixed}
+#noteTable .dtable .t-title,#txTable .dtable .t-title{max-width:none;padding:0}
+#noteTable .note-name-button,#txTable .tx-name-button{border:0;background:transparent;padding:12px}
+#noteTable .sel-cell,#txTable .sel-cell{width:44px}
+.note-filters,.tx-filters{margin-bottom:12px}
+.note-filters>summary,.tx-filters>summary{cursor:pointer;color:var(--ink-soft);min-height:44px;padding:10px 0;font-size:13px}
+#noteFilterState,#txFilterState{color:var(--pine);font-weight:700;margin-left:8px}
+#viewNotes>.filter-bar input[type=search],#viewTx>.filter-bar input[type=search]{min-width:0;min-height:44px}
+#noteViewToggle,#txViewToggle{min-height:44px;flex-shrink:0}
 .case-card .cat{font-size:11px;letter-spacing:.08em;color:var(--pine);font-weight:700;margin-bottom:2px}
 .case-card .title{font-weight:700;font-size:15px;margin-bottom:6px}
 .card-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;min-height:20px}
@@ -679,6 +705,15 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
   <section id="viewCases" style="display:none">
     <div class="filter-bar">
       <input type="search" id="caseSearch" placeholder="検索(タイトル・ID・名前・要点・メモ)" oninput="renderCases()">
+      <select id="caseSort" aria-label="症例の並び順" onchange="renderCases()">
+        <option value="updated">更新順</option>
+        <option value="encounter">出会った日付順</option>
+      </select>
+      <button class="icon-btn" id="caseViewToggle" onclick="toggleCaseView()">⊞ 表</button>
+    </div>
+    <details class="case-filters" id="caseFilters">
+      <summary>絞り込み<span id="caseFilterState"></span></summary>
+      <div class="filter-bar">
       <select id="caseCatFilter" onchange="renderCases()"><option value="">全カテゴリ</option></select>
       <select id="caseStatusFilter" onchange="renderCases()">
         <option value="">全ステータス</option>
@@ -688,14 +723,10 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
         <option value="self">自分の症例</option>
         <option value="conf">カンファ症例</option>
       </select>
-      <select id="caseSort" onchange="renderCases()">
-        <option value="updated">更新順</option>
-        <option value="encounter">出会った日付順</option>
-      </select>
-      <button class="icon-btn" id="caseViewToggle" onclick="toggleCaseView()">⊞ 表</button>
-    </div>
-    <div class="tag-chips" id="caseGroupChips"></div>
-    <div class="tag-chips" id="tagChips"></div>
+      </div>
+      <div class="tag-chips" id="caseGroupChips"></div>
+      <div class="tag-chips" id="tagChips"></div>
+    </details>
     <div class="case-grid" id="caseGrid"></div>
     <div id="caseTable" style="display:none"></div>
   </section>
@@ -706,8 +737,11 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
       <input type="search" id="noteSearch" placeholder="ノートを検索" oninput="renderNotes()">
       <button class="icon-btn" id="noteViewToggle" onclick="toggleView('note')">⊞ 表</button>
     </div>
-    <div class="tag-chips" id="noteGroupChips"></div>
-    <div class="tag-chips" id="folderChips"></div>
+    <details class="note-filters" id="noteFilters">
+      <summary>絞り込み<span id="noteFilterState"></span></summary>
+      <div class="tag-chips" id="noteGroupChips"></div>
+      <div class="tag-chips" id="folderChips"></div>
+    </details>
     <div class="case-grid" id="noteGrid"></div>
     <div id="noteTable" style="display:none"></div>
   </section>
@@ -717,15 +751,18 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
     <div class="gbar">
       <label>共通体重</label>
       <input type="number" id="globalWeight" min="1" max="300" step="0.1" placeholder="kg" oninput="onGlobalWeight()"> kg
-      <span class="hint" style="margin:0">全カードの計算に反映</span>
+      <span class="hint" style="margin:0">治療詳細の計算に反映</span>
       <button class="clear" onclick="clearGlobalWeight()">クリア</button>
     </div>
     <div class="filter-bar">
       <input type="search" id="txSearch" placeholder="治療・投薬を検索" oninput="renderTx()">
       <button class="icon-btn" id="txViewToggle" onclick="toggleView('tx')">⊞ 表</button>
     </div>
-    <div class="tag-chips" id="txGroupChips"></div>
-    <div class="tag-chips" id="txChips"></div>
+    <details class="tx-filters" id="txFilters">
+      <summary>絞り込み<span id="txFilterState"></span></summary>
+      <div class="tag-chips" id="txGroupChips"></div>
+      <div class="tag-chips" id="txChips"></div>
+    </details>
     <div class="case-grid" id="txGrid"></div>
     <div id="txTable" style="display:none"></div>
   </section>
@@ -1479,7 +1516,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",tabs:[{"id":"ward","selec
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.72.1';
+const APP_VERSION = 'v2.72.2';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -2975,6 +3012,7 @@ function renderCases(){
   const st=$('caseStatusFilter').value;
   const src=$('caseSourceFilter').value;
   const sortBy=$('caseSort').value;
+  $('caseFilterState').textContent=(cur||st||src||gf||activeTags.size)?'適用中':'';
   const list=liveCases().filter(c=>{
     if(gf&&!entGroups(c).includes(gf)) return false;
     if(cur&&c.category!==cur) return false;
@@ -3001,47 +3039,14 @@ function renderCases(){
   const tbtn=$('caseViewToggle'); if(tbtn) tbtn.textContent = cardView?'⊞ 表':'▤ カード';
 
   if(cardView){
-    $('caseGrid').innerHTML=list.map(c=>{
-      const st=statusLabel(c.status);
-      const isConf=(c.source==='conf');
-      return `
-      <div class="case-card" onclick="openCaseDetail('${jsAttr(c.id)}')">
-        <div class="card-top">
-          ${c.category?`<div class="cat">${esc(c.category)}</div>`:''}
-          <div class="spacer"></div>
-          ${entGroups(c).length?`<div class="kind-badge kind-conf">${esc(entGroups(c)[0])}</div>`:''}
-          ${isConf?`<div class="kind-badge kind-conf">カンファ</div>`:''}
-          ${st?`<div class="stamp ${statusStampClass(c.status)}">${esc(st)}</div>`:''}
-        </div>
-        <div class="title">${esc(c.title)}</div>
-        ${demoStr(c)?`<div class="pid">🧑 ${demoStr(c)}</div>`:''}
-        ${c.encounter?`<div class="pid">🗓 ${esc(fmtDate(c.encounter))}</div>`:''}
-        ${c.doctor?`<div class="pid">👤 ${esc(c.doctor)}</div>`:''}
-        ${(c.pid||c.pname)?`<div class="pid">🪪 ${esc(displayPid(c))}${c.pid&&c.pname?' / ':''}${esc(c.pname||'')}</div>`:''}
-        ${c.point?`<div class="point">${esc(c.point)}</div>`:''}
-        <div class="tags">${(c.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
-        ${c.confidence?`<div style="margin-top:6px">${confBadge(c.confidence)}</div>`:''}
-      </div>`;
-    }).join('')||'<div class="empty">症例カードはまだありません。＋で追加。</div>';
+    $('caseGrid').innerHTML=list.map(c=>`
+      <button type="button" class="case-card case-name" onclick="openCaseDetail('${jsAttr(c.id)}')">${esc(c.title||'名称未登録')}</button>
+    `).join('')||'<div class="empty">該当する症例はありません。</div>';
   }else{
-    const rows=list.map(c=>{
-      const st=statusLabel(c.status);
-      const isConf=(c.source==='conf');
-      return `<tr onclick="openCaseDetail('${jsAttr(c.id)}')">
-        <td class="t-title">${esc(c.title)}</td>
-        <td class="t-date">${c.age?esc(c.age):''}</td>
-        <td class="t-date">${c.sex&&SEX_LABEL[c.sex]?SEX_LABEL[c.sex]:''}</td>
-        <td class="t-cat">${entGroups(c).length?esc(entGroups(c)[0]):''}</td>
-        <td class="t-date">${c.pid?esc(displayPid(c)):''}</td>
-        <td class="t-cat">${esc(c.category||'')}</td>
-        <td>${isConf?`<span class="kind-badge kind-conf">カンファ${c.doctor?' '+esc(c.doctor):''}</span>`:'<span class="t-date">自分</span>'}</td>
-        <td>${st?`<span class="stamp ${statusStampClass(c.status)}">${esc(st)}</span>`:''}</td>
-        <td class="t-conf">${c.confidence?confBadge(c.confidence):''}</td>
-        <td class="t-date">${c.encounter?esc(fmtDate(c.encounter)):''}</td>
-        <td><div class="t-tags">${(c.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div></td>
-      </tr>`;
-    });
-    $('caseTable').innerHTML = dtableSel('cases',['症例名','年齢','性別','グループ','院内ID','カテゴリ','区分','ステータス','確度','出会った日','タグ'],rows,list.map(c=>c.id));
+    const rows=list.map(c=>`<tr>
+      <td class="t-title"><button type="button" class="case-name-link" onclick="openCaseDetail('${jsAttr(c.id)}')">${esc(c.title||'名称未登録')}</button></td>
+    </tr>`);
+    $('caseTable').innerHTML = dtableSel('cases',['症例名'],rows,list.map(c=>c.id));
   }
 }
 const VIEW_PREF_KEY='medicine-view-defaults-v1';
@@ -3202,6 +3207,7 @@ function openCaseDetail(id){
         ${c.category?`<div class="cat">${esc(c.category)}</div>`:''}
         <h3>${esc(c.title)}</h3>
         ${c.source==='conf'?`<div style="font-size:12.5px;color:var(--shu)">🩺 カンファ症例${c.doctor?' ／ '+esc(c.doctor):''}</div>`:''}
+        ${entGroups(c).length?`<div style="font-size:12.5px;color:var(--ink-soft)">グループ: ${entGroups(c).map(g=>esc(g)).join(' ／ ')}</div>`:''}
         ${demoStr(c)?`<div style="font-size:12.5px;color:var(--ink-soft)">🧑 ${demoStr(c)}</div>`:''}
         ${(c.pid||c.pname)?`<div style="font-size:12.5px;color:var(--ink-soft)">🪪 ID: ${esc(displayPid(c)||'—')} ／ ${esc(c.pname||'—')}</div>`:''}
         ${c.encounter?`<div style="font-size:12.5px;color:var(--ink-soft)">🗓 出会った日: ${esc(fmtDate(c.encounter))}</div>`:''}
@@ -3234,6 +3240,7 @@ function renderNotes(){
   const gf=groupFilters['notes']||'';
   const folders=allFolders(); window._folderList=folders;
   if(activeFolder&&!folders.includes(activeFolder)) activeFolder='';
+  $('noteFilterState').textContent=(activeFolder||gf)?'適用中':'';
   $('folderChips').innerHTML=
     `<button class="chip ${activeFolder===''?'on':''}" onclick="selectFolder(-1)">すべて</button>`+
     folders.map((f,i)=>`<button class="chip ${activeFolder===f?'on':''}" onclick="selectFolder(${i})">📁 ${esc(f)}</button>`).join('');
@@ -3247,24 +3254,13 @@ function renderNotes(){
   const cardView=applyViewMode('note','noteGrid','noteTable','noteViewToggle');
   if(cardView){
   $('noteGrid').innerHTML=list.map(n=>`
-    <div class="case-card note-card" onclick="openNoteDetail('${jsAttr(n.id)}')">
-      <div class="card-top">
-        ${n.folder?`<div class="folder-label" style="margin:0">📁 ${esc(n.folder)}</div>`:'<div></div>'}
-        <div class="spacer"></div>
-        ${entGroups(n).length?`<div class="kind-badge kind-conf">${esc(entGroups(n)[0])}</div>`:''}
-      </div>
-      <div class="title">${esc(n.title)}</div>
-      <div class="preview">${esc((n.body||'').slice(0,140))}</div>
-    </div>`).join('')||'<div class="empty">ノートはまだありません。＋で追加。</div>';
+    <button type="button" class="case-card note-name-button" onclick="openNoteDetail('${jsAttr(n.id)}')"><span class="note-name-text">${esc(n.title||'名称未登録')}</span></button>
+    `).join('')||'<div class="empty">該当するノートはありません。</div>';
   }else{
-    const rows=list.map(n=>`<tr onclick="openNoteDetail('${jsAttr(n.id)}')">
-      <td class="t-cat">${n.folder?'📁 '+esc(n.folder):''}</td>
-      <td class="t-cat">${entGroups(n).length?esc(entGroups(n)[0]):''}</td>
-      <td class="t-title">${esc(n.title)}</td>
-      <td class="t-title" style="color:var(--ink-soft);font-weight:400">${esc((n.body||'').replace(/[#*]/g,'').slice(0,60))}</td>
-      <td class="t-date">${esc((n.updatedAt||'').slice(0,10))}</td>
+    const rows=list.map(n=>`<tr>
+      <td class="t-title"><button type="button" class="note-name-button" onclick="openNoteDetail('${jsAttr(n.id)}')"><span class="note-name-text">${esc(n.title||'名称未登録')}</span></button></td>
     </tr>`);
-    $('noteTable').innerHTML=dtableSel('notes',['フォルダ','グループ','タイトル','抜粋','更新日'],rows,list.map(n=>n.id));
+    $('noteTable').innerHTML=dtableSel('notes',['タイトル'],rows,list.map(n=>n.id));
   }
 }
 function selectFolder(i){
@@ -3308,6 +3304,7 @@ function openNoteDetail(id){
     <div class="detail-head"><div class="t">
       ${n.folder?`<div class="cat" style="color:var(--gold)">📁 ${esc(n.folder)}</div>`:''}
       <h3>${esc(n.title)}</h3>
+      ${entGroups(n).length?`<div style="font-size:12.5px;color:var(--ink-soft)">グループ: ${entGroups(n).map(g=>esc(g)).join(' ／ ')}</div>`:''}
     </div></div>
     ${learningMetaHtml(n)}${learningSourcesHtml(n)}<div class="learning-toolbar">${learningSessionButtons('note',n)}</div>
     <div class="md">${md(n.body)}</div>
@@ -3380,6 +3377,7 @@ function renderTx(){
   const gf=groupFilters['tx']||'';
   const tags=allTxTags(); window._txTagList=tags;
   activeTxTags=new Set([...activeTxTags].filter(t=>tags.includes(t)));
+  $('txFilterState').textContent=(gf||activeTxTags.size)?'適用中':'';
   $('txChips').innerHTML=tags.map((t,i)=>`<button class="chip ${activeTxTags.has(t)?'on':''}" onclick="toggleTxTag(${i})">${esc(t)}</button>`).join('');
   const q=$('txSearch').value.trim().toLowerCase();
   const list=liveTx().filter(t=>{
@@ -3393,40 +3391,14 @@ function renderTx(){
   });
   const cardView=applyViewMode('tx','txGrid','txTable','txViewToggle');
   if(cardView){
-  $('txGrid').innerHTML=list.map(t=>{
-    const ds=parseDoses(t.doses);
-    return `
-    <div class="case-card tx-card ${t.pinned?'pinned':''}" onclick="openTxDetail('${jsAttr(t.id)}')">
-      <button class="pin-btn card-pin ${t.pinned?'on':''}" onclick="event.stopPropagation();togglePin('${jsAttr(t.id)}')" title="ピン留め">📌</button>
-      <div class="card-top">
-        <div class="cat" style="color:var(--shu)">💊 治療・投薬</div>
-        <div class="spacer"></div>
-        ${entGroups(t).length?`<div class="kind-badge kind-conf">${esc(entGroups(t)[0])}</div>`:''}
-      </div>
-      <div class="title" style="padding-right:28px">${esc(t.title)}</div>
-      ${t.pid?`<div class="pid">🪪 ${esc(displayPid(t))}</div>`:''}
-      ${ds.slice(0,3).map(d=>`<div class="drugline">・${esc(d.drug)} ${esc(d.dose)}${esc(d.unit==='固定'?'':' '+d.unit)}</div>`).join('')}
-      ${ds.length>3?`<div class="drugline">…ほか${ds.length-3}剤</div>`:''}
-      ${(t.exams&&t.exams.length||t.labs&&t.labs.length||t.mixing&&t.mixing.length)?`<div class="order-chips">${(t.mixing&&t.mixing.length)?`<span class="order-chip" style="color:var(--gold)">💧 調製 ${t.mixing.length}</span>`:''}${(t.exams||[]).slice(0,3).map(x=>`<span class="order-chip exam">🔬 ${esc(x)}</span>`).join('')}${(t.labs||[]).slice(0,3).map(x=>`<span class="order-chip lab">🩸 ${esc(x)}</span>`).join('')}</div>`:''}
-      <div class="tags" style="margin-top:6px">${(t.tags||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div>
-      ${t.confidence?`<div style="margin-top:6px">${confBadge(t.confidence)}</div>`:''}
-    </div>`;
-  }).join('')||'<div class="empty">治療・投薬はまだありません。＋で追加。</div>';
+  $('txGrid').innerHTML=list.map(t=>`
+    <button type="button" class="case-card tx-name-button ${t.pinned?'pinned':''}" onclick="openTxDetail('${jsAttr(t.id)}')"><span class="tx-name-text">${esc(t.title||'名称未登録')}</span></button>
+    `).join('')||'<div class="empty">該当する治療・投薬はありません。</div>';
   }else{
-    const rows=list.map(t=>{
-      const ds=parseDoses(t.doses);
-      const drugs=ds.map(d=>d.drug).filter(Boolean).join('、');
-      return `<tr onclick="openTxDetail('${jsAttr(t.id)}')">
-        <td class="t-title">${t.pinned?'📌 ':''}${esc(t.title)}</td>
-        <td class="t-cat">${entGroups(t).length?esc(entGroups(t)[0]):''}</td>
-        <td class="t-date">${t.pid?esc(displayPid(t)):''}</td>
-        <td>${esc(drugs)}</td>
-        <td class="t-date">${ds.length}剤</td>
-        <td class="t-conf">${t.confidence?confBadge(t.confidence):''}</td>
-        <td><div class="t-tags">${(t.tags||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div></td>
-      </tr>`;
-    });
-    $('txTable').innerHTML=dtableSel('tx',['治療名','グループ','院内ID','薬剤','剤数','確度','タグ'],rows,list.map(t=>t.id));
+    const rows=list.map(t=>`<tr>
+      <td class="t-title"><button type="button" class="tx-name-button" onclick="openTxDetail('${jsAttr(t.id)}')"><span class="tx-name-text">${esc(t.title||'名称未登録')}</span></button></td>
+    </tr>`);
+    $('txTable').innerHTML=dtableSel('tx',['治療名'],rows,list.map(t=>t.id));
   }
 }
 function toggleTxTag(i){
@@ -4129,6 +4101,7 @@ function openTxDetail(id){
     <div class="detail-head"><div class="t">
       <div class="cat" style="color:var(--shu)">💊 治療・投薬 ${t.confidence?confBadge(t.confidence):''}</div>
       <h3>${esc(t.title)}</h3>
+      ${entGroups(t).length?`<div style="font-size:12.5px;color:var(--ink-soft)">グループ: ${entGroups(t).map(g=>esc(g)).join(' ／ ')}</div>`:''}
       ${t.pid?`<div class="pid" style="margin-top:3px">🪪 ${esc(displayPid(t))}</div>`:''}
       <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${(t.tags||[]).map(x=>`<span style="font-size:11px;color:var(--ink-soft);background:var(--paper);border-radius:4px;padding:1px 6px">${esc(x)}</span>`).join('')}</div>
     </div>
