@@ -4,6 +4,7 @@
 <script>document.documentElement.classList.add("suite-locked");</script>
 <style>html.suite-locked body{visibility:hidden}</style>
 <meta charset="UTF-8">
+<meta name="medos-offline" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#FFFFFF" id="themeColorMeta">
 <title>Med OS</title>
@@ -11,7 +12,7 @@
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --paper:#ECEEEC; --surface:#FFFFFF; --ink:#1E2A30; --ink-soft:#5D6D71;
@@ -742,6 +743,14 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 .mb-entry{font-weight:700;color:var(--nav-accent);cursor:pointer;align-items:center}
 .mb-entry small,.mb-entry span+span{font-size:13px;color:var(--ink-soft);font-weight:500}
 .mb-sync{display:block}.mb-sync details{margin-top:9px;font-size:13px}.mb-sync summary,.mb-source summary{cursor:pointer;color:var(--nav-accent);font-weight:600}
+#mbOffline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:14px}
+#mbOffline>div{flex:1 1 198px;min-width:0}
+#mbOffline.is-ready strong,.mb-tile [data-local-pdf]{color:var(--nav-accent)}
+#mbOffline.is-ready strong:before{content:"✓  "}
+#mbOfflineNote:not(:empty){color:var(--ink-soft);font-size:12px;line-height:1.5;margin-top:4px}
+#mbOffline [hidden],.mb-sync [hidden]{display:none!important}
+.mb-auto{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px}
+.mb-auto input{width:18px;height:18px;margin:0}
 .mb-sync .hint{overflow-wrap:anywhere;margin:6px 0}#mbQuery{width:100%;font-size:16px;margin-bottom:8px}#mbTags button{overflow-wrap:anywhere;max-width:100%}
 #mbGrid{display:grid;gap:22px 15px;margin:18px 0;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
 @media(max-width:540px){#mbGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1913,7 +1922,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.78.1';
+const APP_VERSION = 'v2.79.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -5841,7 +5850,7 @@ async function cachePDF(file,m){
   // Copy the original bytes, never persist a mutable file handle as the PDF.
   const copy=new Blob([await doc.getData()],{type:'application/pdf'});
   check(await hash(await copy.arrayBuffer())===m.pdfSha256,'原本を保存できません。');
-  await store('pdf:'+m.pdfSha256,copy);await store('cover:'+m.pdfSha256,thumb)
+  await store('pdf:'+m.pdfSha256,copy);markLocal(m.pdfSha256);await store('cover:'+m.pdfSha256,thumb)
  }finally{await doc.destroy()}
 }
 function persist(next){
@@ -5860,6 +5869,7 @@ async function parseJSON(file){
  validateBook(m);return m
 }
 function status(){
+ offlineStatus();
  pdfStatus();
  const el=$('booksStatus');if(!el)return;
  el.innerHTML='<div role="status">'+esc(busy?'確認中…':scanMessage||'フォルダ未接続')+'</div>'+
@@ -6106,14 +6116,126 @@ async function receivePDF(m,out){
  check(await hash(await pdf.arrayBuffer())===h,'原本がこの版と一致しません。');
  return pdf
 }
+// Each registered browser keeps the editions used by Bookshelf and Quick.
+const available=new Set(), absent=new Set(), obtaining=new Map();
+let shellReady=false, shellChecking=false, shellNote='起動準備中', offlineBusy=false, offlineNote='', retryAfter=0;
+let autoKeep=true, keepKey='', lastEditions='';
+const offlineBooks=()=>groups().map(g=>g.active.book);
+function offlineStatus(){
+ const el=$('mbOffline');if(!el)return;
+ const books=offlineBooks(),total=books.length,done=books.filter(m=>available.has(m.pdfSha256)).length;
+ const ready=total>0&&done===total&&shellReady;
+ $('mbSaved').textContent=ready?'オフラインで読めます　'+done+' / '+total+'冊':'端末に保存済み　'+done+' / '+total+'冊';
+ el.classList.toggle('is-ready',ready);
+ const note=offlineBusy?'準備中です。アプリを開いたままお待ちください。':
+  !total?'本棚の同期後に保存します。':
+  done<total?(navigator.onLine===false?'保存済みの本は圏外でも開けます。':offlineNote||(!autoKeep||!state.settings.autoSync?'未保存の本は「まとめて保存」で取得できます。':'接続時に未保存の本を取得します。')):'';
+ $('mbOfflineNote').textContent=[shellReady?'':shellNote,note].filter(Boolean).join('　');
+ const retry=$('mbKeep');retry.disabled=offlineBusy;retry.hidden=!!ready||!total;
+ retry.textContent=offlineBusy?'確認中…':done<total?'まとめて保存':'起動を再確認';
+ $('mbKeepAuto').checked=autoKeep;
+ for(const tag of document.querySelectorAll('#mbGrid [data-local-pdf]')){
+  const h=tag.dataset.localPdf;
+  tag.textContent=available.has(h)?'保存済み':obtaining.has(h)?'取得中':absent.has(h)?'未保存':'確認中'
+ }
+}
+async function prepareShell(){
+ if(shellChecking||shellReady)return;
+ shellChecking=true;
+ try{
+  const root=new URL('./',location.href);
+  if(root.pathname!=='/Medicine/'||!navigator.serviceWorker||!window.caches)throw Error();
+  const url=new URL('sw.js',root);
+  const existing=await navigator.serviceWorker.getRegistration(root.href);
+  const reg=existing?.active?.scriptURL===url.href&&existing.scope===root.href?existing:
+   await navigator.serviceWorker.register(url.href,{scope:root.href,updateViaCache:'none'});
+  if(!reg.active)await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,18000))]);
+  const response=await caches.match(new URL('index.html',root).href,{cacheName:'medicine-public-shell-v1'});
+  if(!reg.active||reg.active.scriptURL!==url.href||!response?.ok)throw Error();
+  shellReady=true;shellNote=''
+ }catch{shellNote='圏外での起動は未確認です。接続中に再確認してください。'}
+ finally{shellChecking=false;offlineStatus()}
+}
+function markLocal(h){
+ available.add(h);absent.delete(h);offlineStatus()
+}
+function getOriginal(m,out){
+ const h=m.pdfSha256;
+ if(!obtaining.has(h)){
+  const result=receivePDF(m,out).finally(()=>{obtaining.delete(h);offlineStatus()});
+  obtaining.set(h,result);offlineStatus()
+ }
+ return obtaining.get(h)
+}
+async function prepareBooks(manual=false){
+ if(!booted||offlineBusy||document.hidden||!sameEndpoint())return;
+ const books=offlineBooks(),signature=books.map(m=>m.pdfSha256).join(',');
+ if(!books.length){offlineStatus();return}
+ if(!manual&&signature===lastEditions&&(books.every(m=>available.has(m.pdfSha256))||Date.now()<retryAfter))return;
+ const canFetch=()=>navigator.onLine!==false&&!document.hidden&&sameEndpoint()&&(manual||(autoKeep&&state.settings.autoSync));
+ offlineBusy=true;offlineNote='';lastEditions=signature;offlineStatus();
+ let failed=0;
+ try{
+  for(const m of books){
+   const h=m.pdfSha256;
+   if(!manual&&(available.has(h)||absent.has(h)))continue;
+   if(!sameEndpoint())return;
+   const file=await store('pdf:'+h);
+   if(file&&file.size<=pdfLimit&&await hash(await file.arrayBuffer())===h)markLocal(h);
+   else{available.delete(h);absent.add(h)}
+  }
+  for(const m of books){
+   if(!canFetch())break;
+   const h=m.pdfSha256;
+   if(available.has(h))continue;
+   try{
+    const file=await getOriginal(m,null);
+    if(!file){offlineNote='PCからの送信待ちです。';continue}
+    if(!sameEndpoint())return;
+    await cachePDF(file,m);failed=0;
+    if($('mbGrid'))renderList()
+   }catch(e){
+    if(e.name==='QuotaExceededError'){offlineNote='空き容量が不足しています。';break}
+    offlineNote='取得できない本があります。通信やPCの送信状況をご確認ください。';
+    if(++failed>=2)break
+   }
+  }
+ }catch{offlineNote='端末の保存領域を確認できません。'}
+ finally{
+  retryAfter=Date.now()+90000;offlineBusy=false;offlineStatus()
+ }
+}
+function keepAll(){
+ prepareShell();prepareBooks(true)
+}
+async function rememberKeep(value){
+ try{
+  if(!keepKey)throw Error();
+  await store(keepKey,value);autoKeep=value;offlineNote='';retryAfter=0;
+  if(autoKeep)prepareBooks();
+ }catch{toast('自動保存の設定を保存できません。')}
+ offlineStatus()
+}
+function resumeOffline(){
+ retryAfter=0;offlineStatus();
+ if(!document.hidden){prepareShell();prepareBooks()}
+}
 async function init(){
+ prepareShell();
  try{
   sendKey='bookSend:'+await hash(new TextEncoder().encode(state.settings.gasUrl));
   sendPDF=(await store(sendKey))===true;
+  keepKey='keep:'+sendKey;
+  autoKeep=(await store(keepKey))!==false;
  }catch{sendKey=''}
  try{const dir=await store('folder');if(dir?.name===FOLDER&&dir.kind==='directory')folder=dir}
  catch{scanMessage='端末のPDF保存領域が使えません。ブラウザ設定を確認してください。'}
  booted=true;
+ prepareBooks();
+ setInterval(()=>{if(!document.hidden)prepareBooks()},15000);
+ window.addEventListener('online',resumeOffline);
+ window.addEventListener('offline',offlineStatus);
+ document.addEventListener('visibilitychange',resumeOffline);
  if(activeTab==='learning'&&learningPage==='books')renderLearning();
  const resume=()=>{if(!document.hidden){if(folder)scan();else if(sendPDF)sendOriginals()}};
  resume();setInterval(resume,30000);
@@ -6129,13 +6251,16 @@ function entry(){
 function screen(){
  const auto=!!window.showDirectoryPicker;
  return `<div class="learning-page-head"><button class="btn" onclick="learningGo()">← Learning</button><h2>Bookshelf</h2></div>
+ <div id="mbOffline"><div aria-live="polite"><strong id="mbSaved"></strong><div id="mbOfflineNote"></div></div><button class="btn" id="mbKeep" onclick="Books.keepAll()">まとめて保存</button></div>
  <div class="mb-sync">
  <div class="learning-toolbar">${folder?btn('rescan()','再確認・再許可','primary')+btn('disconnect()','接続解除'):auto?btn('connect()','OneDriveフォルダを選ぶ','primary'):''}
  <button class="btn" onclick="$('mbPair').click()">PDF＋JSONを選ぶ</button><input id="mbPair" type="file" accept=".pdf,.json" multiple hidden onchange="Books.manual(this.files);this.value=''"></div>
  <div id="booksStatus" class="hint" aria-live="polite"></div>
  <div id="mbTransfer" role="status" class="hint"></div>
- <details ${(optionsOpen??(auto&&!folder))?'open':''} ontoggle="if(this.isConnected)Books.options(this.open)"><summary>保存先と使い方</summary>
- <p class="hint">${auto?'OneDrive → ドキュメント → Work → Med OS Library を選択。画面を開いている間は約30秒ごと、再表示時にも確認します。':'フォルダの自動確認はPCのChrome・Edgeで設定します。'} 送信済みのPDFは「PDFを開く」やQuickの「原本」から直接読めます。初回は通信が必要です。</p>
+ <details ${(optionsOpen??(auto&&!folder&&!groups().length))?'open':''} ontoggle="if(this.isConnected)Books.options(this.open)"><summary>保存先と使い方</summary>
+ <label class="mb-auto"><input type="checkbox" id="mbKeepAuto" onchange="Books.rememberKeep(this.checked)"> この端末に本棚のPDFを自動保存</label>
+ <p class="hint">自動同期オンのとき、表示中の版を通信可能な間に保存します。モバイル通信も使用します。オフにしても保存済みのPDFは残ります。</p>
+ <p class="hint">${auto?'OneDrive → ドキュメント → Work → Med OS Library を選択。画面を開いている間は約30秒ごと、再表示時にも確認します。':'フォルダの自動確認はPCのChrome・Edgeで設定します。'} 「オフラインで読めます」と表示されたら、このブラウザで本棚やQuickから原本を開けます。Safariとホーム画面ではそれぞれ準備してください。</p>
  <p class="hint">同名の .pdf と .json を1組ずつ保存。例：sample-v1.pdf と sample-v1.json。サブフォルダは対象外。患者情報・院内機密は禁止。PDF送信は教材を追加するPCだけでオンにしてください。閲覧専用の端末は設定不要です。</p>
  <div class="learning-toolbar"><button id="mbSend" class="btn" onclick="Books.togglePDF()">この端末からPDFを同期</button><button id="mbRetry" hidden class="btn" onclick="Books.sendOriginals(true)">PDFの送信を再確認</button><button id="mbVerify" hidden class="btn" onclick="Books.verifyPDF()">同期先の原本を照合</button></div>
  <p class="hint">初回は以下をChatGPTのカスタム指示に設定してください。JSONは medos.book.v1 形式です。</p>${btn('copyPrompt()','ChatGPT用の作成指示をコピー')}</details></div>
@@ -6152,8 +6277,9 @@ function renderList(){
  grid.innerHTML=show.map(({active:r,pending})=>{
   const m=r.book;
   return `<button class="mb-tile" onclick="Books.detail('${r.id}')"><span class="mb-cover" data-cover="${m.pdfSha256}"><span>${esc(m.title)}</span></span>
-   <strong>${esc(m.title)}</strong><small>${num(r)} · ${m.pages}ページ · Quick ${m.quick.length}</small>${badge(r)}${pending?`<small>新版あり · ${num(pending)}を確認</small>`:''}</button>`
+   <strong>${esc(m.title)}</strong><small>${num(r)} · ${m.pages}ページ · Quick ${m.quick.length}</small><small data-local-pdf="${m.pdfSha256}"></small>${badge(r)}${pending?`<small>新版あり · ${num(pending)}を確認</small>`:''}</button>`
  }).join('')||`<p class="hint">${list.length?'該当する本がありません。':'PDFとJSONが揃うと、ここに本が並びます。'}</p>`;
+ offlineStatus();
  for(const el of grid.querySelectorAll('[data-cover]')){
    store('cover:'+el.dataset.cover).then(src=>{
      if(!el.isConnected||!src?.startsWith('data:image/jpeg;base64,'))return;
@@ -6261,7 +6387,8 @@ async function read(id,n){
   if(blob&&await hash(await blob.arrayBuffer())!==m.pdfSha256)blob=null;
   if(!blob&&out.isConnected){
    out.textContent='同期先からPDFを取得中…';out.scrollIntoView({block:'nearest'});
-   try{blob=await receivePDF(m,out);received=!!blob}
+   available.delete(m.pdfSha256);absent.add(m.pdfSha256);offlineStatus();
+   try{blob=await getOriginal(m,null);received=!!blob}
    catch(e){reason=navigator.onLine===false?'オフラインです。初回は接続が必要です。':'PDFを取得できません。接続を確認し、もう一度開いてください。'}
   }
   if(!out.isConnected)return;
@@ -6275,12 +6402,13 @@ async function read(id,n){
     };
     out.append(input);out.scrollIntoView({block:'nearest'});return
   }
+  if(!received)markLocal(m.pdfSha256);
   const data=new Uint8Array(await blob.arrayBuffer());
   check(await hash(data)===m.pdfSha256,'原本の照合に失敗しました。フォルダを再確認してください。');
   const doc=await loadPDF(data);
   if(doc.numPages!==m.pages){await doc.destroy();throw Error('PDFのページ数が違います。')}
   if(received){
-   try{await store('pdf:'+m.pdfSha256,blob);
+   try{await store('pdf:'+m.pdfSha256,blob);markLocal(m.pdfSha256);
     const thumb=(await paint(await doc.getPage(1),320)).toDataURL('image/jpeg',.85);
     await store('cover:'+m.pdfSha256,thumb);
     if($('mbGrid'))renderList()
@@ -6371,7 +6499,7 @@ viewer.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(current.p+(e.key==='ArrowRight'?1:-1))}
 });
 window.addEventListener('resize',()=>{if(current){clearTimeout(resized);resized=setTimeout(draw,150)}});
-return {init,togglePDF,sendOriginals,verifyPDF,options(open){optionsOpen=open},copyPrompt,connect,disconnect,rescan,manual,screen,entry,detail,approve,read,quickHTML,resources,linkCongress,
+return {init,keepAll,rememberKeep,togglePDF,sendOriginals,verifyPDF,options(open){optionsOpen=open},copyPrompt,connect,disconnect,rescan,manual,screen,entry,detail,approve,read,quickHTML,resources,linkCongress,
  mount(){status();renderList()},area(f){filter=f;renderList()},search(q){search=q;renderList()}}
 })();
 
