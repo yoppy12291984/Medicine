@@ -1913,7 +1913,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.77.0';
+const APP_VERSION = 'v2.78.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -5860,6 +5860,7 @@ async function parseJSON(file){
  validateBook(m);return m
 }
 function status(){
+ pdfStatus();
  const el=$('booksStatus');if(!el)return;
  el.innerHTML='<div role="status">'+esc(busy?'確認中…':scanMessage||'フォルダ未接続')+'</div>'+
   (scanErrors.length?'<details><summary>未反映の理由（'+scanErrors.length+'件）</summary>'+scanErrors.map(t=>'<p>'+esc(t)+'</p>').join('')+'</details>':'');
@@ -5939,9 +5940,9 @@ async function scan(force=false,files=null){
   }
   await ingest(files,null)
  }catch(e){scanMessage=errorText(e)}
- finally{busy=false;refresh()}
+ finally{busy=false;refresh();if(sendPDF)sendOriginals()}
 }
-const consent='患者情報・院内機密を含まない学習用のPDFとJSONのみを登録します。書名・目次・タグ・Quick・出典はMed OSの既存同期の対象となり、同じ同期先の端末に届きます。PDF・表紙・フォルダの接続情報はこのブラウザに保存され、同じgithub.ioサイトの他アプリと保存領域を共有します。';
+const consent='患者情報・院内機密を含まない学習用のPDFとJSONのみを登録します。書名・目次・タグ・Quick・出典はMed OSの既存同期の対象です。PDF送信をオンにするとPDFも同じ同期先に届きます。PDF・表紙・フォルダの接続情報はこのブラウザに保存され、同じgithub.ioサイトの他アプリと保存領域を共有します。';
 async function connect(){
  if(busy)return;
  if(!booted){toast('フォルダ設定を読み込んでいます');return}
@@ -5968,15 +5969,121 @@ async function manual(files){
  if(!files.length||busy||!confirm(consent+'\n選択した組を取り込みますか？'))return;
  await scan(true,Array.from(files))
 }
+// Only the importing device opts in to sending originals. Readers fetch on demand.
+const blockSize=720000, pdfLimit=25*1024*1024;
+let sendPDF=false, sendKey='', uploading=false, transferStatus='', lastCheck=0, nextAttempt=0;
+const confirmed=new Set();
+const sameEndpoint=()=>window.medBookEndpoint(state.settings.gasUrl)&&!document.documentElement.classList.contains('suite-locked');
+function pdfStatus(){
+ const s=$('mbTransfer');if(!s)return;
+ s.textContent=transferStatus||(sendPDF?(state.settings.autoSync?'PDFの自動送信オン':'自動同期オフ。PDFも自動送信しません。'):'この端末では開いたPDFを保存します。');
+ const toggle=$('mbSend');if(toggle){toggle.disabled=uploading;toggle.textContent=sendPDF?'PDFの送信を止める':'この端末からPDFを同期'}
+ if($('mbRetry')){$('mbRetry').hidden=!sendPDF;$('mbRetry').disabled=uploading}
+}
+function encode(bytes){
+ let s='';for(let n=0;n<bytes.length;n+=16384)s+=String.fromCharCode(...bytes.subarray(n,n+16384));
+ return btoa(s)
+}
+function rpcPDF(op,payload){
+ check(sameEndpoint(),'同期先を確認し、アプリを開き直してください。');
+ return window.medBookRequest(op,payload)
+}
+async function sendOriginals(manual=false){
+ if(!sendPDF||uploading||!sameEndpoint())return;
+ if(!manual&&(!state.settings.autoSync||document.hidden||Date.now()<nextAttempt))return;
+ if(navigator.onLine===false){transferStatus='オフライン。接続後に再試行します。';pdfStatus();return}
+ const items=new Map(rows().map(r=>[r.book.pdfSha256,r.book]));
+ if(!items.size)return;
+ if(!manual&&Date.now()-lastCheck<1800000&&[...items.keys()].every(h=>confirmed.has(h)))return;
+ uploading=true;let missing=0,failed=0;
+ const notice=t=>{transferStatus=t;pdfStatus()};
+ const allowed=()=>sendPDF&&sameEndpoint()&&(manual||(state.settings.autoSync&&!document.hidden));
+ try{
+   notice('同期先のPDFを確認中…');
+   const all=[...items.keys()];
+   if(manual||Date.now()-lastCheck>=1800000)confirmed.clear();
+   const pending=all.filter(h=>!confirmed.has(h));
+   for(let j=0;j<pending.length;j+=500){
+    if(!allowed())return;
+    const batch=pending.slice(j,j+500),result=await rpcPDF('bookList',{hashes:batch});
+    check(Array.isArray(result?.complete),'同期先の更新が必要です。');
+    for(const h of result.complete)if(batch.includes(h))confirmed.add(h)
+   }
+   lastCheck=Date.now();
+   const done=()=>all.filter(h=>confirmed.has(h)).length;
+   for(const h of all){
+    if(confirmed.has(h))continue;
+    if(!allowed())return;
+    const m=items.get(h);
+    try{
+     const file=await store('pdf:'+h);
+     if(!file){missing++;continue}
+     notice('PDFを送信中　'+done()+' / '+all.length+' 完了');
+     const bytes=new Uint8Array(await file.arrayBuffer());
+     check(bytes.length>0&&bytes.length<=pdfLimit&&await hash(bytes)===h,'原本を確認してください。');
+     for(let part=0;part*blockSize<bytes.length;part++){
+      if(!allowed()||!record(key(m)))return;
+      const chunk=bytes.subarray(part*blockSize,(part+1)*blockSize),digest=await hash(chunk);
+      const ack=await rpcPDF('bookPut',{hash:h,part,bytes:bytes.length,digest,data:encode(chunk)});
+      check(ack?.hash===h&&ack.part===part&&ack.digest===digest,'送信を確認できません。')
+     }
+     confirmed.add(h)
+    }catch(e){failed++;if(!allowed()||failed>=2)break}
+   }
+   nextAttempt=done()<all.length?Date.now()+90000:0;
+   notice('PDF同期済み　'+done()+' / '+all.length+(missing?'　この端末にない原本 '+missing+'件':'')+(failed?'　未送信あり。再確認してください。':''))
+ }catch(e){
+  nextAttempt=Date.now()+90000;
+  notice('PDFの送信待ち。同期先と通信を確認してください。')
+ }finally{
+  if(!allowed())transferStatus='PDFの送信を一時停止しました。';
+  uploading=false;pdfStatus()
+ }
+}
+async function togglePDF(){
+ if(!sendKey||!sameEndpoint()||uploading)return;
+ if(!confirm(sendPDF?'この端末からの自動送信を止めます。送信済みのPDFは同期先に残ります。':'この端末の既存・今後の学習用PDFをMed OSの同期先（Googleスプレッドシート）にコピーします。登録端末とシートの閲覧者が内容を読めます。患者情報・院内機密を含めないでください。続けますか？'))return;
+ try{
+  await store(sendKey,!sendPDF);sendPDF=!sendPDF;confirmed.clear();lastCheck=0;nextAttempt=0;
+  transferStatus=sendPDF?'':'この端末からのPDF送信はオフです。';pdfStatus();
+  if(sendPDF)await sendOriginals(true)
+ }catch{toast('PDFの送信設定を保存できません。')}
+}
+async function receivePDF(m,out){
+ check(navigator.onLine!==false,'オフラインです。初回は接続が必要です。');
+ const h=m.pdfSha256,chunks=[];
+ let size=0,part=0;
+ do{
+  check(out.isConnected&&$('detailOverlay').classList.contains('open'),'閲覧を終了しました。');
+  out.textContent='同期先からPDFを取得中…'+(size?' '+(part+1)+' / '+Math.ceil(size/blockSize):'');
+  const r=await rpcPDF('bookGet',{hash:h,part});
+  if(r?.missing)return null;
+  check(r?.hash===h&&r.part===part&&Number.isInteger(r.bytes)&&r.bytes>0&&r.bytes<=pdfLimit&&(!size||r.bytes===size),'同期先のPDFを確認できません。');
+  size=r.bytes;
+  const n=Math.min(size-part*blockSize,blockSize);
+  check(typeof r.data==='string'&&r.data.length===4*Math.ceil(n/3),'PDFの受信が不完全です。');
+  const bytes=Uint8Array.from(atob(r.data),c=>c.charCodeAt(0));
+  check(bytes.length===n&&await hash(bytes)===r.digest,'PDFの照合に失敗しました。');
+  chunks.push(bytes);part++
+ }while(part*blockSize<size);
+ const pdf=new Blob(chunks,{type:'application/pdf'});
+ check(await hash(await pdf.arrayBuffer())===h,'原本がこの版と一致しません。');
+ return pdf
+}
 async function init(){
+ try{
+  sendKey='bookSend:'+await hash(new TextEncoder().encode(state.settings.gasUrl));
+  sendPDF=(await store(sendKey))===true;
+ }catch{sendKey=''}
  try{const dir=await store('folder');if(dir?.name===FOLDER&&dir.kind==='directory')folder=dir}
  catch{scanMessage='端末のPDF保存領域が使えません。ブラウザ設定を確認してください。'}
  booted=true;
  if(activeTab==='learning'&&learningPage==='books')renderLearning();
- if(folder)scan();
- setInterval(()=>{if(folder&&!document.hidden)scan()},30000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&folder)scan()});
- window.addEventListener('pageshow',()=>{if(folder)scan()})
+ const resume=()=>{if(!document.hidden){if(folder)scan();else if(sendPDF)sendOriginals()}};
+ resume();setInterval(resume,30000);
+ document.addEventListener('visibilitychange',resume);
+ window.addEventListener('pageshow',resume);
+ window.addEventListener('online',()=>{nextAttempt=0;resume()})
 }
 const btn=(call,text,cl='')=>`<button type="button" class="btn ${cl}" onclick="Books.${call}">${esc(text)}</button>`;
 const badge=r=>`<span class="mb-badge ${r.accepted?'mb-approved':''}">${r.accepted?'採用済み':'未確認・学習用'}</span>`;
@@ -5990,9 +6097,12 @@ function screen(){
  <div class="learning-toolbar">${folder?btn('rescan()','再確認・再許可','primary')+btn('disconnect()','接続解除'):auto?btn('connect()','OneDriveフォルダを選ぶ','primary'):''}
  <button class="btn" onclick="$('mbPair').click()">PDF＋JSONを選ぶ</button><input id="mbPair" type="file" accept=".pdf,.json" multiple hidden onchange="Books.manual(this.files);this.value=''"></div>
  <div id="booksStatus" class="hint" aria-live="polite"></div>
- <details ${folder?'':'open'}><summary>保存先と使い方</summary>
- <p class="hint">${auto?'OneDrive → ドキュメント → Work → Med OS Library を選択。画面を開いている間は約30秒ごと、再表示時にも確認します。':'フォルダの自動確認はPCのChrome・Edgeで設定します。この端末では本の「PDFを開く」から初回に同じ原本を選択してください。'}</p>
- <p class="hint">同名の .pdf と .json を1組ずつ保存。例：sample-v1.pdf と sample-v1.json。サブフォルダは対象外。患者情報・院内機密は禁止。書誌・Quickは既存同期、PDFは端末別です。</p><p class="hint">初回は以下をChatGPTのカスタム指示に設定してください。JSONは medos.book.v1 形式です。</p>${btn('copyPrompt()','ChatGPT用の作成指示をコピー')}</details></div>
+ <div id="mbTransfer" role="status" class="hint"></div>
+ <details ${auto&&!folder?'open':''}><summary>保存先と使い方</summary>
+ <p class="hint">${auto?'OneDrive → ドキュメント → Work → Med OS Library を選択。画面を開いている間は約30秒ごと、再表示時にも確認します。':'フォルダの自動確認はPCのChrome・Edgeで設定します。'} 送信済みのPDFは「PDFを開く」やQuickの「原本」から直接読めます。初回は通信が必要です。</p>
+ <p class="hint">同名の .pdf と .json を1組ずつ保存。例：sample-v1.pdf と sample-v1.json。サブフォルダは対象外。患者情報・院内機密は禁止。PDF送信は教材を追加するPCだけでオンにしてください。閲覧専用の端末は設定不要です。</p>
+ <div class="learning-toolbar"><button id="mbSend" class="btn" onclick="Books.togglePDF()">この端末からPDFを同期</button><button id="mbRetry" hidden class="btn" onclick="Books.sendOriginals(true)">PDFの送信を再確認</button></div>
+ <p class="hint">初回は以下をChatGPTのカスタム指示に設定してください。JSONは medos.book.v1 形式です。</p>${btn('copyPrompt()','ChatGPT用の作成指示をコピー')}</details></div>
  <input type="search" id="mbQuery" aria-label="本棚の検索" placeholder="書名・薬剤・症状・タグ" value="${esc(search)}" oninput="if(!event.isComposing)Books.search(this.value)" oncompositionend="Books.search(this.value)">
  <div id="mbTags" class="quick-scopes"></div><div id="mbGrid"></div>`
 }
@@ -6111,10 +6221,16 @@ async function read(id,n){
  const r=record(id),out=$('mbFileStatus');if(!r||!out||reading)return;
  const m=r.book;out.textContent='PDFを照合中…';reading=true;
  try{
-  const blob=await store('pdf:'+m.pdfSha256);
+  let blob=await store('pdf:'+m.pdfSha256).catch(()=>null),received=false,reason='';
+  if(blob&&await hash(await blob.arrayBuffer())!==m.pdfSha256)blob=null;
+  if(!blob&&out.isConnected){
+   out.textContent='同期先からPDFを取得中…';out.scrollIntoView({block:'nearest'});
+   try{blob=await receivePDF(m,out);received=!!blob}
+   catch(e){reason=navigator.onLine===false?'オフラインです。初回は接続が必要です。':'PDFを取得できません。接続を確認し、もう一度開いてください。'}
+  }
   if(!out.isConnected)return;
   if(!blob){
-    out.textContent='この端末では原本の選択が必要です。';
+    out.textContent=(reason||'この版のPDFはまだ届いていません。追加したPCの本棚でPDFの送信を確認してください。')+' 手元の原本でも開けます。';
     const input=document.createElement('input');input.type='file';input.accept='.pdf,application/pdf';
     input.onchange=async()=>{
      const file=input.files[0];if(!file)return;
@@ -6126,6 +6242,14 @@ async function read(id,n){
   const data=new Uint8Array(await blob.arrayBuffer());
   check(await hash(data)===m.pdfSha256,'原本の照合に失敗しました。フォルダを再確認してください。');
   const doc=await loadPDF(data);
+  if(doc.numPages!==m.pages){await doc.destroy();throw Error('PDFのページ数が違います。')}
+  if(received){
+   try{await store('pdf:'+m.pdfSha256,blob);
+    const thumb=(await paint(await doc.getPage(1),320)).toDataURL('image/jpeg',.85);
+    await store('cover:'+m.pdfSha256,thumb);
+    if($('mbGrid'))renderList()
+   }catch{toast('端末への保存に失敗しました。次回は再取得します。')}
+  }
   if(!out.isConnected||!$('detailOverlay').classList.contains('open')||document.documentElement.classList.contains('suite-locked')){doc.destroy();return}
   out.textContent='';viewer.showModal();
   current={doc,count:m.pages,p:n,ratio:1.414};
@@ -6211,7 +6335,7 @@ viewer.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(current.p+(e.key==='ArrowRight'?1:-1))}
 });
 window.addEventListener('resize',()=>{if(current){clearTimeout(resized);resized=setTimeout(draw,150)}});
-return {init,copyPrompt,connect,disconnect,rescan,manual,screen,entry,detail,approve,read,quickHTML,resources,linkCongress,
+return {init,togglePDF,sendOriginals,copyPrompt,connect,disconnect,rescan,manual,screen,entry,detail,approve,read,quickHTML,resources,linkCongress,
  mount(){status();renderList()},area(f){filter=f;renderList()},search(q){search=q;renderList()}}
 })();
 
@@ -6344,6 +6468,13 @@ setInterval(autoPull, AUTO_PULL_INTERVAL);
    if(!j.ok){if(j.error==='device_revoked'&&token===(device&&device.token))revoke();throw Error(j.error||'server_error');}return j.result;
   }finally{clearTimeout(timer);}
  }
+ window.medBookEndpoint=url=>{
+  try{const u=endpoint(url);return !!device&&!locked&&u.origin+u.pathname===apiUrl.origin+apiUrl.pathname}catch{return false}
+ };
+ window.medBookRequest=(op,data)=>{
+  if(locked||!device||!['bookGet','bookList','bookPut'].includes(op))throw Error('registration_required');
+  return rpc(op,data)
+ };
  // 既存のGET/POSTを本文内へ包む。認証失敗を保存成功として扱わない。
  window.fetch=async function(input,init={}){
   const raw=typeof input==='string'?input:input instanceof URL?input.href:input.url;const u=new URL(raw,location.href);
