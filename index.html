@@ -632,6 +632,13 @@ header .header-actions .icon-btn{width:44px;height:44px;padding:0;border-radius:
 .workspace-row button{flex:0 0 auto;min-height:44px;padding:10px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-soft);font:500 13.5px/1.4 system-ui,sans-serif;white-space:nowrap}
 .workspace-row button.active{color:var(--ink);font-weight:650;border-bottom-color:var(--nav-accent)}
 .workspace-row.image-row{padding-left:6px}
+@media(max-width:400px){.workspace-row.learning-tabs{gap:0}.workspace-row.learning-tabs button{padding-inline:7px;flex-grow:1;font-size:13px}}
+.mb-congress label{display:flex;align-items:center;gap:10px;min-height:44px;overflow-wrap:anywhere;color:var(--ink)}
+.mb-congress input[type=checkbox]{flex:none;width:18px;height:18px;margin:0}
+.mb-congress summary{overflow-wrap:anywhere}
+.learning-filter{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.learning-filter button{min-height:44px;padding:6px 10px;font-size:13px}
+.learning-filter button[aria-pressed=true]{border-color:var(--nav-accent);box-shadow:inset 0 -2px var(--nav-accent);font-weight:700}
 .primary-nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;gap:0;z-index:55;padding:6px max(4px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--paper)}
 .primary-nav button{flex:1;max-width:180px;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:var(--ink-soft);font:500 11px/1.2 system-ui,sans-serif}
 .primary-nav svg{width:22px;height:22px;display:block}
@@ -1906,7 +1913,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.76.0';
+const APP_VERSION = 'v2.77.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -2460,8 +2467,8 @@ function renderViewPreferences(){
 const MED_NAV_GROUPS=[
   {id:'clinical',label:'Clinical',tabs:['ward','plans','cases'],icon:'clinical'},
   {id:'quick',label:'Quick',tabs:['quick','tx','ddx'],icon:'search'},
-  {id:'library',label:'Library',tabs:['notes','papers','gallery','study','img','safety'],icon:'library'},
-  {id:'learning',label:'Learning',tabs:['learning'],icon:'learning'},
+  {id:'library',label:'Archive',tabs:['gallery','study','img','safety'],icon:'library'},
+  {id:'learning',label:'Learning',tabs:['learning','notes','papers'],icon:'learning'},
   {id:'memo',label:'Memo',tabs:['memo','quickmemo'],icon:'memo'}
 ];
 const MED_IMAGE_TABS=['gallery','study','img'];
@@ -2471,7 +2478,20 @@ function medIcon(name){
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.memo}</svg>`;
 }
 function medGroupFor(tab){return MED_NAV_GROUPS.find(g=>g.tabs.includes(tab))?.id||'clinical';}
-function medGroupTabs(group){const g=MED_NAV_GROUPS.find(g=>g.id===group),tabs=orderedTabs().filter(t=>g?.tabs.includes(t)&&appTabPrefs.visible().includes(t)),first=group==='quick'?'quick':group==='memo'?'quickmemo':null;return tabs.includes(first)?[first,...tabs.filter(t=>t!==first)]:tabs;}
+function medGroupTabs(group){const g=MED_NAV_GROUPS.find(g=>g.id===group),tabs=orderedTabs().filter(t=>g?.tabs.includes(t)&&appTabPrefs.visible().includes(t)),first=group==='learning'?'learning':group==='quick'?'quick':group==='memo'?'quickmemo':null;return tabs.includes(first)?[first,...tabs.filter(t=>t!==first)]:tabs;}
+function medLearningTabs(){
+  const tabs=medGroupTabs('learning');
+  return tabs.includes('learning')?[...tabs,'quiz','review']:tabs;
+}
+function medOpenLearning(tab){
+  if(tab==='notes'||tab==='papers')switchTab(tab);
+  else {
+    if(activeTab!=='learning')switchTab('learning');
+    if(tab==='learning')learningGo();
+    else learningSetPane(tab);
+  }
+  window.scrollTo(0,0);
+}
 function medSelectGroup(group){
   const tabs=medGroupTabs(group);if(!tabs.length)return;
   const target=group==='quick'&&tabs.includes('quick')?'quick':tabs.includes(medNavMemory[group])?medNavMemory[group]:tabs[0];
@@ -2487,8 +2507,16 @@ function renderMedNavigation(){
   if(MED_IMAGE_TABS.includes(activeTab))medNavMemory.images=activeTab;
   bottom.innerHTML=MED_NAV_GROUPS.filter(g=>medGroupTabs(g.id).length).map(g=>`<button type="button" data-nav-group="${g.id}" class="${g.id===group?'active':''}" aria-current="${g.id===group?'page':'false'}" onclick="medSelectGroup('${g.id}')">${medIcon(g.icon)}<span>${g.label}</span></button>`).join('');
   if(group==='learning'){
-    top.hidden=false;
-    top.innerHTML='<div class="workspace-row">'+['library','quiz','review'].map(p=>`<button type="button" data-learning-pane="${p}" class="${learningPane===p?'active':''}" aria-current="${learningPane===p?'page':'false'}" onclick="learningSetPane('${p}')">${{library:'Library',quiz:'Quiz',review:'Review'}[p]}</button>`).join('')+'</div>';
+    const tabs=medLearningTabs(),current=activeTab==='learning'&&learningPane!=='library'?learningPane:activeTab;
+    top.hidden=tabs.length<2;
+    top.innerHTML='<div class="workspace-row learning-tabs">'+tabs.map(t=>{
+      const pane=t==='learning'?'library':t,active=current===t;
+      const label=({learning:'Home',quiz:'Quiz',review:'Review'})[t]||tabLabel(t);
+      const attr=t==='notes'||t==='papers'?'data-nav-tab="'+t+'"':'data-learning-pane="'+pane+'"';
+      return `<button type="button" ${attr} class="${active?'active':''}" aria-current="${active?'page':'false'}" onclick="medOpenLearning('${t}')">${esc(label)}</button>`;
+    }).join('')+'</div>';
+    const selected=top.querySelector('.active');
+    if(selected)selected.parentElement.scrollLeft=Math.max(0,selected.offsetLeft+(selected.offsetWidth-top.clientWidth)/2);
     return;
   }
   const tabs=medGroupTabs(group);let imageAdded=false;
@@ -4840,30 +4868,69 @@ function learningSessionCard(s){return `<button class="learning-short-row learni
 function learningCards(list){return list.length?`<div class="learning-grid">${list.map(x=>learningRecordHtml(x.kind,x.record)).join('')}</div>`:'<p class="hint">未登録</p>';}
 function learningRecentHtml(list){return list.length?'<div class="learning-recent-list">'+list.map(({kind,record:r})=>`<article class="learning-recent-item"><button class="btn" onclick="learningOpenResource('${kind}','${jsAttr(r.id)}')">${esc(r.title)} →</button><div class="learning-meta">保存先: ${kind==='note'?'Note':'Papers'} ／ 更新: ${esc((r.updatedAt||r.createdAt||'').slice(0,10)||'未記録')} ／ ${learningVerified(r)?'出典確認済み':'未確認・下書き'}</div><div class="learning-toolbar">${learningSessionButtons(kind,r)}</div></article>`).join('')+'</div>':'<p class="hint">未登録</p>';}
 function learningShortMaterials(list){
-  return list.length?'<div class="learning-short-list">'+list.map(({kind,record:r})=>`<button class="learning-short-row" onclick="learningOpenResource('${kind}','${jsAttr(r.id)}')"><strong>${esc(kind==='plan'?r.theme:r.title)}</strong><small>${esc(kind==='note'?LEARNING_MATERIALS[learningMaterial(r.learning)]||'Note':kind==='paper'?'Papers':'Plan')} · ${learningVerified(r)?'出典確認済み':'未確認・下書き'}</small></button>`).join('')+'</div>':'<p class="hint">教材はまだありません。</p>';
+  if(!list.length)return '<p class="hint">教材はまだありません。</p>';
+  return '<div class="learning-short-list">'+list.map(({kind,record:r,congresses,pending})=>{
+    if(kind==='book'){
+      const m=r.book;
+      return `<button class="learning-short-row" onclick="Books.detail('${jsAttr(r.id)}')"><strong>${esc(m.title)}</strong><small>PDF · 第${m.revision}版 · ${r.accepted?'採用済み':'未確認・学習用'}${pending?' · 新版あり':''}${congresses.map(c=>' · '+esc(c.label)).join('')}</small></button>`;
+    }
+    const type=kind==='note'?'Note · '+(LEARNING_MATERIALS[learningMaterial(r.learning)]||'ノート'):kind==='paper'?'Papers':'Plan';
+    return `<button class="learning-short-row" onclick="learningOpenResource('${kind}','${jsAttr(r.id)}')"><strong>${esc(kind==='plan'?r.theme:r.title)}</strong><small>${esc(type)} · ${learningVerified(r)?'出典確認済み':'未確認・下書き'}${r.learning.congress?' · '+esc(learningCongressLabel(r.learning.congress)):''}</small></button>`;
+  }).join('')+'</div>';
 }
 function learningGo(page='home',congress=''){
+  learningFormat='all';learningComposing=false;
   learningPane='library';learningPage=page;learningCongress=congress;learningSession=null;learningTopic='';learningQuery='';learningWatchFilter='';
   if(congress)learningArea=learningCongresses().find(c=>c.id===congress)?.area||learningArea;
   renderLearning();$('viewLearning')?.scrollIntoView?.({block:'start'});
 }
+function learningBookResources(){return typeof Books==='undefined'?[]:Books.resources();}
 function learningCongressListHtml(records){
-  const sessions=learningSessionIndex(records);
+  const sessions=learningSessionIndex(records),books=learningBookResources();
   return `<div class="learning-page-head"><h2>Congresses</h2><button class="btn" onclick="learningAddCongress()">＋ 学会を追加</button></div><p class="hint">年・開催回ごとに学会を追加できます。</p><div class="learning-short-list">`+learningCongresses().map(c=>{
     const n=sessions.filter(s=>s.congress===c.id).length,materials=records.filter(x=>x.kind!=='plan'&&(x.record.learning.congress===c.id||sessions.some(s=>s.congress===c.id&&s.materials.some(y=>y.kind===x.kind&&y.record.id===x.record.id)))).length;
-    return `<button class="learning-short-row" onclick="learningGo('congresses','${jsAttr(c.id)}')"><strong>${esc(c.label)}</strong><small>${c.year?esc(c.year)+' · ':''}${n}講演 · 教材 ${materials}件</small></button>`;
+    return `<button class="learning-short-row" onclick="learningGo('congresses','${jsAttr(c.id)}')"><strong>${esc(c.label)}</strong><small>${c.year?esc(c.year)+' · ':''}${n}講演 · 教材 ${materials+books.filter(b=>b.congresses.some(k=>k.id===c.id)).length}件</small></button>`;
   }).join('')+'</div>';
 }
 function learningTopicListHtml(records){
   return '<h2>Topics</h2><p class="hint">学会をまたいで同じテーマの教材をまとめて参照できます。</p>'+LEARNING_AREAS.map(a=>`<details class="learning-options" ${a.id===learningArea?'open':''}><summary>${esc(a.label)}</summary><div class="learning-short-list">${a.topics.map(t=>`<button class="learning-short-row" onclick="learningSelectTopic('${t.id}','${a.id}')"><strong>${esc(t.label)}</strong><small>${records.filter(x=>x.record.learning.area===a.id&&x.record.learning.topics.includes(t.id)).length}件</small></button>`).join('')}</div></details>`).join('');
 }
+let learningFormat='all';
+function learningCatalog(records){
+  const items=records.filter(x=>x.kind!=='plan').map(x=>({...x,title:x.record.title||''}));
+  return items.concat(learningBookResources()).sort((a,b)=>(b.record.updatedAt||b.record.createdAt||'').localeCompare(a.record.updatedAt||a.record.createdAt||''));
+}
+function learningSearchInput(){
+  return `<label class="learning-search-label" for="learningSearch">Search</label><input id="learningSearch" type="search" placeholder="PDF・学習ノート・論文・学会・講演" value="${esc(learningQuery)}" oninput="if(!learningComposing&&!event.isComposing)learningSearch(this.value)">`;
+}
+function learningCatalogMatch(x){return learningMatches(x.kind==='book'?x.search:learningSearchText(x));}
+function learningMaterialsHtml(records){
+  const items=learningCatalog(records);
+  const filters={all:'すべて',book:'PDF',note:'Note',paper:'Papers',same:'同名の教材'};
+  const title=x=>x.title.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+  let list;
+  if(learningFormat==='same'){
+    const groups=new Map();
+    for(const x of items){
+      const key=title(x);if(!key)continue;
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(x);
+    }
+    list=[...groups.values()].filter(group=>group.length>1&&group.some(learningCatalogMatch)).flat();
+  }else list=items.filter(x=>(learningFormat==='all'||learningFormat===x.kind)&&learningCatalogMatch(x));
+  return '<h2>All materials</h2>'+learningSearchInput()+
+    '<div class="learning-filter">'+Object.entries(filters).map(([key,label])=>`<button type="button" class="btn" aria-pressed="${learningFormat===key}" onclick="learningFormat='${key}';renderLearning()">${label}</button>`).join('')+'</div>'+
+    `<p class="hint">${list.length}件 · ${learningFormat==='same'?'同じタイトルの教材を並べています。内容を開いて確認できます。':'本棚と学習用に登録した教材を表示します。その他の資料は Note・Papers から開けます。'}</p>`+
+    (list.length?learningShortMaterials(list):'<p class="hint">該当する教材はありません。</p>');
+}
 function learningHomeHtml(records,area){
-  const allSessions=learningSessionIndex(records),matches=records.filter(x=>learningMatches(learningSearchText(x)));
-  const sessions=allSessions.filter(s=>learningMatches([learningSessionLabel(s.id),learningSessionTitle(s),...s.materials.map(learningSearchText),...s.plans.map(learningSearchText)].join(' ')));
-  const query=learningQuery.trim();
-  const recent=matches.filter(x=>x.kind!=='plan').sort((a,b)=>(b.record.updatedAt||b.record.createdAt||'').localeCompare(a.record.updatedAt||a.record.createdAt||''));
-  const search=`<label class="learning-search-label" for="learningSearch">Search</label><input id="learningSearch" type="search" placeholder="教材・学会・講演・薬剤名" value="${esc(learningQuery)}" oninput="if(!learningComposing&&!event.isComposing)learningSearch(this.value)">`;
-  if(query)return search+`<h3>検索に一致する教材（${recent.length}件）</h3>`+learningShortMaterials(recent)+`<h3>講演（${sessions.length}件）</h3><div class="learning-short-list">${sessions.map(learningSessionCard).join('')}</div>`;
+  const query=learningQuery.trim(),search=learningSearchInput();
+  const recent=learningCatalog(records);
+  if(query){
+    const matches=recent.filter(learningCatalogMatch);
+    const sessions=learningSessionIndex(records).filter(s=>learningMatches([learningSessionLabel(s.id),learningSessionTitle(s),...s.materials.map(learningSearchText),...s.plans.map(learningSearchText)].join(' ')));
+    return search+`<h3>検索に一致する教材（${matches.length}件）</h3>`+learningShortMaterials(matches)+`<h3>講演（${sessions.length}件）</h3><div class="learning-short-list">${sessions.map(learningSessionCard).join('')}</div>`;
+  }
   return search+(typeof Books==='undefined'?'':Books.entry())+`<div class="learning-entry-grid"><button onclick="learningGo('congresses')"><strong>Congresses →</strong><small>学会・講演から探す</small></button><button onclick="learningGo('topics')"><strong>Topics →</strong><small>テーマから探す</small></button></div>`+
     `<section><div class="learning-page-head"><h3>Recent · 最近の教材</h3><button class="btn" onclick="learningGo('materials')">All materials</button></div>${learningShortMaterials(recent.slice(0,3))}</section>`;
 }
@@ -4872,15 +4939,17 @@ function learningShowAllMaterials(){
 }
 function learningCongressHtml(records,selected){
   const sessions=selected||learningSessionIndex(records);
+  const books=learningBookResources().filter(b=>b.congresses.some(c=>c.id===learningCongress));
+  const standalone=records.filter(x=>x.kind!=='plan'&&x.record.learning.congress===learningCongress&&!learningSessionIds(x.kind,x.record).length);
   const unassigned=records.filter(x=>x.kind==='plan'&&x.record.learning.congress&&!learningSessionIds(x.kind,x.record).length&&learningMatches(learningSearchText(x)));
-  return `<section><div class="learning-page-head"><h2>${esc(learningCongressLabel(learningCongress))}</h2></div><details class="learning-options"><summary>講演の追加・絞り込み</summary><button class="btn" onclick="learningNew('plan',true)">講演の学習計画を追加</button><label>視聴状態 <select id="learningWatchFilter" onchange="learningWatchFilter=this.value;renderLearning()"><option value="">すべて</option>${Object.entries(LEARNING_WATCH).map(([k,v])=>`<option value="${k}" ${learningWatchFilter===k?'selected':''}>${v}</option>`).join('')}</select></label><p class="hint">Import用の学会ID: ${esc(learningCongress)}</p></details>`+
+  return `<section><div class="learning-page-head"><h2>${esc(learningCongressLabel(learningCongress))}</h2></div>${books.length?'<h3>Bookshelf</h3>'+learningShortMaterials(books):''}<details class="learning-options"><summary>講演の追加・絞り込み</summary><button class="btn" onclick="learningNew('plan',true)">講演の学習計画を追加</button><label>視聴状態 <select id="learningWatchFilter" onchange="learningWatchFilter=this.value;renderLearning()"><option value="">すべて</option>${Object.entries(LEARNING_WATCH).map(([k,v])=>`<option value="${k}" ${learningWatchFilter===k?'selected':''}>${v}</option>`).join('')}</select></label><p class="hint">Import用の学会ID: ${esc(learningCongress)}</p></details>`+
     learningCongresses().filter(c=>c.id===learningCongress).map(c=>LEARNING_SESSION_GROUPS.map(([group,label])=>{
       const list=sessions.filter(s=>s.congress===c.id&&(s.id==='lba'?'lba':s.id.split('-')[0])===group&&(!learningWatchFilter||s.plans.some(x=>x.record.learning.watch===learningWatchFilter)));
       const others=group==='other'?unassigned.filter(x=>x.record.learning.congress===c.id&&(!learningWatchFilter||x.record.learning.watch===learningWatchFilter)):[];
       const key=c.id+':'+group;
       if(!list.length&&!others.length)return '';
       return `<details class="learning-session-group" ${learningGroupOpen[key]===false?'':'open'} ontoggle="learningGroupOpen['${jsAttr(key)}']=this.open"><summary>${esc(label)} <span>${list.length+others.length}講演</span></summary><div class="learning-grid">${list.map(learningSessionCard).join('')}${others.map(x=>'<div><p class="hint">講演ID未設定（学習計画を編集して設定）</p>'+learningRecordHtml(x.kind,x.record)+'</div>').join('')}${!list.length&&!others.length?'<p class="hint">未登録</p>':''}</div></details>`;
-    }).join('')).join('')+(!sessions.some(s=>s.congress===learningCongress)&&!unassigned.some(x=>x.record.learning.congress===learningCongress)?'<p class="hint">講演はまだ登録されていません。「講演の追加・絞り込み」またはImportから追加できます。</p>':'')+learningShortMaterials(records.filter(x=>x.kind!=='plan'&&x.record.learning.congress===learningCongress&&!learningSessionIds(x.kind,x.record).length))+'</section>';
+    }).join('')).join('')+(!sessions.some(s=>s.congress===learningCongress)&&!unassigned.some(x=>x.record.learning.congress===learningCongress)?'<p class="hint">講演はまだ登録されていません。「講演の追加・絞り込み」またはImportから追加できます。</p>':'')+(standalone.length?'<h3>Note・Papers</h3>'+learningShortMaterials(standalone):'')+'</section>';
 }
 function learningSessionDetailHtml(){
   const {congress,id}=learningSession,s=learningSessionIndex().find(s=>s.congress===congress&&s.id===id)||{congress,id,plans:[],materials:[]};
@@ -5017,7 +5086,7 @@ function renderLearning(){
     let body='';
     if(learningPage==='congresses')body=learningCongress?learningCongressHtml(records):learningCongressListHtml(records);
     else if(learningPage==='topics')body=learningTopicListHtml(records);
-    else if(learningPage==='materials')body='<h2>All materials</h2>'+learningShortMaterials(records.filter(x=>x.kind!=='plan').sort((a,b)=>(b.record.updatedAt||'').localeCompare(a.record.updatedAt||'')));
+    else if(learningPage==='materials')body=learningMaterialsHtml(records);
     else body=learningHomeHtml(records,area);
     host.innerHTML=header+body+help;
     const search=$('learningSearch');
@@ -5796,6 +5865,11 @@ function status(){
   (scanErrors.length?'<details><summary>未反映の理由（'+scanErrors.length+'件）</summary>'+scanErrors.map(t=>'<p>'+esc(t)+'</p>').join('')+'</details>':'');
 }
 function errorText(e){return e?.name==='QuotaExceededError'?'端末の保存容量不足':e?.name==='NotAllowedError'?'フォルダへのアクセスを再許可してください。':e?.name==='Error'?e.message:'ファイルを読めません。OneDriveの同期と端末の保存領域を確認してください。'}
+function refreshCatalog(){
+ if(activeTab!=='learning'||learningPane!=='library'||learningPage==='books'||learningComposing)return;
+ if(document.activeElement?.id==='learningSearch')learningSearch(learningQuery);
+ else if(!learningTopic&&!learningSession)renderLearning()
+}
 function refresh(){
  if(activeTab==='learning'&&learningPage==='books'&&learningPane==='library')renderList();
  if(activeTab==='quick'&&!quickDomain)renderQuickSearch();
@@ -5842,6 +5916,7 @@ async function ingest(input,source){
     if(source)known.set(name,{m,sig});ready++
   }catch(e){errors.push(name+'：'+errorText(e))}
  }
+ if(added)refreshCatalog();
  scanErrors=errors;
  scanMessage=(source?'自動接続中':'手動')+'　'+new Date().toLocaleTimeString('ja-JP')+'　照合済 '+ready+'組・新規 '+added+'件'+(waiting?'・片方待ち '+waiting+'件':'')+(errors.length>waiting?'・要確認 '+(errors.length-waiting)+'件':'');
 }
@@ -5927,7 +6002,7 @@ function renderList(){
  const areas=[...new Set(list.map(g=>g.active.book.field))];
  if(!areas.includes(filter))filter='';
  $('mbTags').innerHTML=['',...areas].map(t=>`<button class="${t===filter?'active':''}" aria-pressed="${t===filter}" onclick="Books.area('${jsAttr(t)}')">${esc(t||'すべて')}</button>`).join('');
- const show=list.filter(({active:{book:m}})=>(!filter||filter===m.field)&&matches([normTags(m),...m.contents.map(t=>t.label),...m.quick.map(qText)].join(' '),terms));
+ const show=list.filter(({active:{book:m}})=>(!filter||filter===m.field)&&matches([normTags(m),congressText(m),...m.contents.map(t=>t.label),...m.quick.map(qText)].join(' '),terms));
  grid.innerHTML=show.map(({active:r,pending})=>{
   const m=r.book;
   return `<button class="mb-tile" onclick="Books.detail('${r.id}')"><span class="mb-cover" data-cover="${m.pdfSha256}"><span>${esc(m.title)}</span></span>
@@ -5953,6 +6028,46 @@ function quickHTML(terms,only){
  if(!found.length)return only?'<p class="hint">該当する本の要点はありません。Learning → Bookshelf から教材を追加できます。</p>':'';
  return `<div class="mb-hits"><p class="hint">本棚のQuick　${found.length}件${found.length>50?'（上位50件）':''}</p>${found.sort((a,b)=>b.score-a.score).slice(0,50).map(x=>x.html).join('')}</div>`
 }
+// A book has one set of congress links across all editions. Never edit the imported JSON.
+const linkKey=m=>'bookCongresses:'+m.bookId;
+function congressIds(m){
+ const row=state.meta.find(x=>x.id===linkKey(m)&&x.kind==='bookCongresses'&&!x.deleted);
+ if(Array.isArray(row?.congresses))return row.congresses;
+ return m.tags.filter(t=>/^congress:[a-z0-9][a-z0-9-]{0,59}$/.test(t)).map(t=>t.slice(9))
+}
+function assigned(m){
+ const ids=congressIds(m);
+ if(!ids.length)return [];
+ return learningCongresses().filter(c=>ids.includes(c.id))
+}
+function congressText(m){
+ return assigned(m).map(c=>[c.year,c.label,c.id].join(' ')).join(' ')
+}
+function resources(){
+ return groups().map(({active:r,pending})=>{
+   const m=r.book;
+   return {kind:'book',record:r,title:m.title,congresses:assigned(m),pending:!!pending,
+     search:[normTags(m),congressText(m),...m.contents.map(t=>t.label),...m.quick.map(qText)].join(' ')}
+ })
+}
+function congressPicker(r){
+ const m=r.book,ids=congressIds(m);
+ return `<details class="learning-options mb-congress"><summary>学会に関連付ける · ${assigned(m).map(c=>esc(c.label)).join('、')||'未設定'}</summary>
+ <p class="hint">複数選択可。変更はすぐ保存され、改訂後も引き継ぎます。学会の追加は Home → Congresses から。</p>
+ ${learningCongresses().map(c=>`<label><input type="checkbox" value="${esc(c.id)}" ${ids.includes(c.id)?'checked':''} onchange="Books.linkCongress('${r.id}',this)">${esc([c.year,c.label].filter(Boolean).join(' '))}</label>`).join('')}</details>`
+}
+function linkCongress(id,input){
+ const r=record(id),value=input.value;
+ if(!r||!learningCongresses().some(c=>c.id===value)){input.checked=!input.checked;toast('教材または学会を開き直してください');return}
+ const m=r.book,ids=new Set(congressIds(m)),key=linkKey(m);
+ if(input.checked)ids.add(value);else ids.delete(value);
+ const row={id:key,kind:'bookCongresses',congresses:[...ids],updatedAt:now(),deleted:false};
+ try{persist([...state.meta.filter(x=>x.id!==key),row])}
+ catch(e){input.checked=!input.checked;toast(errorText(e));return}
+ input.closest('details').querySelector('summary').textContent='学会に関連付ける · '+(assigned(m).map(c=>c.label).join('、')||'未設定');
+ if(activeTab==='learning'&&learningPage!=='books')renderLearning();
+ else refresh()
+}
 function detail(id,index=-1){
  const r=record(id);if(!r)return;
  const m=r.book,g=groups().find(x=>x.active.book.bookId===m.bookId),q=m.quick[index];
@@ -5973,7 +6088,7 @@ function detail(id,index=-1){
  <div class="learning-toolbar">${q.pages.map(n=>pdf(n,'原本 p.'+n)).join('')}</div>${src(q.sources)}${labels(q.tags)}
  ${btn(`detail('${id}')`,'← 目次と他の問い')}`:
  `<p class="hint">${esc(m.field)} · ${m.pages}ページ · ${esc(m.change)}</p>
- <div class="learning-toolbar">${pdf(1,'PDFを開く')}</div>
+ <div class="learning-toolbar">${pdf(1,'PDFを開く')}</div>${congressPicker(r)}
  <h3>Quick</h3>${m.quick.map((_,i)=>nav(i)).join('')}
  <h3>目次</h3>${m.contents.map(t=>pdf(t.page,'p.'+t.page+'　'+t.label)).join('')}
  ${labels(m.tags)}${src(m.sources.map((_,i)=>i+1))}
@@ -5988,7 +6103,7 @@ function approve(id){
  const top=rows().find(t=>t.book.bookId===r.book.bookId);
  if(top!==r){toast('新版があります。開き直してください。');return}
  if(!confirm('PDFとQuickの内容、参照ページ、原典を確認し、この版を本棚とQuickに採用しますか？'))return;
- try{persist(state.meta.map(x=>x===r?{...x,accepted:true,updatedAt:now()}:x));refresh();detail(id)}catch(e){toast(errorText(e))}
+ try{persist(state.meta.map(x=>x===r?{...x,accepted:true,updatedAt:now()}:x));refresh();refreshCatalog();detail(id)}catch(e){toast(errorText(e))}
 }
 let current=null,observer,epoch=0,requested=0,resized,swipe,vertical=false,reading=false;
 const sheet=$('mb-sheet'),viewer=$('mb-viewer');
@@ -6096,7 +6211,7 @@ viewer.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(current.p+(e.key==='ArrowRight'?1:-1))}
 });
 window.addEventListener('resize',()=>{if(current){clearTimeout(resized);resized=setTimeout(draw,150)}});
-return {init,copyPrompt,connect,disconnect,rescan,manual,screen,entry,detail,approve,read,quickHTML,
+return {init,copyPrompt,connect,disconnect,rescan,manual,screen,entry,detail,approve,read,quickHTML,resources,linkCongress,
  mount(){status();renderList()},area(f){filter=f;renderList()},search(q){search=q;renderList()}}
 })();
 
@@ -6133,8 +6248,8 @@ Books.init();
 // 本文の横スワイプだけをタブ移動に使う。入力・ダイアログ・横スクロールは優先する。
 function installMedicineSwipe(){
  let gesture=null;
- const current=()=>activeTab==='quick'&&quickDomain?'quick:'+quickDomain:activeTab;
- const visibleTabs=()=>{const tabs=medGroupTabs(medGroupFor(activeTab));return medGroupFor(activeTab)==='quick'&&tabs.includes('quick')?['quick',...(tabs.includes('tx')?['tx']:[]),'quick:er','quick:icu',...(tabs.includes('ddx')?['ddx']:[])]:tabs;};
+ const current=()=>activeTab==='learning'&&learningPane!=='library'?learningPane:activeTab==='quick'&&quickDomain?'quick:'+quickDomain:activeTab;
+ const visibleTabs=()=>{if(medGroupFor(activeTab)==='learning')return medLearningTabs();const tabs=medGroupTabs(medGroupFor(activeTab));return medGroupFor(activeTab)==='quick'&&tabs.includes('quick')?['quick',...(tabs.includes('tx')?['tx']:[]),'quick:er','quick:icu',...(tabs.includes('ddx')?['ddx']:[])]:tabs;};
  function blocked(target){
   if(document.querySelector('dialog[open],.overlay.open')||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return true;
   if(!target.closest('#viewWard,#viewPlans,#viewCases,#viewNotes,#viewTx,#viewDdx,#viewPapers,#viewGallery,#viewStudy,#viewImg,#viewSafety,#viewMemo,#viewQuickmemo,#viewLearning,#viewQuick,#viewQuickDomain'))return true;
@@ -6160,7 +6275,7 @@ function installMedicineSwipe(){
   const dx=t.clientX-start.x,dy=t.clientY-start.y;
   if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.6||document.querySelector('dialog[open],.overlay.open'))return;
   const order=visibleTabs(),next=order.indexOf(start.tab)+(dx<0?1:-1);
-  if(next>=0&&next<order.length){const target=order[next];if(target.startsWith('quick:'))switchTab('quick',target.split(':')[1]);else switchTab(target);const btn=document.querySelector('.tabs button.active');if(btn)btn.scrollIntoView({inline:'nearest',block:'nearest'});}
+  if(next>=0&&next<order.length){const target=order[next];if(medGroupFor(activeTab)==='learning'){medOpenLearning(target);return;}if(target.startsWith('quick:'))switchTab('quick',target.split(':')[1]);else switchTab(target);const btn=document.querySelector('.tabs button.active');if(btn)btn.scrollIntoView({inline:'nearest',block:'nearest'});}
  },{passive:true});
 }
 
