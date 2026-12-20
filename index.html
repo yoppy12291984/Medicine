@@ -760,6 +760,9 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 .mb-cover:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0002,transparent 2%,#0001 3%,transparent 7%);box-shadow:inset 0 0 2px #0002}
 .mb-cover img{width:100%;height:100%;object-fit:contain;background:white}
 .mb-badge,.mb-labels span{border-radius:5px;padding:3px 7px;display:inline-block;font-size:12px;color:var(--amber);background:var(--amber-soft);font-weight:600;max-width:100%;overflow-wrap:anywhere}
+.mb-review{display:inline-flex;align-items:center;min-height:44px;vertical-align:middle;border:0;padding:0;background:transparent;touch-action:manipulation}
+.mb-review .mb-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 9px;border:1px solid currentColor;border-radius:8px}
+.mb-review .mb-badge::after{content:'';width:6px;height:6px;border-right:1.5px solid;border-top:1.5px solid;transform:rotate(45deg);margin-right:2px}
 .mb-labels{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.mb-labels span,.mb-approved{background:var(--pine-soft);color:var(--pine)}
 .mb-hits .quick-result{flex-wrap:wrap;overflow-wrap:anywhere}.mb-hits{margin:10px 0 20px}
 .mb-detail{font-size:15px;line-height:1.75}.mb-detail h2{font-size:20px;line-height:1.45;margin:10px 0}.mb-detail h3{margin:16px 0 6px}.mb-detail ol{padding-left:24px}.mb-detail li{margin:8px 0}
@@ -775,7 +778,17 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 #mb-viewer button,#mb-viewer select{height:44px;min-width:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:6px 10px;font:inherit;font-size:14px;cursor:pointer;flex:none}
 #mb-viewer button[aria-pressed=true]{color:#fff;background:#216859}
 #mb-viewer button:disabled{opacity:.4}#mb-title{flex:1;font-size:14px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
-#mb-position{min-width:70px;text-align:center;font-size:14px}
+#mb-position{min-width:58px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+#mb-viewer>div:not(#mb-sheet){padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+#mb-viewer #mb-close{margin-left:6px;width:92px;border-color:transparent;background:var(--pine-soft);color:var(--pine);font-weight:700;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mb-close::before{content:'';display:block;width:24px;height:3px;border-radius:4px;background:currentColor;opacity:.55;margin:0 auto 3px}
+#mb-viewer #mb-close:active{background:var(--line)}
+@media(max-width:380px){
+ #mb-viewer>div:not(#mb-sheet):last-child{gap:3px}
+ #mb-viewer #mb-close{width:64px;margin-left:1px;padding:4px}
+ #mb-viewer #mb-zoom{width:78px;padding:4px}
+ #mb-position{min-width:54px;font-size:12px}
+}
 #mb-sheet{overflow:auto;position:relative;overscroll-behavior:contain;overflow-anchor:none}
 #mb-sheet .page{margin:12px auto;box-shadow:0 3px 10px #0002;background:white;color:#234;position:relative}
 #mb-sheet .page canvas{display:block;width:100%;height:100%}
@@ -1690,7 +1703,8 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
  <div><button type="button" id="mb-back" aria-label="資料の詳細に戻る">戻る</button><strong id="mb-title"></strong><button id="mb-flip">ページ</button><button id="mb-flow">縦読み</button></div>
  <div id="mb-sheet" tabindex="0" aria-label="PDF本文"></div>
  <div><button id="mb-left" aria-label="前のページ">‹</button><span id="mb-position"></span><button id="mb-right" aria-label="次のページ">›</button>
- <select id="mb-zoom" aria-label="倍率"><option value="0">全体</option><option value="1">幅に合わせる</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select></div>
+ <select id="mb-zoom" aria-label="倍率"><option value="0">全体</option><option value="1" title="幅に合わせる">幅</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select>
+ <button type="button" id="mb-close" aria-label="PDFを閉じる" title="タップまたは上にスワイプで資料の詳細に戻る">閉じる</button></div>
 </dialog>
 <!-- PDF.js 5.6.205, Mozilla Foundation, unmodified gzip modules.
 
@@ -1921,7 +1935,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.79.1';
+const APP_VERSION = 'v2.79.2';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -4880,7 +4894,7 @@ function learningShortMaterials(list){
   return '<div class="learning-short-list">'+list.map(({kind,record:r,congresses,pending})=>{
     if(kind==='book'){
       const m=r.book;
-      return `<button class="learning-short-row" onclick="Books.detail('${jsAttr(r.id)}')"><strong>${esc(m.title)}</strong><small>PDF · 第${m.revision}版 · ${r.accepted?'採用済み':'未確認・学習用'}${pending?' · 新版あり':''}${congresses.map(c=>' · '+esc(c.label)).join('')}</small></button>`;
+      return `<button class="learning-short-row" onclick="Books.detail('${jsAttr(r.id)}')"><strong>${esc(m.title)}</strong><small>PDF · 第${m.revision}版 · ${r.accepted?'確認済み':'未確認・学習用'}${pending?' · 新版あり':''}${congresses.map(c=>' · '+esc(c.label)).join('')}</small></button>`;
     }
     const type=kind==='note'?'Note · '+(LEARNING_MATERIALS[learningMaterial(r.learning)]||'ノート'):kind==='paper'?'Papers':'Plan';
     return `<button class="learning-short-row" onclick="learningOpenResource('${kind}','${jsAttr(r.id)}')"><strong>${esc(kind==='plan'?r.theme:r.title)}</strong><small>${esc(type)} · ${learningVerified(r)?'出典確認済み':'未確認・下書き'}${r.learning.congress?' · '+esc(learningCongressLabel(r.learning.congress)):''}</small></button>`;
@@ -5622,16 +5636,38 @@ function requestDetailClose(){
   if($('detailBody').querySelector('[data-link-choice]:checked,[data-link-topic]:checked')||['learningCongressName','learningCongressYear','learningCongressId'].some(id=>$(id)?.value?.trim())){$('detailDismissConfirm').hidden=false;return;}
   closeOverlay('detailOverlay');
 }
+function installCloseSwipe(handle,dismiss){
+  let gesture=null;
+  handle.addEventListener('touchstart',e=>{gesture=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,id:e.touches[0].identifier}:null;},{passive:true});
+  handle.addEventListener('touchmove',e=>{
+    if(e.touches.length!==1){gesture=null;return;}
+    if(gesture&&Math.hypot(e.touches[0].clientX-gesture.x,e.touches[0].clientY-gesture.y)>10)gesture.moved=true;
+  },{passive:true});
+  handle.addEventListener('touchcancel',()=>{gesture=null;},{passive:true});
+  handle.addEventListener('touchend',e=>{
+    const start=gesture;gesture=null;
+    if(!start||e.touches.length){if(e.cancelable)e.preventDefault();return;}
+    const end=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!end)return;
+    const dx=end.clientX-start.x,dy=end.clientY-start.y;
+    // A touch can end without a synthesized click. Consume it once, without tapping through.
+    const tap=!start.moved&&Math.hypot(dx,dy)<=10;
+    if(tap&&!e.cancelable)return;
+    if(e.cancelable)e.preventDefault();
+    if(tap||(dy<=-40&&-dy>Math.abs(dx)*1.6))dismiss();
+  },{passive:false});
+  return ()=>{gesture=null};
+}
 function installDetailReader(){
   const overlay=$('detailOverlay'),body=$('detailBody'),handle=$('detailDragHandle');
-  let opened=false,opener=null,scrollY=0,previous={},gesture=null,resetFrame=0;
+  const resetSwipe=installCloseSwipe(handle,requestDetailClose);
+  let opened=false,opener=null,scrollY=0,previous={},resetFrame=0;
   const resetPosition=()=>{
     cancelAnimationFrame(resetFrame);body.scrollTop=0;body.scrollLeft=0;overlay.scrollTop=0;
     resetFrame=requestAnimationFrame(()=>{if(overlay.classList.contains('open')){body.scrollTop=0;body.scrollLeft=0;overlay.scrollTop=0;}});
   };
   const refresh=()=>{
     const isOpen=overlay.classList.contains('open');if(isOpen===opened)return;opened=isOpen;
-    $('detailDismissConfirm').hidden=true;gesture=null;
+    $('detailDismissConfirm').hidden=true;resetSwipe();
     if(isOpen){
       opener=document.activeElement;scrollY=window.scrollY;
       for(const key of ['position','top','left','right','width'])previous[key]=document.body.style[key];
@@ -5644,23 +5680,7 @@ function installDetailReader(){
     }
   };
   new MutationObserver(refresh).observe(overlay,{attributes:true,attributeFilter:['class']});
-  new MutationObserver(()=>{gesture=null;resetPosition();$('detailDismissConfirm').hidden=true;}).observe(body,{childList:true});
-  handle.addEventListener('touchstart',e=>{gesture=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,id:e.touches[0].identifier}:null;},{passive:true});
-  handle.addEventListener('touchmove',e=>{
-    if(e.touches.length!==1){gesture=null;return;}
-    if(gesture&&Math.hypot(e.touches[0].clientX-gesture.x,e.touches[0].clientY-gesture.y)>10)gesture.moved=true;
-  },{passive:true});
-  handle.addEventListener('touchcancel',()=>{gesture=null;},{passive:true});
-  handle.addEventListener('touchend',e=>{
-    const start=gesture;gesture=null;
-    if(!start||e.touches.length){if(e.cancelable)e.preventDefault();return;}
-    const end=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!end)return;
-    const dx=end.clientX-start.x,dy=end.clientY-start.y;
-    // Taps use the native button click. Drags must not click through to the list.
-    if(!start.moved&&Math.hypot(dx,dy)<=10)return;
-    if(e.cancelable)e.preventDefault();
-    if(dy<=-40&&-dy>Math.abs(dx)*1.6)requestDetailClose();
-  },{passive:false});
+  new MutationObserver(()=>{resetSwipe();resetPosition();$('detailDismissConfirm').hidden=true;}).observe(body,{childList:true});
   overlay.addEventListener('keydown',e=>{
     if(e.key!=='Tab')return;
     const stops=[...overlay.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]')].filter(el=>!el.disabled&&el.getClientRects().length),first=stops[0],last=stops.at(-1);
@@ -6246,7 +6266,7 @@ async function init(){
  window.addEventListener('online',()=>{nextAttempt=0;resume()})
 }
 const btn=(call,text,cl='')=>`<button type="button" class="btn ${cl}" onclick="Books.${call}">${esc(text)}</button>`;
-const badge=r=>`<span class="mb-badge ${r.accepted?'mb-approved':''}">${r.accepted?'採用済み':'未確認・学習用'}</span>`;
+const badge=r=>`<span class="mb-badge ${r.accepted?'mb-approved':''}">${r.accepted?'確認済み':'未確認・学習用'}</span>`;
 function entry(){
  return `<button class="mb-entry" onclick="learningGo('books')"><span>Bookshelf <small id="booksBadge">${groups().length}冊</small></span><span>本棚・OneDrive接続 →</span></button>`
 }
@@ -6352,9 +6372,12 @@ function detail(id,index=-1){
   const s=m.sources[k-1];return `<p><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a><br><small>${esc(new URL(s.url).hostname)}</small></p>`
  }).join('')}</details>`;
  const version=g.pending&&g.pending!==r?btn(`detail('${g.pending.id}')`,num(g.pending)+'の改訂案を見る'):'';
+ const review=!r.accepted&&r===g.all[0]
+  ?`<button type="button" class="mb-review" aria-label="未確認・学習用　この版を確認済みにする" onclick="Books.approve('${id}',${q?m.quick.indexOf(q):-1})">${badge(r)}</button>`
+  :badge(r);
  const old=r!==g.active?`<p class="mb-notice">${r.book.revision<g.active.book.revision?'旧版です。':'改訂案です。'} ${btn(`detail('${g.active.id}')`,'現在の版を開く')}</p>`:'';
  $('detailBody').innerHTML=`<div class="mb-detail">
- <p class="hint">${esc(m.title)} ／ ${num(r)} ／ ${m.date}　${badge(r)}</p>${old}${version}
+ <p class="hint">${esc(m.title)} ／ ${num(r)} ／ ${m.date}　${review}</p>${old}${version}
  <h2>${esc(q?q.question:m.title)}</h2>
  ${q?`<p class="hint">${esc(q.scope)}</p><div class="mb-first">${esc(q.first)}</div>
  <ol>${q.points.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
@@ -6367,17 +6390,18 @@ function detail(id,index=-1){
  <h3>目次</h3>${m.contents.map(t=>pdf(t.page,'p.'+t.page+'　'+t.label)).join('')}
  ${labels(m.tags)}${src(m.sources.map((_,i)=>i+1))}
  ${g.all.length>1?'<h3>改訂履歴</h3>'+g.all.map(x=>btn(`detail('${x.id}')`,num(x)+' '+x.book.date+(x===g.active?'（表示中の版）':''))).join(''):''}
- ${!r.accepted&&r===g.all[0]?btn(`approve('${id}')`,'原典と内容を確認してこの版を採用','primary'):''}`}
+ `}
  <p class="hint">学習用。診療時は最新の原典・院内手順を確認してください。PDF未保存の端末では最初に原本を選択します。</p>
  <div id="mbFileStatus" role="status"></div></div>`;
  $('detailOverlay').classList.add('open');$('detailBody').scrollTop=0
 }
-function approve(id){
+function approve(id,index=-1){
  const r=record(id);if(!r||r.accepted)return;
  const top=rows().find(t=>t.book.bookId===r.book.bookId);
  if(top!==r){toast('新版があります。開き直してください。');return}
- if(!confirm('PDFとQuickの内容、参照ページ、原典を確認し、この版を本棚とQuickに採用しますか？'))return;
- try{persist(state.meta.map(x=>x===r?{...x,accepted:true,updatedAt:now()}:x));refresh();refreshCatalog();detail(id)}catch(e){toast(errorText(e))}
+ const switching=rows().some(t=>t.book.bookId===r.book.bookId&&t.accepted);
+ if(!confirm(`${r.book.title}（${num(r)}）\nPDFとQuickの内容、参照ページ、原典を確認し、この版を「確認済み」にしますか？${switching?'\n本棚とQuickの表示がこの版に切り替わります。':''}`))return;
+ try{persist(state.meta.map(x=>x===r?{...x,accepted:true,updatedAt:now()}:x));refresh();refreshCatalog();detail(id,index)}catch(e){toast(errorText(e))}
 }
 let current=null,observer,epoch=0,requested=0,resized,swipe,vertical=false,reading=false;
 const sheet=$('mb-sheet'),viewer=$('mb-viewer');
@@ -6424,7 +6448,10 @@ async function read(id,n){
  finally{reading=false}
 }
 function leave(){viewer.close()}
+const resetPdfSwipe=installCloseSwipe($('mb-close'),leave);
+$('mb-close').onclick=leave;
 viewer.onclose=()=>{
+ resetPdfSwipe();swipe=null;
  epoch++;observer?.disconnect();sheet.replaceChildren();
  current?.doc.destroy();current=null
 };
