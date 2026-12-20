@@ -1913,7 +1913,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.78.0';
+const APP_VERSION = 'v2.78.1';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -5972,6 +5972,7 @@ async function manual(files){
 // Only the importing device opts in to sending originals. Readers fetch on demand.
 const blockSize=720000, pdfLimit=25*1024*1024;
 let sendPDF=false, sendKey='', uploading=false, transferStatus='', lastCheck=0, nextAttempt=0;
+let optionsOpen=null;
 const confirmed=new Set();
 const sameEndpoint=()=>window.medBookEndpoint(state.settings.gasUrl)&&!document.documentElement.classList.contains('suite-locked');
 function pdfStatus(){
@@ -5979,6 +5980,7 @@ function pdfStatus(){
  s.textContent=transferStatus||(sendPDF?(state.settings.autoSync?'PDFの自動送信オン':'自動同期オフ。PDFも自動送信しません。'):'この端末では開いたPDFを保存します。');
  const toggle=$('mbSend');if(toggle){toggle.disabled=uploading;toggle.textContent=sendPDF?'PDFの送信を止める':'この端末からPDFを同期'}
  if($('mbRetry')){$('mbRetry').hidden=!sendPDF;$('mbRetry').disabled=uploading}
+ if($('mbVerify')){$('mbVerify').hidden=!sendPDF;$('mbVerify').disabled=uploading}
 }
 function encode(bytes){
  let s='';for(let n=0;n<bytes.length;n+=16384)s+=String.fromCharCode(...bytes.subarray(n,n+16384));
@@ -6040,22 +6042,56 @@ async function sendOriginals(manual=false){
   uploading=false;pdfStatus()
  }
 }
+function confirmPDF(){
+ return new Promise(resolve=>{
+  const dialog=document.createElement('dialog');
+  dialog.id='mbConsent';dialog.setAttribute('aria-labelledby','mbConsentTitle');
+  dialog.style.cssText='color:var(--ink);background:var(--paper,#fff);max-width:min(420px,92vw);padding:20px;border:1px solid var(--line);border-radius:14px;font-size:15px;line-height:1.7';
+  const title=document.createElement('strong'),note=document.createElement('p'),bar=document.createElement('div');
+  title.id='mbConsentTitle';title.textContent=sendPDF?'PDFの送信を停止しますか？':'この端末から学習用PDFを同期しますか？';
+  note.textContent=sendPDF?'送信済みのPDFは同期先に残ります。':'既存のPDFと今後追加するPDFをMed OSの同期先（Googleスプレッドシート）にコピーします。登録端末とシートの閲覧者が内容を読めます。患者情報・院内機密を含めないでください。';
+  bar.className='learning-toolbar';
+  for(const [value,label] of [['cancel','キャンセル'],['ok',sendPDF?'送信を停止':'PDFの同期を開始']]){
+   const b=document.createElement('button');b.type='button';b.className='btn'+(value==='ok'?' primary':'');b.textContent=label;b.onclick=()=>dialog.close(value);bar.append(b)
+  }
+  dialog.onclose=()=>{dialog.remove();resolve(dialog.returnValue==='ok')};
+  dialog.append(title,note,bar);document.body.append(dialog);dialog.showModal()
+ })
+}
 async function togglePDF(){
  if(!sendKey||!sameEndpoint()||uploading)return;
- if(!confirm(sendPDF?'この端末からの自動送信を止めます。送信済みのPDFは同期先に残ります。':'この端末の既存・今後の学習用PDFをMed OSの同期先（Googleスプレッドシート）にコピーします。登録端末とシートの閲覧者が内容を読めます。患者情報・院内機密を含めないでください。続けますか？'))return;
+ if($('mbConsent')||!await confirmPDF()||!sameEndpoint()||uploading)return;
  try{
   await store(sendKey,!sendPDF);sendPDF=!sendPDF;confirmed.clear();lastCheck=0;nextAttempt=0;
   transferStatus=sendPDF?'':'この端末からのPDF送信はオフです。';pdfStatus();
   if(sendPDF)await sendOriginals(true)
  }catch{toast('PDFの送信設定を保存できません。')}
 }
+async function verifyPDF(){
+ if(!sendPDF||uploading||!sameEndpoint())return;
+ const all=new Map(rows().map(r=>[r.book.pdfSha256,r.book]));
+ uploading=true;let count=0;
+ try{
+  for(const m of all.values()){
+   transferStatus='同期先の原本を照合中　'+count+' / '+all.size;pdfStatus();
+   if(!await receivePDF(m,null))break;
+   count++;
+  }
+ }catch{}finally{
+  uploading=false;
+  transferStatus=(count===all.size?'同期先の原本と一致　':'照合を中断しました　')+count+' / '+all.size;
+  pdfStatus()
+ }
+}
 async function receivePDF(m,out){
  check(navigator.onLine!==false,'オフラインです。初回は接続が必要です。');
  const h=m.pdfSha256,chunks=[];
  let size=0,part=0;
  do{
-  check(out.isConnected&&$('detailOverlay').classList.contains('open'),'閲覧を終了しました。');
-  out.textContent='同期先からPDFを取得中…'+(size?' '+(part+1)+' / '+Math.ceil(size/blockSize):'');
+  if(out){
+   check(out.isConnected&&$('detailOverlay').classList.contains('open'),'閲覧を終了しました。');
+   out.textContent='同期先からPDFを取得中…'+(size?' '+(part+1)+' / '+Math.ceil(size/blockSize):'');
+  }
   const r=await rpcPDF('bookGet',{hash:h,part});
   if(r?.missing)return null;
   check(r?.hash===h&&r.part===part&&Number.isInteger(r.bytes)&&r.bytes>0&&r.bytes<=pdfLimit&&(!size||r.bytes===size),'同期先のPDFを確認できません。');
@@ -6098,10 +6134,10 @@ function screen(){
  <button class="btn" onclick="$('mbPair').click()">PDF＋JSONを選ぶ</button><input id="mbPair" type="file" accept=".pdf,.json" multiple hidden onchange="Books.manual(this.files);this.value=''"></div>
  <div id="booksStatus" class="hint" aria-live="polite"></div>
  <div id="mbTransfer" role="status" class="hint"></div>
- <details ${auto&&!folder?'open':''}><summary>保存先と使い方</summary>
+ <details ${(optionsOpen??(auto&&!folder))?'open':''} ontoggle="if(this.isConnected)Books.options(this.open)"><summary>保存先と使い方</summary>
  <p class="hint">${auto?'OneDrive → ドキュメント → Work → Med OS Library を選択。画面を開いている間は約30秒ごと、再表示時にも確認します。':'フォルダの自動確認はPCのChrome・Edgeで設定します。'} 送信済みのPDFは「PDFを開く」やQuickの「原本」から直接読めます。初回は通信が必要です。</p>
  <p class="hint">同名の .pdf と .json を1組ずつ保存。例：sample-v1.pdf と sample-v1.json。サブフォルダは対象外。患者情報・院内機密は禁止。PDF送信は教材を追加するPCだけでオンにしてください。閲覧専用の端末は設定不要です。</p>
- <div class="learning-toolbar"><button id="mbSend" class="btn" onclick="Books.togglePDF()">この端末からPDFを同期</button><button id="mbRetry" hidden class="btn" onclick="Books.sendOriginals(true)">PDFの送信を再確認</button></div>
+ <div class="learning-toolbar"><button id="mbSend" class="btn" onclick="Books.togglePDF()">この端末からPDFを同期</button><button id="mbRetry" hidden class="btn" onclick="Books.sendOriginals(true)">PDFの送信を再確認</button><button id="mbVerify" hidden class="btn" onclick="Books.verifyPDF()">同期先の原本を照合</button></div>
  <p class="hint">初回は以下をChatGPTのカスタム指示に設定してください。JSONは medos.book.v1 形式です。</p>${btn('copyPrompt()','ChatGPT用の作成指示をコピー')}</details></div>
  <input type="search" id="mbQuery" aria-label="本棚の検索" placeholder="書名・薬剤・症状・タグ" value="${esc(search)}" oninput="if(!event.isComposing)Books.search(this.value)" oncompositionend="Books.search(this.value)">
  <div id="mbTags" class="quick-scopes"></div><div id="mbGrid"></div>`
@@ -6335,7 +6371,7 @@ viewer.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(current.p+(e.key==='ArrowRight'?1:-1))}
 });
 window.addEventListener('resize',()=>{if(current){clearTimeout(resized);resized=setTimeout(draw,150)}});
-return {init,togglePDF,sendOriginals,copyPrompt,connect,disconnect,rescan,manual,screen,entry,detail,approve,read,quickHTML,resources,linkCongress,
+return {init,togglePDF,sendOriginals,verifyPDF,options(open){optionsOpen=open},copyPrompt,connect,disconnect,rescan,manual,screen,entry,detail,approve,read,quickHTML,resources,linkCongress,
  mount(){status();renderList()},area(f){filter=f;renderList()},search(q){search=q;renderList()}}
 })();
 
