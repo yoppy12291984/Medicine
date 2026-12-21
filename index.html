@@ -542,6 +542,13 @@ html[data-theme="dark"] .form-row input[type=date]::-webkit-calendar-picker-indi
 .btn.danger{color:var(--shu);border-color:var(--shu-soft);background:var(--shu-soft)}
 .btn:hover{filter:brightness(.97)}
 .modal-actions .spacer{flex:1}
+#settingsOverlay{overflow:hidden;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#settingsOverlay .settings-panel{display:flex;flex-direction:column;width:100%;max-width:640px;min-width:0;height:100%;overflow:hidden;background:var(--surface);border-radius:12px;box-shadow:var(--shadow-lg)}
+#settingsScroll.modal{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;box-shadow:none;border-radius:0}
+#settingsOverlay .settings-actions{flex:none;margin:0;padding:10px 14px;gap:20px;justify-content:space-between;border-top:1px solid var(--line)}
+#settingsOverlay .settings-actions .btn{min-height:48px;min-width:36%;font-size:15px}
+#settingsClose{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#settingsClose svg{width:18px;height:18px}
 .hint{font-size:11px;color:var(--ink-soft);margin-top:3px}
 
 .detail-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
@@ -1694,8 +1701,9 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
   </form>
 </div>
 <div class="overlay" id="settingsOverlay">
-  <div class="modal">
-    <h3>設定 <span class="hint" id="settingsVer" style="margin:0;font-weight:500"></span></h3>
+  <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+  <div class="modal" id="settingsScroll">
+    <h3 id="settingsHeading">設定 <span class="hint" id="settingsVer" style="margin:0;font-weight:500"></span></h3>
     <div class="form-row">
       <label>表示テーマ</label>
       <div class="seg" id="themeSeg">
@@ -1774,10 +1782,10 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
       <div class="cat-list" id="imgTagList"></div>
       <div class="hint">画像系タブで使われているタグの一覧です。名前をタップすると、そのタグが付いた全画像で一括リネームされます。×で全画像から削除します。</div>
     </div>
-    <div class="modal-actions" style="align-items:center">
-      <div class="spacer"></div>
-      <button class="btn" onclick="closeOverlay('settingsOverlay')">閉じる</button>
-      <button class="btn primary" onclick="saveSettings()">保存</button>
+  </div>
+    <div class="modal-actions settings-actions">
+      <button type="button" class="btn" id="settingsClose" onclick="closeOverlay('settingsOverlay')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>閉じる</button>
+      <button type="button" class="btn primary" onclick="saveSettings()">保存</button>
     </div>
   </div>
 </div>
@@ -2022,7 +2030,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.81.1';
+const APP_VERSION = 'v2.81.2';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -5675,6 +5683,7 @@ function openSettings(){
   appTabPrefs.mount(true);
   renderViewPreferences();
   $('settingsOverlay').classList.add('open');
+  $('settingsScroll').scrollTop=0;
 }
 function saveSettings(){
   const hadUrl=!!state.settings.gasUrl;
