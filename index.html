@@ -376,6 +376,42 @@ table.dtable .t-conf{white-space:nowrap}
 .case-filters>summary{cursor:pointer;color:var(--ink-soft);min-height:44px;padding:10px 0;font-size:13px}
 .case-filters .filter-bar select{max-width:100%}
 #caseFilterState{color:var(--pine);font-weight:700;margin-left:8px}
+.case-flags,.case-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:4px 0 10px}
+.case-flags label{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:13px;cursor:pointer}
+.case-flags input{accent-color:var(--pine);width:17px;height:17px}
+.case-extra{border-block:1px solid var(--line);margin-bottom:10px}
+.case-extra summary{font-size:14px;font-weight:600;color:var(--nav-accent);padding:12px 0;min-height:44px;cursor:pointer}
+#caseOverlay textarea{min-height:74px;font-size:16px;display:block}
+#caseOverlay .form-row label{letter-spacing:0}
+#caseOverlay .form-row{margin-bottom:10px}
+#caseOverlay .modal{min-width:0;padding-bottom:0}
+#caseOverlay .case-footer{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 0 max(14px,env(safe-area-inset-bottom));z-index:1}
+#caseOverlay .modal-actions{margin:0;gap:6px}
+#caseOverlay .modal-actions button{min-height:46px;padding:8px 10px;white-space:nowrap}
+#caseOverlay .modal-actions .primary{min-width:28%}
+#caseOverlay #caseSaveError:not(:empty){color:var(--shu);margin-bottom:8px}
+#caseOverlay :is(input,textarea,select){scroll-margin-bottom:90px}
+@media(max-width:600px){
+  #caseOverlay{padding:12px 8px max(12px,env(safe-area-inset-bottom));scroll-padding-bottom:80px}
+  #caseOverlay .modal{padding:16px 14px 0}
+  #caseOverlay .modal-actions button{font-size:14px}
+}
+.case-actions .btn{min-height:44px;padding:8px 12px;font-size:13px}
+.case-entry{margin:14px 0 0;overflow-wrap:anywhere}
+.case-entry h4{font-size:13px;color:var(--nav-accent);margin-bottom:4px}
+.case-entry .md{font-size:15px;line-height:1.75}
+.case-entry.takeaway{border-left:3px solid var(--pine);background:var(--pine-soft);padding:10px 12px}
+.case-entry.takeaway h4{color:var(--pine)}
+.case-lines{white-space:pre-wrap;line-height:1.7}
+#caseShow{width:100%;height:100dvh;max-width:none;max-height:none;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));margin:0;border:0;background:var(--paper);color:var(--ink)}
+#caseShow::backdrop{background:var(--paper)}
+#caseShow[open]{display:flex;flex-direction:column;align-items:center;gap:14px}
+#caseShow>*{width:min(100%,850px)}
+#caseShow [hidden]{display:none!important}
+#caseShow textarea,#caseShowText{flex:1;min-height:0;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.75}
+#caseShow textarea{background:var(--surface);color:var(--ink);font-size:16px;padding:12px;border:1px solid var(--line);resize:none}
+#caseShowText{font-size:clamp(17px,2.4vw,23px)}
+#caseShow .btn{min-height:48px;flex:1}
 #viewCases>.filter-bar input[type=search]{flex-basis:100%;min-width:0}
 #viewCases>.filter-bar select,#caseViewToggle{min-height:44px}
 #noteGrid,#txGrid{grid-template-columns:1fr;gap:8px}
@@ -931,7 +967,7 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
   <!-- ===== cases ===== -->
   <section id="viewCases" style="display:none">
     <div class="filter-bar">
-      <input type="search" id="caseSearch" placeholder="検索(タイトル・ID・名前・要点・メモ)" oninput="renderCases()">
+      <input type="search" id="caseSearch" aria-label="症例検索" placeholder="病名・薬剤・経過・IDなど" oninput="if(!event.isComposing)renderCases()" oncompositionend="renderCases()">
       <select id="caseSort" aria-label="症例の並び順" onchange="renderCases()">
         <option value="updated">更新順</option>
         <option value="encounter">出会った日付順</option>
@@ -941,6 +977,7 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
     <div id="caseSpecialty"></div>
     <details class="case-filters" id="caseFilters">
       <summary>絞り込み<span id="caseFilterState"></span></summary>
+      <div class="case-flags"><label><input type="checkbox" id="caseFavoriteOnly" onchange="renderCases()">お気に入り</label><label><input type="checkbox" id="caseTeachingOnly" onchange="renderCases()">教育用</label></div>
       <div class="filter-bar">
       <select id="caseCatFilter" onchange="renderCases()"><option value="">全カテゴリ</option></select>
       <select id="caseStatusFilter" onchange="renderCases()">
@@ -1201,11 +1238,29 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
   </div>
 </div>
 
+<dialog id="caseShow" aria-label="症例の提示モード">
+  <div id="caseShowIntro"><h3>提示する内容を確認</h3><p>下の文章だけを表示します。氏名や日付など、個人が分かる記載は取り除いてください。ここでの編集は元の症例に保存されません。</p></div>
+  <textarea id="caseShowDraft" aria-label="提示用の文章" autocomplete="off" spellcheck="false"></textarea>
+  <article id="caseShowText" hidden></article>
+  <div class="case-actions">
+    <button class="btn" id="caseShowEnd" onclick="endCaseShow()">閉じる</button>
+    <button class="btn primary" id="caseShowStart" onclick="startCaseShow()">確認して提示</button>
+  </div>
+</dialog>
 <!-- ===== case edit modal ===== -->
 <div class="overlay" id="caseOverlay">
   <div class="modal">
     <h3 id="caseModalTitle">症例カードを追加</h3>
-    <div class="form-row"><label>タイトル</label><input type="text" id="cTitle" placeholder="例:食道狭窄合併NSCLCへのtepotinib投与"></div>
+    <div class="form-row"><label for="cTitle">タイトル（必須）</label><input type="text" id="cTitle" placeholder="病名や症例の特徴"></div>
+    <div class="form-row"><label for="cMemo">自由記載</label>
+      <textarea id="cMemo" rows="3" placeholder="背景・悩んだことなど、自由に記録"></textarea>
+      <div class="hint">## 見出し / - 箇条書き / **太字** / [表示名](URL)</div>
+    </div>
+    <div class="form-row"><label for="cTreatment">治療・使用薬剤</label><textarea id="cTreatment" rows="2" placeholder="実施した治療、薬剤名、変更理由など"></textarea></div>
+    <div class="form-row"><label for="cOutcome">経過・転帰</label><textarea id="cOutcome" rows="2" placeholder="治療後の変化や最終的な経過"></textarea></div>
+    <div class="form-row"><label for="cPoint">学びの要点</label><textarea id="cPoint" rows="2" placeholder="次に同じような症例に出会ったら"></textarea></div>
+    <div class="case-flags"><label><input type="checkbox" id="cFavorite">お気に入り</label><label><input type="checkbox" id="cTeaching">教育用</label></div>
+    <details class="case-extra" id="caseExtra"><summary>患者情報・分類・関連資料</summary>
     <div class="form-grid">
       <div class="form-row"><label>症例の区分</label>
         <select id="cSource"><option value="self">自分の症例</option><option value="conf">カンファ症例(他の先生)</option></select>
@@ -1235,22 +1290,18 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
       <select id="cConfidence"><option value="">—</option><option value="confirmed">確定(裏取り済)</option><option value="review">要確認</option><option value="ai">AI初期知識</option></select>
     </div>
     <div class="form-row"><label>タグ(カンマ区切り)</label><input type="text" id="cTags" placeholder="薬剤選択, MET, 嚥下障害"></div>
-    <div class="form-row"><label>学びの要点(1〜2行)</label><input type="text" id="cPoint" placeholder="このカードの核心を一言で"></div>
-    <div class="form-row"><label>詳細メモ(簡易Markdown可)</label>
-      <textarea id="cMemo" style="min-height:130px" placeholder="## 背景&#10;- 箇条書き&#10;**強調** [リンク](https://...)"></textarea>
-      <div class="hint">## 見出し / - 箇条書き / **太字** / [表示名](URL)</div>
-    </div>
-    <div class="form-row"><label>IC記録(日付とともに)</label>
-      <textarea id="cIc" style="min-height:80px" placeholder="2026-07-16 本人・妻同席。病状と治療選択肢(A/B)を説明、Bを選択。&#10;2026-07-20 …"></textarea>
-    </div>
     <div class="form-row"><label>関連文献リンク(1行1URL)</label><textarea id="cLinks" style="min-height:56px" placeholder="https://pubmed.ncbi.nlm.nih.gov/..."></textarea></div>
     <div class="form-row"><label>関連する計画</label><select id="cPlanLink"><option value="">(なし)</option></select></div>
-    <div class="modal-actions">
-      <button class="btn danger" id="cDeleteBtn" onclick="deleteCase()" style="display:none">削除</button>
-      <div class="spacer"></div>
-      <button class="btn" onclick="closeOverlay('caseOverlay')">キャンセル</button>
-      <button class="btn primary" onclick="saveCase()">保存</button>
-    </div>
+    </details>
+    <footer class="case-footer">
+      <p class="hint" id="caseSaveError" role="alert"></p>
+      <div class="modal-actions">
+        <button class="btn primary" onclick="saveCase()">保存</button>
+        <button class="btn" onclick="closeOverlay('caseOverlay')">キャンセル</button>
+        <div class="spacer"></div>
+        <button class="btn danger" id="cDeleteBtn" onclick="deleteCase()" style="display:none">削除</button>
+      </div>
+    </footer>
   </div>
 </div>
 
@@ -1611,10 +1662,10 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
     <h3>Import</h3>
     <div class="form-row">
       <label>固定形式テキストを貼り付け</label>
-      <textarea id="importText" style="min-height:220px;font-family:monospace;font-size:13px" placeholder="@case&#10;title: タイトル&#10;category: NSCLC&#10;tags: 薬剤選択, MET&#10;confidence: 要確認&#10;point: 要点&#10;memo:&#10;## 背景&#10;- ...&#10;---&#10;@treatment&#10;title: 市中肺炎&#10;..."></textarea>
+      <textarea id="importText" style="min-height:220px;font-family:monospace;font-size:13px" placeholder="@case&#10;title: タイトル&#10;category: NSCLC&#10;tags: 薬剤選択, MET&#10;confidence: 要確認&#10;treatment: 治療・使用薬剤&#10;outcome: 経過・転帰&#10;point: 学びの要点&#10;memo:&#10;## 背景&#10;- ...&#10;---&#10;@treatment&#10;title: 市中肺炎&#10;..."></textarea>
       <div class="import-hint">
         1行目に <code>@case</code> / <code>@note</code> / <code>@treatment</code> / <code>@ddx</code> / <code>@paper</code> / <code>@image</code> でタブ指定。<code>---</code> 行で複数カードを区切り。<br>
-        主なキー: <code>title</code> <code>tags</code> <code>confidence</code> ／ 症例:<code>category</code> <code>point</code> <code>memo</code> <code>ic</code> <code>encounter</code> ／ 治療:<code>doses</code> ／ 鑑別:<code>killer</code> <code>list</code> <code>approach</code> <code>redflag</code> ／ 論文:<code>citation</code> <code>conclusion</code> <code>p</code> <code>i</code> <code>c</code> <code>o</code> <code>results</code> <code>implication</code> <code>jc</code> ／ 画像:<code>modality</code> <code>findings</code> <code>ddx</code> <code>dx</code>
+        主なキー: <code>title</code> <code>tags</code> <code>confidence</code> ／ 症例:<code>category</code> <code>memo</code> <code>treatment</code> <code>outcome</code> <code>point</code> <code>encounter</code> ／ 治療:<code>doses</code> ／ 鑑別:<code>killer</code> <code>list</code> <code>approach</code> <code>redflag</code> ／ 論文:<code>citation</code> <code>conclusion</code> <code>p</code> <code>i</code> <code>c</code> <code>o</code> <code>results</code> <code>implication</code> <code>jc</code> ／ 画像:<code>modality</code> <code>findings</code> <code>ddx</code> <code>dx</code>
       </div>
     </div>
     <div id="importPreview" class="import-hint"></div>
@@ -1971,7 +2022,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.80.1';
+const APP_VERSION = 'v2.81.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -2584,7 +2635,8 @@ function renderMedNavigation(){
   if(group==='clinical'){
     const clinical=bottom.querySelector('[data-nav-group=clinical]');
     if(clinical){
-      clinical.title='もう一度押すとQuick Memoを開きます';
+      clinical.innerHTML=medIcon('sticky')+'<span>Sticky</span>';
+      clinical.title='Quick Memoを開く';
       clinical.setAttribute('aria-description',clinical.title);
       clinical.setAttribute('aria-controls','stickyCaptureOverlay');
     }
@@ -2673,7 +2725,7 @@ function quickSearchRecords(){
   liveTx().forEach(r=>add('tx',r,r.title,'Treatment','treatment',[r.doses,r.body,(r.tags||[]).join(' '),(r.mixing||[]).join(' ')]));
   liveDdx().forEach(r=>add('ddx',r,r.title,'DDx','er',[r.body,r.approach,(r.killer||[]).join(' '),(r.list||[]).join(' '),(r.tags||[]).join(' ')]));
   liveWard().forEach(r=>add('ward',r,r.name||r.dx,'Ward','patients',[r.name,r.dx,r.status]));
-  liveCases().forEach(r=>add('cases',r,r.title,'Case','patients',[r.pname,r.point,r.memo,r.category,(r.tags||[]).join(' ')]));
+  liveCases().forEach(r=>add('cases',r,r.title,'Case','patients',[r.pname,caseKeywords(r)]));
   liveImages().forEach(r=>add('images',r,r.title,({typical:'CR',study:'CT',mine:'CT/DDx'})[r.use||'typical'],'patients',[r.findings,r.dx,r.body,(r.tags||[]).join(' ')]));
   livePlans().filter(r=>r.pid).forEach(r=>add('plans',r,r.theme,'Plan','patients',[r.motive]));
   state.meta.filter(r=>r.kind==='quickMemo'&&!r.deleted).forEach(r=>add('sticky',r,r.name||r.dx,'Sticky','patients',[r.name,r.dx,r.date]));
@@ -3677,6 +3729,10 @@ function allTags(){
   const s=new Set(); liveCases().forEach(c=>(c.tags||[]).forEach(t=>s.add(t)));
   return [...s].sort((a,b)=>a.localeCompare(b,'ja'));
 }
+function caseKeywords(c){
+  const text=quickNormalize([c.title,c.memo,c.treatment,c.outcome,c.point,c.category,(c.tags||[]).join(' ')].join(' '));
+  return /低na|低ナトリウム|hyponatremia/.test(text)?text+' 低na 低ナトリウム血症 hyponatremia':text;
+}
 function renderCases(){
   renderSpecialtyFilter('cases');
   const cat=$('caseCatFilter'); const cur=cat.value;
@@ -3688,11 +3744,12 @@ function renderCases(){
   const tags=allTags(); window._tagList=tags;
   activeTags=new Set([...activeTags].filter(t=>tags.includes(t)));
   $('tagChips').innerHTML=tags.map((t,i)=>`<button class="chip ${activeTags.has(t)?'on':''}" onclick="toggleTag(${i})">${esc(t)}</button>`).join('');
-  const q=$('caseSearch').value.trim().toLowerCase();
+  const terms=quickNormalize($('caseSearch').value).trim().split(/\s+/).filter(Boolean);
+  const fav=$('caseFavoriteOnly').checked,teach=$('caseTeachingOnly').checked;
   const st=$('caseStatusFilter').value;
   const src=$('caseSourceFilter').value;
   const sortBy=$('caseSort').value;
-  $('caseFilterState').textContent=(cur||st||src||gf||activeTags.size)?'適用中':'';
+  $('caseFilterState').textContent=(cur||st||src||gf||activeTags.size||fav||teach||specialtyFilters.cases)?'適用中':'';
   const list=liveCases().filter(c=>{
     if(!specialtyMatches(c,specialtyFilters.cases))return false;
     if(gf&&!entGroups(c).includes(gf)) return false;
@@ -3700,9 +3757,10 @@ function renderCases(){
     if(st&&c.status!==st) return false;
     if(src&&(c.source||'self')!==src) return false;
     if(activeTags.size&&![...activeTags].every(t=>(c.tags||[]).includes(t))) return false;
-    if(q){
-      const hay=[c.title,c.point,c.memo,c.pid,c.pname,c.ic,c.encounter,c.doctor,(c.tags||[]).join(' '),c.category].join(' ').toLowerCase();
-      if(!hay.includes(q)) return false;
+    if((fav&&!c.favorite)||(teach&&!c.teaching))return false;
+    if(terms.length){
+      const hay=quickNormalize([caseKeywords(c),c.pid,c.pname,c.ic,c.encounter,c.doctor].join(' '));
+      if(!terms.every(term=>hay.includes(term)))return false;
     }
     return true;
   }).sort((a,b)=>{
@@ -3817,7 +3875,10 @@ function openCaseModal(id,presetPlanId){
   $('cConfidence').value=c?.confidence||'';
   $('cTags').value=(c?.tags||[]).join(', ');
   mountSpecialtyEditor('c',c);
-  $('cPoint').value=c?.point||''; $('cMemo').value=c?.memo||''; $('cIc').value=c?.ic||'';
+  $('cPoint').value=c?.point||''; $('cMemo').value=c?.memo||'';
+  $('cTreatment').value=c?.treatment||''; $('cOutcome').value=c?.outcome||'';
+  $('cFavorite').checked=!!c?.favorite; $('cTeaching').checked=!!c?.teaching;
+  $('caseExtra').open=!!presetPlanId; $('caseSaveError').textContent='';
   $('cLinks').value=(c?.links||[]).join('\n');
   const cats=getCategories();
   const curCat=c?.category||'';
@@ -3827,14 +3888,16 @@ function openCaseModal(id,presetPlanId){
   const sel=$('cPlanLink');
   const linkedPlan=c?livePlans().find(p=>(p.caseIds||[]).includes(c.id)):null;
   const preId=presetPlanId||linkedPlan?.id||'';
-  sel.innerHTML='<option value="">(なし)</option>'+livePlans().filter(p=>!p.learning).map(p=>`<option value="${p.id}" ${p.id===preId?'selected':''}>${esc(p.theme)}</option>`).join('');
+  sel.innerHTML='<option value="">(なし)</option>'+livePlans().filter(p=>!p.learning).map(p=>`<option value="${esc(p.id)}" ${p.id===preId?'selected':''}>${esc(p.theme)}</option>`).join('');
+  sel.dataset.original=presetPlanId?(linkedPlan?.id||''):sel.value;
+  if($('cGroup'))$('cGroup').dataset.original=$('cGroup').value;
   $('cDeleteBtn').style.display=c?'':'none';
   closeOverlay('detailOverlay');
-  $('caseOverlay').classList.add('open');
+  $('caseOverlay').classList.add('open'); $('caseOverlay').scrollTop=0;
 }
 function saveCase(){
   const title=$('cTitle').value.trim();
-  if(!title){ toast('タイトルを入力してください'); return; }
+  if(!title){ $('caseSaveError').textContent='タイトルを入力してください。';$('cTitle').focus();return; }
   const data={
     title, pid:$('cPid').value.trim(), pname:$('cPname').value.trim(), encounter:$('cEncounter').value||'',
     age:$('cAge').value.trim(), sex:$('cSex').value,
@@ -3842,27 +3905,70 @@ function saveCase(){
     category:$('cCategory').value, status:$('cStatus').value, confidence:$('cConfidence').value,
     groups: ($('cGroup')&&$('cGroup').value)?[$('cGroup').value]:[],
     tags:$('cTags').value.split(/[,、，]/).map(s=>s.trim()).filter(Boolean),
-    point:$('cPoint').value.trim(), memo:$('cMemo').value, ic:$('cIc').value,
+    point:$('cPoint').value.trim(), memo:$('cMemo').value,
+    treatment:$('cTreatment').value.trim(), outcome:$('cOutcome').value.trim(),
+    favorite:$('cFavorite').checked, teaching:$('cTeaching').checked,
     links:$('cLinks').value.split(/\n/).map(s=>s.trim()).filter(Boolean),
     updatedAt:now()
   };
-  let caseId=editingCaseId;
-  if(editingCaseId) Object.assign(state.cases.find(x=>x.id===editingCaseId),data);
-  else{ caseId=uid(); state.cases.push(Object.assign({id:caseId,createdAt:now(),deleted:false},data)); }
-  const planId=$('cPlanLink').value;
-  for(const p of state.plans){
-    if(p.learning)continue;
-    const has=(p.caseIds||[]).includes(caseId);
-    if(p.id===planId&&!has){ (p.caseIds=p.caseIds||[]).push(caseId); p.updatedAt=now(); }
-    if(p.id!==planId&&has){ p.caseIds=p.caseIds.filter(x=>x!==caseId); p.updatedAt=now(); }
+  const caseId=editingCaseId||uid();
+  if(editingCaseId&&$('cGroup')?.dataset.original===$('cGroup')?.value)delete data.groups;
+  if(editingCaseId&&!liveCases().some(c=>c.id===caseId)){
+    $('caseSaveError').textContent='この症例は削除されています。入力内容を控えてください。';return;
   }
-  saveState(); closeOverlay('caseOverlay'); render(); toast('保存しました');
+  const cases=editingCaseId?state.cases.map(c=>c.id===caseId?{...c,...data}:c)
+    :[...state.cases,{id:caseId,createdAt:now(),deleted:false,...data}];
+  const sel=$('cPlanLink'),planId=sel.value;
+  const plans=planId===sel.dataset.original?state.plans:state.plans.map(p=>{
+    if(p.learning||p.deleted)return p;
+    const ids=p.caseIds||[],linked=ids.includes(caseId);
+    if((p.id===planId)===linked)return p;
+    return {...p,caseIds:linked?ids.filter(x=>x!==caseId):[...ids,caseId],updatedAt:now()};
+  });
+  const oldCases=state.cases,oldPlans=state.plans,pending=state.settings.syncPending;
+  state.cases=cases; state.plans=plans;
+  try{saveState();}catch(_){
+    state.cases=oldCases; state.plans=oldPlans; state.settings.syncPending=pending;
+    $('caseSaveError').textContent='保存できませんでした。入力を残しています。端末の空き容量をご確認ください。';return;
+  }
+  closeOverlay('caseOverlay'); render(); toast('保存しました');
 }
 function deleteCase(){
   if(!editingCaseId||!confirm('この症例カードを削除しますか?')) return;
   const c=state.cases.find(x=>x.id===editingCaseId);
   c.deleted=true; c.updatedAt=now();
   saveState(); closeOverlay('caseOverlay'); render(); toast('削除しました');
+}
+function caseFields(c){
+  return [['自由記載',c.memo],['治療・使用薬剤',c.treatment],['経過・転帰',c.outcome],['学びの要点',c.point]]
+    .filter(([,value])=>typeof value==='string'&&value.trim());
+}
+function openCaseShow(id){
+  const c=liveCases().find(x=>x.id===id);if(!c)return;
+  const dialog=$('caseShow'),draft=$('caseShowDraft');
+  let text=[c.title,...caseFields(c).map(([label,value])=>label+'\n'+value)].join('\n\n');
+  for(const key of [c.pname,c.doctor,c.pid]){
+    const value=String(key||'').trim();
+    if(value)text=text.split(value).join('［非表示］');
+  }
+  draft.value=text;
+  dialog.oncancel=e=>{e.preventDefault();endCaseShow();};
+  dialog.showModal();draft.scrollTop=0;
+}
+function startCaseShow(){
+  const draft=$('caseShowDraft'),text=$('caseShowText');
+  if(!draft.value.trim()){draft.focus();return;}
+  text.textContent=draft.value;draft.value='';
+  $('caseShowIntro').hidden=draft.hidden=$('caseShowStart').hidden=true;
+  text.hidden=false;text.scrollTop=0;
+  $('caseShowEnd').textContent='提示を終了';$('caseShowEnd').focus({preventScroll:true});
+}
+function endCaseShow(){
+  const text=$('caseShowText');
+  if(!text.hidden&&!confirm('症例の詳細に戻ると患者情報が表示されます。提示を終了しますか？'))return;
+  $('caseShow').close();text.hidden=true;text.textContent='';
+  $('caseShowIntro').hidden=$('caseShowDraft').hidden=$('caseShowStart').hidden=false;
+  $('caseShowEnd').textContent='閉じる';$('caseShowDraft').value='';
 }
 function openCaseDetail(id){
   const c=state.cases.find(x=>x.id===id); if(!c) return;
@@ -3882,8 +3988,13 @@ function openCaseDetail(id){
       </div>
       <div class="stamp detail-stamp ${statusStampClass(c.status)}">${esc(statusLabel(c.status))}</div>
     </div>
-    ${c.point?`<p style="font-weight:700;font-size:14px">${esc(c.point)}</p>`:''}
-    <div class="md">${md(c.memo)}</div>
+    <div class="case-actions">
+      <button class="btn" onclick="openCaseShow('${jsAttr(c.id)}')">提示モード</button>
+      ${c.favorite?'<span>★ お気に入り</span>':''}${c.teaching?'<span>教育用</span>':''}
+    </div>
+    ${caseFields(c).map(([label,value])=>`<section class="case-entry${label==='学びの要点'?' takeaway':''}">
+      <h4>${label}</h4>${label==='自由記載'?`<div class="md">${md(value)}</div>`:`<div class="case-lines">${esc(value)}</div>`}
+    </section>`).join('')}
     ${c.ic?`<div class="sec-label">🖋 IC記録</div><div class="md">${md(c.ic)}</div>`:''}
     ${(c.links||[]).length?'<div class="sec-label">文献</div>'+c.links.map(u=>`<div style="font-size:13px;overflow-wrap:anywhere">🔗 <a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--pine)">${esc(u)}</a></div>`).join(''):''}
     ${plans.length?`<div class="sec-label">関連する計画</div><div class="linked-plans">${plans.map(p=>`<span>${esc(p.theme)}</span>`).join('')}</div>`:''}
@@ -5353,11 +5464,11 @@ function parseImport(text){
       }
       const km = line.match(/^([a-zA-Z]+):\s?(.*)$/);
       if(km&&/^(pid|pname|patientid|patientname|name|dob|birthdate)$/i.test(km[1])&&km[2].trim())rec._learningPatientField=true;
-      if(km && IMPORT_KEYS.includes(km[1].toLowerCase())){
+      if(km && (IMPORT_KEYS.includes(km[1].toLowerCase())||(type==='case'&&/^(treatment|outcome)$/i.test(km[1])))){
         curKey = km[1].toLowerCase();
         rec[curKey] = km[2];
         if(MULTILINE_KEYS.has(curKey) && km[2]==='') rec[curKey]='';
-      }else if(curKey && MULTILINE_KEYS.has(curKey)){
+      }else if(curKey && (MULTILINE_KEYS.has(curKey)||(type==='case'&&['point','treatment','outcome'].includes(curKey)))){
         rec[curKey] = (rec[curKey]?rec[curKey]+'\n':'') + line;
       }
     }
@@ -5401,6 +5512,7 @@ function recToEntityLegacy(type, rec){
       source:(rec.source==='conf'?'conf':'self'), doctor:(rec.doctor||'').trim(),
       category:(rec.category||'').trim(), status:(getStatuses()[0]?.id||''), confidence:conf,
       tags, point:(rec.point||'').trim(), memo:(rec.memo||'').trim(),
+      treatment:(rec.treatment||'').trim(), outcome:(rec.outcome||'').trim(),
       ic:(rec.ic||'').trim(),
       links:(rec.links||'').split(/\n/).map(s=>s.trim()).filter(Boolean)
     }};
@@ -5780,6 +5892,7 @@ document.addEventListener('click',e=>{
   try{ input.showPicker(); }catch(_){ /* 非対応・既に開いている場合は標準動作に任せる */ }
 },true);
 document.addEventListener('keydown',e=>{
+  if($('caseShow')?.open)return;
   if(e.key==='Escape'&&$('stickyCaptureOverlay').classList.contains('open')){requestStickyClose();return;}
   if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(o=>{if(o.id==='detailOverlay')requestDetailClose();else o.classList.remove('open');});
 });
