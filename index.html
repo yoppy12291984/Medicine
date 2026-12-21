@@ -750,7 +750,11 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 #mbOffline [hidden],.mb-sync [hidden]{display:none!important}
 .mb-auto{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px}
 .mb-auto input{width:18px;height:18px;margin:0}
-.mb-sync .hint{overflow-wrap:anywhere;margin:6px 0}#mbQuery{width:100%;font-size:16px;margin-bottom:8px}#mbTags button{overflow-wrap:anywhere;max-width:100%}
+.mb-sync .hint{overflow-wrap:anywhere;margin:6px 0}#mbQuery{width:100%;font-size:16px;margin-bottom:8px}
+#mbTags{display:flex;align-items:center;gap:7px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px 0}
+#mbTags button{flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 14px;white-space:nowrap;line-height:1.3;font-size:13px;font-weight:600;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:22px}
+#mbTags button[aria-pressed=true]{color:var(--pine);background:var(--pine-soft);border-color:var(--pine)}
+#mbTags button:focus-visible{outline:2px solid var(--nav-accent);outline-offset:-3px}
 #mbGrid{display:grid;gap:22px 15px;margin:18px 0;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
 @media(max-width:540px){#mbGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mb-tile{display:flex;align-items:start;flex-direction:column;gap:5px;min-width:0;cursor:pointer;font:inherit;text-align:left;border:0;background:none;color:var(--ink);overflow-wrap:anywhere}
@@ -773,19 +777,21 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 #mbFileStatus input{max-width:100%;display:block;font-size:16px}#mbFileStatus{color:var(--nav-accent)}
 #mb-viewer{background:var(--paper);color:var(--ink);border:0;max-width:none;max-height:none;width:100%;height:100dvh;margin:0;padding:0}
 #mb-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-#mb-viewer>div:not(#mb-sheet){display:flex;align-items:center;gap:5px;padding:5px 8px;background:var(--surface);justify-content:center}
-#mb-viewer>div:first-child{padding-top:max(5px,env(safe-area-inset-top))}#mb-viewer>div:last-child{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#mb-viewer>.mb-bar{display:flex;align-items:center;gap:6px;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));background:var(--surface);justify-content:center}
+#mb-viewer>.mb-bar:first-child{padding-top:max(6px,env(safe-area-inset-top))}
+#mb-viewer>#mb-pager{padding-top:10px;padding-bottom:max(16px,calc(env(safe-area-inset-bottom) + 8px));border-top:1px solid var(--line)}
+@media(pointer:coarse),(max-width:600px){#mb-viewer>#mb-pager{padding-bottom:max(32px,calc(env(safe-area-inset-bottom) + 8px))}}
 #mb-viewer button,#mb-viewer select{height:44px;min-width:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:6px 10px;font:inherit;font-size:14px;cursor:pointer;flex:none}
 #mb-viewer button[aria-pressed=true]{color:#fff;background:#216859}
 #mb-viewer button:disabled{opacity:.4}#mb-title{flex:1;font-size:14px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 #mb-position{min-width:58px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
-#mb-viewer>div:not(#mb-sheet){padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
-#mb-viewer #mb-close{margin-left:6px;width:92px;border-color:transparent;background:var(--pine-soft);color:var(--pine);font-weight:700;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#mb-close::before{content:'';display:block;width:24px;height:3px;border-radius:4px;background:currentColor;opacity:.55;margin:0 auto 3px}
+#mb-viewer #mb-close{display:grid;place-items:center;width:56px;height:48px;margin-right:auto;padding:0;border:0;border-radius:12px;background:var(--pine-soft);color:var(--pine);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mb-viewer #mb-zoom{margin-left:auto}
+#mb-viewer #mb-left,#mb-viewer #mb-right{font-size:23px;line-height:1}
 #mb-viewer #mb-close:active{background:var(--line)}
 @media(max-width:380px){
- #mb-viewer>div:not(#mb-sheet):last-child{gap:3px}
- #mb-viewer #mb-close{width:64px;margin-left:1px;padding:4px}
+ #mb-viewer>#mb-pager{gap:3px}
+ #mb-viewer #mb-close{width:48px}
  #mb-viewer #mb-zoom{width:78px;padding:4px}
  #mb-position{min-width:54px;font-size:12px}
 }
@@ -1700,11 +1706,13 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 <div class="toast" id="toast"></div>
 
 <dialog id="mb-viewer" aria-label="本棚のPDF">
- <div><button type="button" id="mb-back" aria-label="資料の詳細に戻る">戻る</button><strong id="mb-title"></strong><button id="mb-flip">ページ</button><button id="mb-flow">縦読み</button></div>
+ <div class="mb-bar"><button type="button" id="mb-back" aria-label="資料の詳細に戻る">戻る</button><strong id="mb-title"></strong><button id="mb-flip">ページ</button><button id="mb-flow">縦読み</button></div>
  <div id="mb-sheet" tabindex="0" aria-label="PDF本文"></div>
- <div><button id="mb-left" aria-label="前のページ">‹</button><span id="mb-position"></span><button id="mb-right" aria-label="次のページ">›</button>
+ <div class="mb-bar" id="mb-pager">
+ <button type="button" id="mb-close" aria-label="PDFを閉じる" title="タップまたは上にスワイプで資料の詳細に戻る"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+ <button id="mb-left" aria-label="前のページ">‹</button><span id="mb-position"></span><button id="mb-right" aria-label="次のページ">›</button>
  <select id="mb-zoom" aria-label="倍率"><option value="0">全体</option><option value="1" title="幅に合わせる">幅</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select>
- <button type="button" id="mb-close" aria-label="PDFを閉じる" title="タップまたは上にスワイプで資料の詳細に戻る">閉じる</button></div>
+ </div>
 </dialog>
 <!-- PDF.js 5.6.205, Mozilla Foundation, unmodified gzip modules.
 
@@ -1935,7 +1943,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.79.2';
+const APP_VERSION = 'v2.79.3';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -6287,14 +6295,22 @@ function screen(){
  <div class="learning-toolbar"><button id="mbSend" class="btn" onclick="Books.togglePDF()">この端末からPDFを同期</button><button id="mbRetry" hidden class="btn" onclick="Books.sendOriginals(true)">PDFの送信を再確認</button><button id="mbVerify" hidden class="btn" onclick="Books.verifyPDF()">同期先の原本を照合</button></div>
  <p class="hint">初回は以下をChatGPTのカスタム指示に設定してください。JSONは medos.book.v1 形式です。</p>${btn('copyPrompt()','ChatGPT用の作成指示をコピー')}</details></div>
  <input type="search" id="mbQuery" aria-label="本棚の検索" placeholder="書名・薬剤・症状・タグ" value="${esc(search)}" oninput="if(!event.isComposing)Books.search(this.value)" oncompositionend="Books.search(this.value)">
- <div id="mbTags" class="quick-scopes"></div><div id="mbGrid"></div>`
+ <div id="mbTags" role="group" aria-label="本棚のジャンル"></div><div id="mbGrid"></div>`
 }
 function renderList(){
  const grid=$('mbGrid');if(!grid)return;
  const list=groups(),terms=normalize(search).split(/\s+/);
  const areas=[...new Set(list.map(g=>g.active.book.field))];
  if(!areas.includes(filter))filter='';
- $('mbTags').innerHTML=['',...areas].map(t=>`<button class="${t===filter?'active':''}" aria-pressed="${t===filter}" onclick="Books.area('${jsAttr(t)}')">${esc(t||'すべて')}</button>`).join('');
+ const tags=$('mbTags'),wasFocused=tags.contains(document.activeElement);
+ const previous=tags.querySelector('[aria-pressed=true]')?.textContent;
+ tags.innerHTML=['',...areas].map(t=>`<button type="button" aria-pressed="${t===filter}" onclick="Books.area('${jsAttr(t)}')">${esc(t||'すべて')}</button>`).join('');
+ const chosen=tags.querySelector('[aria-pressed=true]');
+ if(wasFocused)chosen.focus({preventScroll:true});
+ if(previous!==chosen.textContent){
+   const left=chosen.getBoundingClientRect().left-tags.getBoundingClientRect().left;
+   if(left<0||left+chosen.offsetWidth>tags.clientWidth)tags.scrollLeft+=left-Math.max(0,(tags.clientWidth-chosen.offsetWidth)/2);
+ }
  const show=list.filter(({active:{book:m}})=>(!filter||filter===m.field)&&matches([normTags(m),congressText(m),...m.contents.map(t=>t.label),...m.quick.map(qText)].join(' '),terms));
  grid.innerHTML=show.map(({active:r,pending})=>{
   const m=r.book;
