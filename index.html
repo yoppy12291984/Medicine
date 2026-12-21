@@ -384,18 +384,7 @@ table.dtable .t-conf{white-space:nowrap}
 #caseOverlay textarea{min-height:74px;font-size:16px;display:block}
 #caseOverlay .form-row label{letter-spacing:0}
 #caseOverlay .form-row{margin-bottom:10px}
-#caseOverlay .modal{min-width:0;padding-bottom:0}
-#caseOverlay .case-footer{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 0 max(14px,env(safe-area-inset-bottom));z-index:1}
-#caseOverlay .modal-actions{margin:0;gap:6px}
-#caseOverlay .modal-actions button{min-height:46px;padding:8px 10px;white-space:nowrap}
-#caseOverlay .modal-actions .primary{min-width:28%}
 #caseOverlay #caseSaveError:not(:empty){color:var(--shu);margin-bottom:8px}
-#caseOverlay :is(input,textarea,select){scroll-margin-bottom:90px}
-@media(max-width:600px){
-  #caseOverlay{padding:12px 8px max(12px,env(safe-area-inset-bottom));scroll-padding-bottom:80px}
-  #caseOverlay .modal{padding:16px 14px 0}
-  #caseOverlay .modal-actions button{font-size:14px}
-}
 .case-actions .btn{min-height:44px;padding:8px 12px;font-size:13px}
 .case-entry{margin:14px 0 0;overflow-wrap:anywhere}
 .case-entry h4{font-size:13px;color:var(--nav-accent);margin-bottom:4px}
@@ -549,6 +538,19 @@ html[data-theme="dark"] .form-row input[type=date]::-webkit-calendar-picker-indi
 #settingsOverlay .settings-actions .btn{min-height:48px;min-width:36%;font-size:15px}
 #settingsClose{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 #settingsClose svg{width:18px;height:18px}
+.record-editor{overflow:hidden;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.editor-panel{display:flex;flex-direction:column;min-width:0;width:100%;max-width:640px;max-height:100%;margin:auto 0;overflow:hidden;background:var(--surface);border-radius:12px;box-shadow:var(--shadow-lg)}
+.editor-panel>.modal{min-height:0;overflow:auto;overscroll-behavior:contain;box-shadow:none;border-radius:0;margin:0}
+.editor-panel>.modal>.danger{min-height:44px;margin-top:12px}
+.editor-footer{flex:none;padding:10px 14px;border-top:1px solid var(--line)}
+.editor-footer .modal-actions{margin:0;justify-content:space-between}
+.editor-footer .btn{min-height:48px;min-width:36%;font-size:15px;white-space:nowrap}
+.editor-close::before{content:"";display:inline-block;width:14px;height:14px;vertical-align:-1px;margin-right:8px;background:linear-gradient(45deg,transparent 45%,currentColor 46% 54%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 46% 54%,transparent 55%)}
+@media(max-width:600px){
+  .editor-panel{margin:auto 0 0}
+  .editor-panel>.modal{padding:16px}
+  .editor-panel .form-row{min-width:0}
+}
 .hint{font-size:11px;color:var(--ink-soft);margin-top:3px}
 
 .detail-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
@@ -696,7 +698,7 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 .sticky-capture input{min-width:0;width:100%}
 #stickyCaptureError:empty{display:none}
 @media(max-width:600px){#stickyCaptureOverlay{align-items:flex-end;padding:12px 10px max(16px,env(safe-area-inset-bottom))}#stickyCaptureOverlay .modal{margin:0;max-height:100%;overflow-y:auto}#stickyCaptureOverlay .modal-actions button{width:100%}}
-html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var(--capture-height,100%);bottom:auto;padding-block:6px}
+html.mobile-input-open .record-editor,html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var(--capture-height,100%);bottom:auto;padding-block:6px}
 .toast{bottom:calc(var(--primary-nav-height) + 80px)}
 .quick-heading{font-size:18px;margin:2px 0 6px}
 .quick-search-box{display:flex;gap:8px;margin:16px 0 8px}
@@ -1201,8 +1203,9 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
 <button class="fab" onclick="fabClick()" aria-label="追加">＋</button>
 
 <!-- ===== plan modal ===== -->
-<div class="overlay" id="planOverlay">
-  <div class="modal">
+<div class="overlay record-editor" id="planOverlay">
+  <div class="editor-panel">
+    <div class="modal">
     <h3 id="planModalTitle">計画を追加</h3>
     <div class="form-row"><label>テーマ名</label><input type="text" id="pTheme" placeholder="例:MET exon 14 skipping NSCLCの薬剤整理"></div>
     <div class="form-row"><label for="pScope">Plan type</label><select id="pScope"><option value="clinical">Clinical</option><option value="study">Study</option></select><span class="hint">患者ID・症例リンクのある計画はClinical、LearningはStudyに表示します。</span></div>
@@ -1236,12 +1239,14 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
       <textarea id="pSteps" placeholder="肺機能の推移を調べる&#10;前回CTと比較&#10;病理を確認&#10;外科に切除可否を相談"></textarea>
       <div class="hint">1行=1項目。カード上でチェックを付けられます。行頭の [x] は完了済みとして取り込まれます</div>
     </div>
-    <div class="modal-actions">
-      <button class="btn danger" id="pDeleteBtn" onclick="deletePlan()" style="display:none">削除</button>
-      <div class="spacer"></div>
-      <button class="btn" onclick="closeOverlay('planOverlay')">キャンセル</button>
-      <button class="btn primary" onclick="savePlan()">保存</button>
+    <button class="btn danger" id="pDeleteBtn" onclick="deletePlan()" style="display:none">削除</button>
     </div>
+    <footer class="editor-footer">
+      <div class="modal-actions">
+        <button type="button" class="btn editor-close" onclick="requestEditorClose(this.closest('.record-editor'))">閉じる</button>
+        <button class="btn primary" onclick="savePlan()">保存</button>
+      </div>
+    </footer>
   </div>
 </div>
 
@@ -1255,8 +1260,9 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
   </div>
 </dialog>
 <!-- ===== case edit modal ===== -->
-<div class="overlay" id="caseOverlay">
-  <div class="modal">
+<div class="overlay record-editor" id="caseOverlay">
+  <div class="editor-panel">
+    <div class="modal">
     <h3 id="caseModalTitle">症例カードを追加</h3>
     <div class="form-row"><label for="cTitle">タイトル（必須）</label><input type="text" id="cTitle" placeholder="病名や症例の特徴"></div>
     <div class="form-row"><label for="cMemo">自由記載</label>
@@ -1300,21 +1306,22 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
     <div class="form-row"><label>関連文献リンク(1行1URL)</label><textarea id="cLinks" style="min-height:56px" placeholder="https://pubmed.ncbi.nlm.nih.gov/..."></textarea></div>
     <div class="form-row"><label>関連する計画</label><select id="cPlanLink"><option value="">(なし)</option></select></div>
     </details>
-    <footer class="case-footer">
+    <button class="btn danger" id="cDeleteBtn" onclick="deleteCase()" style="display:none">削除</button>
+    </div>
+    <footer class="editor-footer">
       <p class="hint" id="caseSaveError" role="alert"></p>
       <div class="modal-actions">
+        <button type="button" class="btn editor-close" onclick="requestEditorClose(this.closest('.record-editor'))">閉じる</button>
         <button class="btn primary" onclick="saveCase()">保存</button>
-        <button class="btn" onclick="closeOverlay('caseOverlay')">キャンセル</button>
-        <div class="spacer"></div>
-        <button class="btn danger" id="cDeleteBtn" onclick="deleteCase()" style="display:none">削除</button>
       </div>
     </footer>
   </div>
 </div>
 
 <!-- ===== note edit modal ===== -->
-<div class="overlay" id="noteOverlay">
-  <div class="modal">
+<div class="overlay record-editor" id="noteOverlay">
+  <div class="editor-panel">
+    <div class="modal">
     <h3 id="noteModalTitle">ノートを追加</h3>
     <div class="form-grid">
       <div class="form-row"><label>フォルダ</label><input type="text" id="nFolder" list="folderList" placeholder="例:呼吸器腫瘍 / 感染症 / 学会メモ"><datalist id="folderList"></datalist></div>
@@ -1324,18 +1331,21 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
     <div class="form-row"><label>本文(簡易Markdown可)</label>
       <textarea id="nBody" style="min-height:220px" placeholder="## 見出し&#10;- 学んだこと&#10;**重要ポイント**"></textarea>
     </div>
-    <div class="modal-actions">
-      <button class="btn danger" id="nDeleteBtn" onclick="deleteNote()" style="display:none">削除</button>
-      <div class="spacer"></div>
-      <button class="btn" onclick="closeOverlay('noteOverlay')">キャンセル</button>
-      <button class="btn primary" onclick="saveNote()">保存</button>
+    <button class="btn danger" id="nDeleteBtn" onclick="deleteNote()" style="display:none">削除</button>
     </div>
+    <footer class="editor-footer">
+      <div class="modal-actions">
+        <button type="button" class="btn editor-close" onclick="requestEditorClose(this.closest('.record-editor'))">閉じる</button>
+        <button class="btn primary" onclick="saveNote()">保存</button>
+      </div>
+    </footer>
   </div>
 </div>
 
 <!-- ===== treatment edit modal ===== -->
-<div class="overlay" id="txOverlay">
-  <div class="modal">
+<div class="overlay record-editor" id="txOverlay">
+  <div class="editor-panel">
+    <div class="modal">
     <h3 id="txModalTitle">治療・投薬を追加</h3>
     <div class="form-row"><label>シチュエーション</label><input type="text" id="tTitle" placeholder="例:市中肺炎(中等症・入院) / 気管支喘息発作(中発作)"></div>
     <div class="form-row"><label>患者ID(任意)</label><input type="text" id="tPid" placeholder="院内IDなど(先頭に飾りが付いて表示されます)"></div>
@@ -1365,18 +1375,21 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
     <div class="form-row"><label>詳細メモ(簡易Markdown可)</label>
       <textarea id="tBody" style="min-height:130px" placeholder="## 適応&#10;- 条件&#10;## 注意&#10;- 腎機能、アレルギー歴 など"></textarea>
     </div>
-    <div class="modal-actions">
-      <button class="btn danger" id="tDeleteBtn" onclick="deleteTx()" style="display:none">削除</button>
-      <div class="spacer"></div>
-      <button class="btn" onclick="closeOverlay('txOverlay')">キャンセル</button>
-      <button class="btn primary" onclick="saveTx()">保存</button>
+    <button class="btn danger" id="tDeleteBtn" onclick="deleteTx()" style="display:none">削除</button>
     </div>
+    <footer class="editor-footer">
+      <div class="modal-actions">
+        <button type="button" class="btn editor-close" onclick="requestEditorClose(this.closest('.record-editor'))">閉じる</button>
+        <button class="btn primary" onclick="saveTx()">保存</button>
+      </div>
+    </footer>
   </div>
 </div>
 
 <!-- ===== ddx edit modal ===== -->
-<div class="overlay" id="ddxOverlay">
-  <div class="modal">
+<div class="overlay record-editor" id="ddxOverlay">
+  <div class="editor-panel">
+    <div class="modal">
     <h3 id="ddxModalTitle">主訴の鑑別を追加</h3>
     <div class="form-row"><label>主訴</label><input type="text" id="dTitle" placeholder="例:失神 / 急性腹痛 / 胸痛 / 呼吸困難"></div>
     <div class="form-row"><label>タグ(カンマ区切り)</label><input type="text" id="dTags" placeholder="ER, 循環器, 見逃し注意"></div>
@@ -1405,18 +1418,21 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
     <div class="form-row"><label>メモ・出典(簡易Markdown可)</label>
       <textarea id="dBody" style="min-height:80px" placeholder="## スコア&#10;- San Francisco Syncope Rule など"></textarea>
     </div>
-    <div class="modal-actions">
-      <button class="btn danger" id="dDeleteBtn" onclick="deleteDdx()" style="display:none">削除</button>
-      <div class="spacer"></div>
-      <button class="btn" onclick="closeOverlay('ddxOverlay')">キャンセル</button>
-      <button class="btn primary" onclick="saveDdx()">保存</button>
+    <button class="btn danger" id="dDeleteBtn" onclick="deleteDdx()" style="display:none">削除</button>
     </div>
+    <footer class="editor-footer">
+      <div class="modal-actions">
+        <button type="button" class="btn editor-close" onclick="requestEditorClose(this.closest('.record-editor'))">閉じる</button>
+        <button class="btn primary" onclick="saveDdx()">保存</button>
+      </div>
+    </footer>
   </div>
 </div>
 
 <!-- ===== paper edit modal ===== -->
-<div class="overlay" id="paperOverlay">
-  <div class="modal">
+<div class="overlay record-editor" id="paperOverlay">
+  <div class="editor-panel">
+    <div class="modal">
     <h3 id="paperModalTitle">論文を追加</h3>
     <div class="form-row"><label>タイトル</label><input type="text" id="ppTitle" placeholder="論文タイトル"></div>
     <div class="form-grid">
@@ -1438,18 +1454,21 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
     <div class="form-row"><label>主要結果(数値・簡易Markdown可)</label><textarea id="ppResults" style="min-height:90px" placeholder="## 主要結果&#10;- HR 0.75 (95%CI ...)"></textarea></div>
     <div class="form-row"><label>臨床への示唆(簡易Markdown可)</label><textarea id="ppImplication" style="min-height:70px" placeholder="自分の診療にどう活かすか"></textarea></div>
     <div class="form-row"><label>抄読会メモ(簡易Markdown可)</label><textarea id="ppJc" style="min-height:70px" placeholder="批判的吟味・limitation・議論したい点"></textarea></div>
-    <div class="modal-actions">
-      <button class="btn danger" id="ppDeleteBtn" onclick="deletePaper()" style="display:none">削除</button>
-      <div class="spacer"></div>
-      <button class="btn" onclick="closeOverlay('paperOverlay')">キャンセル</button>
-      <button class="btn primary" onclick="savePaper()">保存</button>
+    <button class="btn danger" id="ppDeleteBtn" onclick="deletePaper()" style="display:none">削除</button>
     </div>
+    <footer class="editor-footer">
+      <div class="modal-actions">
+        <button type="button" class="btn editor-close" onclick="requestEditorClose(this.closest('.record-editor'))">閉じる</button>
+        <button class="btn primary" onclick="savePaper()">保存</button>
+      </div>
+    </footer>
   </div>
 </div>
 
 <!-- ===== img edit modal ===== -->
-<div class="overlay" id="imgOverlay">
-  <div class="modal">
+<div class="overlay record-editor" id="imgOverlay">
+  <div class="editor-panel">
+    <div class="modal">
     <h3 id="imgModalTitle">画像所見を追加</h3>
     <div class="form-row"><label>タイトル</label><input type="text" id="imTitle" placeholder="例:多発肺結節 / びまん性すりガラス影"></div>
     <div class="form-grid">
@@ -1487,18 +1506,21 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
     <div class="form-row"><label>診断・結論</label><input type="text" id="imDx" placeholder="最終診断や読影の結論"></div>
     <div class="form-row"><label>メモ(簡易Markdown可)</label><textarea id="imBody" style="min-height:70px" placeholder="読影のポイント、鑑別の決め手など"></textarea></div>
     <div class="form-row"><label>出会った日付</label><input type="date" id="imEncounter"></div>
-    <div class="modal-actions">
-      <button class="btn danger" id="imDeleteBtn" onclick="deleteImg()" style="display:none">削除</button>
-      <div class="spacer"></div>
-      <button class="btn" onclick="closeOverlay('imgOverlay')">キャンセル</button>
-      <button class="btn primary" onclick="saveImg()">保存</button>
+    <button class="btn danger" id="imDeleteBtn" onclick="deleteImg()" style="display:none">削除</button>
     </div>
+    <footer class="editor-footer">
+      <div class="modal-actions">
+        <button type="button" class="btn editor-close" onclick="requestEditorClose(this.closest('.record-editor'))">閉じる</button>
+        <button class="btn primary" onclick="saveImg()">保存</button>
+      </div>
+    </footer>
   </div>
 </div>
 
 <!-- ===== safety edit modal ===== -->
-<div class="overlay" id="safetyOverlay">
-  <div class="modal">
+<div class="overlay record-editor" id="safetyOverlay">
+  <div class="editor-panel">
+    <div class="modal">
     <h3 id="safetyModalTitle">医療安全の記録を追加</h3>
     <div class="hint" style="margin:-6px 0 12px">⚠ 医療安全情報は特に機微です。個人が特定されない形(院内ID・イニシャル・匿名)での記載を徹底してください。</div>
     <div class="form-row"><label>件名</label><input type="text" id="sfTitle" placeholder="例:抗凝固薬の投与量エラー(未然)"></div>
@@ -1528,18 +1550,21 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
     <div class="form-row"><label>経緯・事象(簡易Markdown可)</label><textarea id="sfCourse" style="min-height:110px" placeholder="## 経緯&#10;- 何が起きたか、時系列で"></textarea></div>
     <div class="form-row"><label>対応・処置(どうしたか)</label><textarea id="sfResponse" style="min-height:90px" placeholder="## 対応&#10;- 実施した対応、報告経路"></textarea></div>
     <div class="form-row"><label>再発防止策・学び</label><textarea id="sfPrevention" style="min-height:90px" placeholder="## 再発防止&#10;- システム面/教育面の対策"></textarea></div>
-    <div class="modal-actions">
-      <button class="btn danger" id="sfDeleteBtn" onclick="deleteSafety()" style="display:none">削除</button>
-      <div class="spacer"></div>
-      <button class="btn" onclick="closeOverlay('safetyOverlay')">キャンセル</button>
-      <button class="btn primary" onclick="saveSafety()">保存</button>
+    <button class="btn danger" id="sfDeleteBtn" onclick="deleteSafety()" style="display:none">削除</button>
     </div>
+    <footer class="editor-footer">
+      <div class="modal-actions">
+        <button type="button" class="btn editor-close" onclick="requestEditorClose(this.closest('.record-editor'))">閉じる</button>
+        <button class="btn primary" onclick="saveSafety()">保存</button>
+      </div>
+    </footer>
   </div>
 </div>
 
 <!-- ===== ward patient modal ===== -->
-<div class="overlay" id="wardOverlay">
-  <div class="modal">
+<div class="overlay record-editor" id="wardOverlay">
+  <div class="editor-panel">
+    <div class="modal">
     <h3 id="wardModalTitle">患者を追加</h3>
     <div class="hint" style="margin:-6px 0 12px">⚠ 個人が特定されない形で。実名は避け、偽名・イニシャル・院内IDで。</div>
     <div class="form-grid">
@@ -1565,12 +1590,14 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
     </div>
     <div class="form-row"><label>病名・一言サマリー</label><input type="text" id="wDx" placeholder="例 市中肺炎(右下葉)/ COPD急性増悪"></div>
     <div class="form-row"><label>注意点・申し送り(簡易Markdown可)</label><textarea id="wNote" style="min-height:90px" placeholder="## 注意&#10;- 転倒リスク&#10;- 腎機能低下、造影注意"></textarea></div>
-    <div class="modal-actions">
-      <button class="btn danger" id="wDeleteBtn" onclick="deleteWard()" style="display:none">完全に削除</button>
-      <div class="spacer"></div>
-      <button class="btn" onclick="closeOverlay('wardOverlay')">キャンセル</button>
-      <button class="btn primary" onclick="saveWard()">保存</button>
+    <button class="btn danger" id="wDeleteBtn" onclick="deleteWard()" style="display:none">完全に削除</button>
     </div>
+    <footer class="editor-footer">
+      <div class="modal-actions">
+        <button type="button" class="btn editor-close" onclick="requestEditorClose(this.closest('.record-editor'))">閉じる</button>
+        <button class="btn primary" onclick="saveWard()">保存</button>
+      </div>
+    </footer>
   </div>
 </div>
 
@@ -2030,7 +2057,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.81.2';
+const APP_VERSION = 'v2.81.3';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -3474,7 +3501,7 @@ function openWardModal(id){
   $('wAge').value=w?.age||''; $('wSex').value=w?.sex||'';
   $('wDx').value=w?.dx||''; $('wNote').value=w?.note||'';
   $('wDeleteBtn').style.display=w?'':'none';
-  closeOverlay('detailOverlay'); $('wardOverlay').classList.add('open');window.patientDismissReset();
+  closeOverlay('detailOverlay'); showRecordEditor('wardOverlay');window.patientDismissReset();
 }
 function saveWard(){
   const pid=$('wPid').value.trim();
@@ -3683,7 +3710,7 @@ function openPlanModal(id){
   $('pDeleteBtn').style.display=p?'':'none';
   mountLearningEditor('plan',p);
   closeOverlay('detailOverlay');
-  $('planOverlay').classList.add('open');
+  showRecordEditor('planOverlay');
 }
 function savePlan(){
   const theme=$('pTheme').value.trim();
@@ -3899,7 +3926,7 @@ function openCaseModal(id,presetPlanId){
   if($('cGroup'))$('cGroup').dataset.original=$('cGroup').value;
   $('cDeleteBtn').style.display=c?'':'none';
   closeOverlay('detailOverlay');
-  $('caseOverlay').classList.add('open'); $('caseOverlay').scrollTop=0;
+  showRecordEditor('caseOverlay');
 }
 function saveCase(){
   const title=$('cTitle').value.trim();
@@ -4061,7 +4088,7 @@ function openNoteModal(id){
   $('nDeleteBtn').style.display=n?'':'none';
   mountLearningEditor('note',n);
   closeOverlay('detailOverlay');
-  $('noteOverlay').classList.add('open');
+  showRecordEditor('noteOverlay');
 }
 function saveNote(){
   const title=$('nTitle').value.trim();
@@ -4205,7 +4232,7 @@ function openTxModal(id){
   $('tMixing').value=(t?.mixing||[]).join('\n');
   $('tDeleteBtn').style.display=t?'':'none';
   closeOverlay('detailOverlay');
-  $('txOverlay').classList.add('open');
+  showRecordEditor('txOverlay');
 }
 function saveTx(){
   const title=$('tTitle').value.trim();
@@ -4295,7 +4322,7 @@ function openDdxModal(id){
   $('dBody').value=d?.body||'';
   $('dDeleteBtn').style.display=d?'':'none';
   closeOverlay('detailOverlay');
-  $('ddxOverlay').classList.add('open');
+  showRecordEditor('ddxOverlay');
 }
 function saveDdx(){
   const title=$('dTitle').value.trim();
@@ -4413,7 +4440,7 @@ function openPaperModal(id){
   $('ppResults').value=p?.results||''; $('ppImplication').value=p?.implication||''; $('ppJc').value=p?.jc||'';
   $('ppDeleteBtn').style.display=p?'':'none';
   mountLearningEditor('paper',p);
-  closeOverlay('detailOverlay'); $('paperOverlay').classList.add('open');
+  closeOverlay('detailOverlay'); showRecordEditor('paperOverlay');
 }
 function savePaper(){
   const title=$('ppTitle').value.trim();
@@ -4620,7 +4647,7 @@ function openImgModal(id, defUse){
   const allMods=[...new Set(liveImages().map(x=>x.modality).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));
   $('modalityList').innerHTML=allMods.map(m=>`<option value="${esc(m)}">`).join('');
   $('imDeleteBtn').style.display=im?'':'none';
-  closeOverlay('detailOverlay'); $('imgOverlay').classList.add('open');
+  closeOverlay('detailOverlay'); showRecordEditor('imgOverlay');
 }
 function reRenderImages(){ renderGallery(); renderStudy(); renderImg(); }
 function saveImg(){
@@ -4756,7 +4783,7 @@ function openSafetyModal(id){
   $('sfGroupWrap').innerHTML=groupSelectHtml('safety','sfGroup', s?entGroups(s):(groupFilters['safety']?[groupFilters['safety']]:[]));
   $('sfCourse').value=s?.course||''; $('sfResponse').value=s?.response||''; $('sfPrevention').value=s?.prevention||'';
   $('sfDeleteBtn').style.display=s?'':'none';
-  closeOverlay('detailOverlay'); $('safetyOverlay').classList.add('open');
+  closeOverlay('detailOverlay'); showRecordEditor('safetyOverlay');
 }
 function saveSafety(){
   const title=$('sfTitle').value.trim();
@@ -5334,7 +5361,7 @@ function learningNew(kind,congress=false){
 }
 function mountLearningEditor(kind,record){
   const overlay=$(kind==='note'?'noteOverlay':kind==='paper'?'paperOverlay':'planOverlay'),prefix='learn-'+kind;
-  let host=$(prefix);if(!host){host=document.createElement('fieldset');host.id=prefix;host.className='learning-fields';overlay.querySelector('.modal-actions').before(host);}
+  let host=$(prefix);if(!host){host=document.createElement('fieldset');host.id=prefix;host.className='learning-fields';overlay.querySelector('.modal > .danger').before(host);}
   const m={...record?.learning},refs=learningSessionRefs(kind,record);if(!m.congress&&refs.length)m.congress=refs[0].congress;
   const area=learningAreaDef(m.area||learningArea)||LEARNING_AREAS[0],topics=m.topics||[learningTopic].filter(Boolean);
   host.innerHTML=`<legend>Learning</legend><label class="learning-consent"><input id="${prefix}-enabled" type="checkbox" ${record?.learning?'checked disabled':''} onchange="learningToggleEditor('${kind}')">Learningに登録</label><div id="${prefix}-fields">
@@ -5829,7 +5856,25 @@ function autoPull(){
 
 
 /* ---------- misc ---------- */
-function closeOverlay(id){ $(id).classList.remove('open'); }
+const editorOriginals=new WeakMap();
+function editorSnapshot(overlay){
+  return JSON.stringify([...overlay.querySelectorAll('input,select,textarea')].map(el=>[el.id,el.value,el.checked]));
+}
+function showRecordEditor(id){
+  const overlay=$(id);
+  editorOriginals.set(overlay,editorSnapshot(overlay));
+  overlay.classList.add('open');
+  overlay.querySelector('.modal').scrollTop=0;
+}
+function requestEditorClose(overlay){
+  if(editorOriginals.get(overlay)!==editorSnapshot(overlay)&&!confirm('変更を保存せずに閉じますか？'))return;
+  closeOverlay(overlay.id);
+}
+function closeOverlay(id){
+  const overlay=$(id);
+  editorOriginals.delete(overlay);
+  overlay.classList.remove('open');
+}
 function requestDetailClose(){
   if($('detailBody').querySelector('[data-link-choice]:checked,[data-link-topic]:checked')||['learningCongressName','learningCongressYear','learningCongressId'].some(id=>$(id)?.value?.trim())){$('detailDismissConfirm').hidden=false;return;}
   closeOverlay('detailOverlay');
@@ -5887,7 +5932,7 @@ function installDetailReader(){
 }
 installDetailReader();
 document.querySelectorAll('.overlay').forEach(ov=>{
-  ov.addEventListener('mousedown',e=>{ if(e.target===ov){if(ov.id==='detailOverlay')requestDetailClose();else if(ov.id==='stickyCaptureOverlay')requestStickyClose();else ov.classList.remove('open');} });
+  ov.addEventListener('mousedown',e=>{ if(e.target===ov){if(ov.id==='detailOverlay')requestDetailClose();else if(ov.id==='stickyCaptureOverlay')requestStickyClose();else if(ov.matches('.record-editor'))requestEditorClose(ov);else ov.classList.remove('open');} });
 });
 // PCでは日付欄の文字部分を押してもフォーカスだけになるブラウザがあるため、
 // 欄のどこをクリックしても標準カレンダーを開く。動的に描画する病棟タスク欄にも効くよう委譲する。
@@ -5901,7 +5946,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if($('caseShow')?.open)return;
   if(e.key==='Escape'&&$('stickyCaptureOverlay').classList.contains('open')){requestStickyClose();return;}
-  if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(o=>{if(o.id==='detailOverlay')requestDetailClose();else o.classList.remove('open');});
+  if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(o=>{if(o.id==='detailOverlay')requestDetailClose();else if(o.matches('.record-editor'))requestEditorClose(o);else o.classList.remove('open');});
 });
 function renderBooks(){
   if(activeTab!=='books')return;
@@ -6839,13 +6884,13 @@ function installMobileInputLayout(){
     if(!focused)fullHeight=Math.max(window.innerHeight,viewport.height);
     const keyboard=width<=700&&focused&&viewport.scale<1.1&&Math.max(fullHeight,document.documentElement.clientHeight)-viewport.height>120;
     document.documentElement.classList.toggle('mobile-input-open',!!keyboard);
-    const capture=$('stickyCaptureOverlay');
-    if(keyboard&&capture.classList.contains('open')){
+    const capture=keyboard&&document.querySelector('#stickyCaptureOverlay.open,.record-editor.open');
+    if(capture){
       capture.style.setProperty('--capture-top',(viewport.offsetTop||0)+'px');
       capture.style.setProperty('--capture-height',viewport.height+'px');
     }
   };
-  viewport.addEventListener('scroll',()=>{if($('stickyCaptureOverlay').classList.contains('open'))update();});
+  viewport.addEventListener('scroll',()=>{if(document.querySelector('#stickyCaptureOverlay.open,.record-editor.open'))update();});
   viewport.addEventListener('resize',update);window.addEventListener('resize',update);
   document.addEventListener('focusin',update);document.addEventListener('focusout',()=>requestAnimationFrame(update));
   update();
