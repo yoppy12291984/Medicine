@@ -647,10 +647,11 @@ header .header-actions .icon-btn{width:44px;height:44px;padding:0;border-radius:
 .primary-nav button:focus-visible,.workspace-row button:focus-visible{outline:2px solid var(--nav-accent);outline-offset:-3px}
 main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 .fab{bottom:calc(var(--primary-nav-height) + 16px)}
-#stickyCaptureBtn{display:grid;place-items:center;position:fixed;z-index:59;bottom:calc(var(--primary-nav-height) + 14px);left:max(14px,env(safe-area-inset-left));height:48px;width:48px;background:var(--surface);color:var(--nav-accent);border:1px solid var(--nav-accent);box-shadow:0 3px 10px #0002;border-radius:10px;touch-action:manipulation}
-#stickyCaptureBtn svg{width:24px;height:24px}
-#stickyCaptureBtn:active{background:var(--pine-soft)}
-html.mobile-input-open #stickyCaptureBtn,html.detail-reader-open #stickyCaptureBtn,body:has(.overlay.open) #stickyCaptureBtn{visibility:hidden;pointer-events:none}
+.primary-nav [data-nav-group=clinical]{touch-action:manipulation}
+.sticky-capture-contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.sticky-capture .form-row{min-width:0;margin-bottom:10px}
+.sticky-capture input{min-width:0;width:100%}
+#stickyCaptureError:empty{display:none}
 @media(max-width:600px){#stickyCaptureOverlay{align-items:flex-end;padding:12px 10px max(16px,env(safe-area-inset-bottom))}#stickyCaptureOverlay .modal{margin:0;max-height:100%;overflow-y:auto}#stickyCaptureOverlay .modal-actions button{width:100%}}
 html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var(--capture-height,100%);bottom:auto;padding-block:6px}
 .toast{bottom:calc(var(--primary-nav-height) + 80px)}
@@ -857,7 +858,6 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
   <button id="tabQuick" onclick="switchTab('quick')"><span class="tab-label" data-tab="quick">Search</span></button>
 </nav>
 <nav id="workspaceTabs" class="workspace-tabs" aria-label="Section navigation"></nav>
-<button type="button" id="stickyCaptureBtn" onclick="openStickyCapture()" aria-label="Quick Memo" title="Quick Memo"></button>
 <nav id="primaryNav" class="primary-nav" aria-label="Main navigation"></nav>
 
 <main>
@@ -867,11 +867,11 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
   <section id="viewLearning" style="display:none" aria-label="Learning"></section>
   <section id="viewQuickmemo" style="display:none">
     <h2 style="font-size:18px;margin:0 0 6px">Sticky</h2>
-    <p class="hint">日付・ID・病名・名前をすぐに記録。保存した項目は下の一覧で直接編集できます。</p>
+    <p class="hint">下のClinicalをもう一度押すとQuick Memoを開けます。保存した内容は一覧で直接編集できます。</p>
     <form id="quickMemoForm" onsubmit="event.preventDefault();addQuickMemo()">
       <label>日付<input id="quickMemoDate" type="date" required></label>
       <label>ID<input id="quickMemoPid" type="text" placeholder="ID" autocomplete="off"></label>
-      <label>病名<input id="quickMemoDx" type="text" placeholder="病名" autocomplete="off"></label>
+      <label>メモ<input id="quickMemoDx" type="text" placeholder="病名・ひとことメモ" autocomplete="off"></label>
       <label>名前<input id="quickMemoName" type="text" placeholder="名前" autocomplete="off"></label>
       <button class="btn primary" type="submit">保存して次へ</button>
     </form>
@@ -1632,11 +1632,14 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
   <form class="modal sticky-capture" onsubmit="event.preventDefault();saveStickyCapture()" aria-label="Quick Memo">
     <div class="sticky-capture-head"><h2>Quick Memo</h2><button type="button" class="icon-btn" aria-label="Close Quick Memo" onclick="requestStickyClose()">✕</button></div>
     <p class="hint">電話・相談のメモ <span id="stickyCaptureDate"></span></p>
-    <div class="form-row"><label for="stickyCapturePid">ID</label><input type="text" inputmode="numeric" enterkeyhint="done" id="stickyCapturePid" autocomplete="off" placeholder="患者ID"></div>
-    <div class="form-row"><label for="stickyCaptureName">Name</label><input type="text" id="stickyCaptureName" autocomplete="off" placeholder="名前"></div>
+    <div class="sticky-capture-contact">
+      <div class="form-row"><label for="stickyCapturePid">ID</label><input type="text" inputmode="numeric" enterkeyhint="done" id="stickyCapturePid" autocomplete="off" placeholder="患者ID"></div>
+      <div class="form-row"><label for="stickyCaptureName">名前</label><input type="text" id="stickyCaptureName" autocomplete="off" placeholder="名前"></div>
+    </div>
+    <div class="form-row"><label for="stickyCaptureDx">病名・ひとことメモ</label><input type="text" enterkeyhint="done" id="stickyCaptureDx" autocomplete="off" placeholder="例　午後に折り返し"></div>
     <p id="stickyCaptureError" class="hint" role="status"></p>
-    <div id="stickyDiscardConfirm" hidden><p>入力を保存せず閉じますか？</p><button type="button" class="btn" onclick="$('stickyDiscardConfirm').hidden=true;$('stickyCaptureName').focus()">Keep editing</button> <button type="button" class="btn" onclick="discardStickyCapture()">Discard</button></div>
-    <div class="modal-actions"><button type="submit" class="btn primary">Save</button></div>
+    <div id="stickyDiscardConfirm" hidden><p>入力を保存せず閉じますか？</p><button type="button" class="btn" onclick="$('stickyDiscardConfirm').hidden=true;$('stickyCaptureDx').focus()">編集を続ける</button> <button type="button" class="btn" onclick="discardStickyCapture()">破棄</button></div>
+    <div class="modal-actions"><button type="submit" class="btn primary">保存</button></div>
   </form>
 </div>
 <div class="overlay" id="settingsOverlay">
@@ -1968,7 +1971,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.80.0';
+const APP_VERSION = 'v2.80.1';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -2419,7 +2422,7 @@ function persistQuickMemo(){
 }
 function addQuickMemo(){
   const fields={date:$('quickMemoDate').value,pid:$('quickMemoPid').value.trim(),dx:$('quickMemoDx').value.trim(),name:$('quickMemoName').value.trim()};
-  if(!fields.date||![fields.pid,fields.dx,fields.name].some(Boolean)){$('quickMemoStatus').textContent='日付と、ID・病名・名前のいずれかを入力してください。';return;}
+  if(!fields.date||![fields.pid,fields.dx,fields.name].some(Boolean)){$('quickMemoStatus').textContent='日付と、ID・病名・メモ・名前のいずれかを入力してください。';return;}
   const record={id:'quickMemo:'+uid(),kind:'quickMemo',...fields,updatedAt:now(),deleted:false};
   if(record.pid)ensureIdPrefix(record);
   state.meta.push(record);
@@ -2440,12 +2443,12 @@ function renderQuickMemo(){
   const wrap=document.createElement('div');wrap.className='dtable-wrap';
   const table=document.createElement('table');table.className='dtable sticky-table';
   const head=document.createElement('thead'),header=document.createElement('tr');
-  ['日付','ID','病名','名前','操作'].forEach((title,i)=>{const th=document.createElement('th');th.textContent=title;th.style.width=['128px','112px','','100px','58px'][i];header.append(th);});
+  ['日付','ID','病名・メモ','名前','操作'].forEach((title,i)=>{const th=document.createElement('th');th.textContent=title;th.style.width=['128px','112px','','100px','58px'][i];header.append(th);});
   head.append(header);table.append(head);
   const body=document.createElement('tbody');table.append(body);wrap.append(table);list.append(wrap);
   records.forEach(record=>{
     const row=document.createElement('tr');
-    for(const [key,title] of [['date','日付'],['pid','ID'],['dx','病名'],['name','名前']]){
+    for(const [key,title] of [['date','日付'],['pid','ID'],['dx','病名・メモ'],['name','名前']]){
       const cell=document.createElement('td'),input=document.createElement('input');
       cell.setAttribute('data-label',title);
       input.setAttribute('aria-label',title);
@@ -2562,6 +2565,10 @@ function medOpenLearning(tab){
 }
 function medSelectGroup(group){
   const tabs=medGroupTabs(group);if(!tabs.length)return;
+  if(group==='clinical'&&medGroupFor(activeTab)==='clinical'){
+    openStickyCapture();
+    return;
+  }
   const target=group==='quick'&&tabs.includes('quick')?'quick':tabs.includes(medNavMemory[group])?medNavMemory[group]:tabs[0];
   switchTab(target);window.scrollTo(0,0);
 }
@@ -2574,6 +2581,14 @@ function renderMedNavigation(){
   const group=medGroupFor(activeTab);medNavMemory[group]=activeTab;
   if(MED_IMAGE_TABS.includes(activeTab))medNavMemory.images=activeTab;
   bottom.innerHTML=MED_NAV_GROUPS.filter(g=>medGroupTabs(g.id).length).map(g=>`<button type="button" data-nav-group="${g.id}" class="${g.id===group?'active':''}" aria-current="${g.id===group?'page':'false'}" onclick="medSelectGroup('${g.id}')">${medIcon(g.icon)}<span>${g.label}</span></button>`).join('');
+  if(group==='clinical'){
+    const clinical=bottom.querySelector('[data-nav-group=clinical]');
+    if(clinical){
+      clinical.title='もう一度押すとQuick Memoを開きます';
+      clinical.setAttribute('aria-description',clinical.title);
+      clinical.setAttribute('aria-controls','stickyCaptureOverlay');
+    }
+  }
   if(group==='learning'){
     const tabs=medLearningTabs(),current=medLearningCurrent();
     top.hidden=tabs.length<2;
@@ -2689,16 +2704,16 @@ function openStickyCapture(){
   $('stickyCaptureDate').textContent=todayStr();$('stickyCaptureOverlay').classList.add('open');$('stickyCapturePid').focus({preventScroll:true});
 }
 function requestStickyClose(){
-  if($('stickyCaptureName').value||$('stickyCapturePid').value){$('stickyDiscardConfirm').hidden=false;return;}
+  if($('stickyCaptureName').value||$('stickyCapturePid').value||$('stickyCaptureDx').value){$('stickyDiscardConfirm').hidden=false;$('stickyDiscardConfirm').scrollIntoView({block:'nearest'});return;}
   closeOverlay('stickyCaptureOverlay');
 }
 function discardStickyCapture(){
-  $('stickyCaptureName').value='';$('stickyCapturePid').value='';$('stickyDiscardConfirm').hidden=true;closeOverlay('stickyCaptureOverlay');
+  $('stickyCaptureName').value='';$('stickyCapturePid').value='';$('stickyCaptureDx').value='';$('stickyDiscardConfirm').hidden=true;closeOverlay('stickyCaptureOverlay');
 }
 function saveStickyCapture(){
-  const name=$('stickyCaptureName').value.trim(),pid=$('stickyCapturePid').value.trim();
-  if(!name&&!pid){$('stickyCaptureError').textContent='名前またはIDを入力してください。';return;}
-  const record={id:'quickMemo:'+uid(),kind:'quickMemo',date:todayStr(),pid,name,dx:'',updatedAt:now(),deleted:false};
+  const name=$('stickyCaptureName').value.trim(),pid=$('stickyCapturePid').value.trim(),dx=$('stickyCaptureDx').value.trim();
+  if(!name&&!pid&&!dx){$('stickyCaptureError').textContent='ID・名前・病名・メモのいずれかを入力してください。';return;}
+  const record={id:'quickMemo:'+uid(),kind:'quickMemo',date:todayStr(),pid,name,dx,updatedAt:now(),deleted:false};
   if(pid)ensureIdPrefix(record);state.meta.push(record);
   if(!persistQuickMemo()){state.meta.splice(state.meta.indexOf(record),1);$('stickyCaptureError').textContent='保存できませんでした。入力は残しています。';return;}
   discardStickyCapture();if(activeTab==='quickmemo')renderQuickMemo();if(activeTab==='quick')renderQuickSearch();toast('Stickyに保存しました');
@@ -6655,7 +6670,7 @@ function installPatientDismiss(){
 }
 
 installPatientDismiss();
-$('stickyCaptureBtn').innerHTML=medIcon('sticky');$('importHeaderBtn').innerHTML=medIcon('import');$('settingsBtn').innerHTML=medIcon('settings');
+$('importHeaderBtn').innerHTML=medIcon('import');$('settingsBtn').innerHTML=medIcon('settings');
 new ResizeObserver(()=>document.documentElement.style.setProperty('--primary-nav-height',$('primaryNav').getBoundingClientRect().height+'px')).observe($('primaryNav'));
 appTabPrefs.boot();
 Books.init();
