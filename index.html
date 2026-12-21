@@ -683,7 +683,7 @@ header .header-actions .icon-btn{width:44px;height:44px;padding:0;border-radius:
 .primary-nav button:focus-visible,.workspace-row button:focus-visible{outline:2px solid var(--nav-accent);outline-offset:-3px}
 main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 .fab{bottom:calc(var(--primary-nav-height) + 16px)}
-.primary-nav [data-nav-group=clinical]{touch-action:manipulation}
+.primary-nav [data-nav-group=library]{touch-action:manipulation}
 .sticky-capture-contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .sticky-capture .form-row{min-width:0;margin-bottom:10px}
 .sticky-capture input{min-width:0;width:100%}
@@ -903,7 +903,7 @@ html.mobile-input-open #stickyCaptureOverlay{top:var(--capture-top,0);height:var
   <section id="viewLearning" style="display:none" aria-label="Learning"></section>
   <section id="viewQuickmemo" style="display:none">
     <h2 style="font-size:18px;margin:0 0 6px">Sticky</h2>
-    <p class="hint">下のClinicalをもう一度押すとQuick Memoを開けます。保存した内容は一覧で直接編集できます。</p>
+    <p class="hint">下部のArchiveを押し、同じ位置のStickyを押すとQuick Memoが開きます。保存した内容はこの一覧で編集できます。</p>
     <form id="quickMemoForm" onsubmit="event.preventDefault();addQuickMemo()">
       <label>日付<input id="quickMemoDate" type="date" required></label>
       <label>ID<input id="quickMemoPid" type="text" placeholder="ID" autocomplete="off"></label>
@@ -2022,7 +2022,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.81.0';
+const APP_VERSION = 'v2.81.1';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -2616,7 +2616,7 @@ function medOpenLearning(tab){
 }
 function medSelectGroup(group){
   const tabs=medGroupTabs(group);if(!tabs.length)return;
-  if(group==='clinical'&&medGroupFor(activeTab)==='clinical'){
+  if(group==='library'&&medGroupFor(activeTab)===group){
     openStickyCapture();
     return;
   }
@@ -2632,14 +2632,12 @@ function renderMedNavigation(){
   const group=medGroupFor(activeTab);medNavMemory[group]=activeTab;
   if(MED_IMAGE_TABS.includes(activeTab))medNavMemory.images=activeTab;
   bottom.innerHTML=MED_NAV_GROUPS.filter(g=>medGroupTabs(g.id).length).map(g=>`<button type="button" data-nav-group="${g.id}" class="${g.id===group?'active':''}" aria-current="${g.id===group?'page':'false'}" onclick="medSelectGroup('${g.id}')">${medIcon(g.icon)}<span>${g.label}</span></button>`).join('');
-  if(group==='clinical'){
-    const clinical=bottom.querySelector('[data-nav-group=clinical]');
-    if(clinical){
-      clinical.innerHTML=medIcon('sticky')+'<span>Sticky</span>';
-      clinical.title='Quick Memoを開く';
-      clinical.setAttribute('aria-description',clinical.title);
-      clinical.setAttribute('aria-controls','stickyCaptureOverlay');
-    }
+  const archive=bottom.querySelector('[data-nav-group=library].active');
+  if(archive){
+    archive.innerHTML=medIcon('sticky')+'<span>Sticky</span>';
+    archive.title='Quick Memoを開く';
+    archive.setAttribute('aria-description',archive.title);
+    archive.setAttribute('aria-controls','stickyCaptureOverlay');
   }
   if(group==='learning'){
     const tabs=medLearningTabs(),current=medLearningCurrent();
