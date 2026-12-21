@@ -741,19 +741,38 @@ main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 .mb-entry,.mb-sync{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;width:100%;margin:12px 0;padding:14px;border:1px solid var(--line);background:var(--surface);border-radius:10px;text-align:left;font:inherit;color:var(--ink)}
 .mb-entry{font-weight:700;color:var(--nav-accent);cursor:pointer;align-items:center}
 .mb-entry small,.mb-entry span+span{font-size:13px;color:var(--ink-soft);font-weight:500}
+.mb-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;margin-bottom:10px}
+.mb-head h2{font-size:19px;line-height:1.3;margin:0;letter-spacing:-.025em}
+.mb-head button{display:inline-flex;align-items:center;justify-content:center;height:44px;min-width:44px;border:0;background:none;color:var(--ink);padding:0}
+.mb-head .mb-return{justify-self:start;color:var(--ink-soft);font-size:14px;font-weight:600;gap:3px}
+.mb-head .mb-actions{justify-self:end;display:flex}
+.mb-head svg{width:22px;height:22px;flex:none}
+.mb-head .mb-return svg{width:18px;height:18px}
+.mb-head button:active,.mb-head button[aria-expanded=true]{background:var(--pine-soft);color:var(--pine)}
+#mbAdd{color:var(--pine)}
+#mbSettings{position:relative}
+#mbSettings.attention:after{content:'';position:absolute;right:6px;top:6px;width:7px;height:7px;background:var(--amber);border-radius:50%}
+@media(max-width:355px){.mb-head h2{font-size:17px}.mb-head .mb-return{font-size:12px;gap:0}}
 .mb-sync{display:block}.mb-sync details{margin-top:9px;font-size:13px}.mb-sync summary,.mb-source summary{cursor:pointer;color:var(--nav-accent);font-weight:600}
+.mb-sync h3{margin:0 0 10px;font-size:15px}
 #mbOffline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:14px}
 #mbOffline>div{flex:1 1 198px;min-width:0}
 #mbOffline.is-ready strong,.mb-tile [data-local-pdf]{color:var(--nav-accent)}
 #mbOffline.is-ready strong:before{content:"✓  "}
 #mbOfflineNote:not(:empty){color:var(--ink-soft);font-size:12px;line-height:1.5;margin-top:4px}
-#mbOffline [hidden],.mb-sync [hidden]{display:none!important}
+#mbOffline[hidden],#mbOffline [hidden],.mb-sync[hidden],.mb-sync [hidden]{display:none!important}
+#mbOffline.compact{margin:0 0 10px;border-radius:0;padding:0 0 0 10px;border:0;border-left:2px solid var(--nav-accent);font-size:13px}
+#mbOffline.compact>div{flex:1 1 auto}
+#mbOffline.compact #mbKeep{background:transparent;color:var(--nav-accent);font-size:13px;border:none;padding:0 10px;min-height:44px}
 .mb-auto{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px}
 .mb-auto input{width:18px;height:18px;margin:0}
-.mb-sync .hint{overflow-wrap:anywhere;margin:6px 0}#mbQuery{width:100%;font-size:16px;margin-bottom:8px}
-#mbTags{display:flex;align-items:center;gap:7px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px 0}
-#mbTags button{flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 14px;white-space:nowrap;line-height:1.3;font-size:13px;font-weight:600;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:22px}
-#mbTags button[aria-pressed=true]{color:var(--pine);background:var(--pine-soft);border-color:var(--pine)}
+.mb-sync .hint{overflow-wrap:anywhere;margin:6px 0}
+.mb-search{display:block;position:relative;margin-bottom:6px}
+.mb-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--ink-soft);pointer-events:none}
+#viewLearning #mbQuery{width:100%;min-height:44px;font-size:16px;padding-left:40px;margin:0;border-radius:4px}
+#mbTags{display:flex;align-items:center;gap:20px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;box-shadow:inset 0 -1px var(--line)}
+#mbTags button{flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;min-width:44px;padding:0 1px;white-space:nowrap;line-height:1.3;font-size:14px;font-weight:500;color:var(--ink-soft);background:none;border:0;border-radius:0}
+#mbTags button[aria-pressed=true]{color:var(--pine);box-shadow:inset 0 -2px currentColor;font-weight:700}
 #mbTags button:focus-visible{outline:2px solid var(--nav-accent);outline-offset:-3px}
 #mbGrid{display:grid;gap:22px 15px;margin:18px 0;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
 @media(max-width:540px){#mbGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1943,7 +1962,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.79.3';
+const APP_VERSION = 'v2.79.4';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -6006,13 +6025,24 @@ async function disconnect(){
  try{await store('folder',null);folder=null;known.clear();scanMessage='接続解除済み。取り込んだ教材は残ります。';scanErrors=[];renderLearning()}catch(e){toast(errorText(e))}
 }
 async function manual(files){
- if(!files.length||busy||!confirm(consent+'\n選択した組を取り込みますか？'))return;
- await scan(true,Array.from(files))
+ if(!files.length)return;
+ if(busy){toast('確認中です。終了後にもう一度選んでください。');return}
+ if(!confirm(consent+'\n選択した組を取り込みますか？'))return;
+ await scan(true,Array.from(files));
+ if($('mbOptions')){
+  if(scanErrors.length||!scanMessage.startsWith('手動'))options(true);
+  toast(scanErrors.length?'未反映のファイルがあります。設定を確認してください。':scanMessage);
+ }
 }
 // Only the importing device opts in to sending originals. Readers fetch on demand.
 const blockSize=720000, pdfLimit=25*1024*1024;
 let sendPDF=false, sendKey='', uploading=false, transferStatus='', lastCheck=0, nextAttempt=0;
-let optionsOpen=null;
+function options(open){
+ const panel=$('mbOptions');if(!panel)return;
+ panel.hidden=!open;
+ $('mbSettings').setAttribute('aria-expanded',String(open));
+ offlineStatus()
+}
 const confirmed=new Set();
 const sameEndpoint=()=>window.medBookEndpoint(state.settings.gasUrl)&&!document.documentElement.classList.contains('suite-locked');
 function pdfStatus(){
@@ -6155,7 +6185,14 @@ function offlineStatus(){
  const el=$('mbOffline');if(!el)return;
  const books=offlineBooks(),total=books.length,done=books.filter(m=>available.has(m.pdfSha256)).length;
  const ready=total>0&&done===total&&shellReady;
- $('mbSaved').textContent=ready?'オフラインで読めます　'+done+' / '+total+'冊':'端末に保存済み　'+done+' / '+total+'冊';
+ const compact=$('mbOptions').hidden;
+ el.hidden=compact&&done===total;
+ el.classList.toggle('compact',compact);
+ $('mbOfflineNote').hidden=compact;
+ $('mbSaved').textContent=compact?'未保存のPDF　'+(total-done)+'冊':(ready?'オフラインで読めます　':'端末に保存済み　')+done+' / '+total+'冊';
+ const attention=!!(scanErrors.length||scanMessage.startsWith('停止中')||(!shellReady&&!shellChecking&&total&&shellNote!=='起動準備中'));
+ $('mbSettings').classList.toggle('attention',attention);
+ $('mbSettings').title=attention?'本棚の設定に確認事項があります':'本棚の設定';
  el.classList.toggle('is-ready',ready);
  const note=offlineBusy?'準備中です。アプリを開いたままお待ちください。':
   !total?'本棚の同期後に保存します。':
@@ -6280,21 +6317,28 @@ function entry(){
 }
 function screen(){
  const auto=!!window.showDirectoryPicker;
- return `<div class="learning-page-head"><button class="btn" onclick="learningGo()">← Learning</button><h2>Bookshelf</h2></div>
+ const open=$('mbOptions')?.hidden===false;
+ return `<div class="mb-head">
+ <button type="button" class="mb-return" onclick="learningGo()"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Learning</button>
+ <h2>Bookshelf</h2>
+ <div class="mb-actions"><button type="button" id="mbAdd" aria-label="PDF＋JSONを選ぶ" title="PDF＋JSONを選ぶ" onclick="$('mbPair').click()"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button>
+ <button type="button" id="mbSettings" aria-label="本棚の設定" title="本棚の設定" aria-controls="mbOptions mbOffline" aria-expanded="${open}" onclick="Books.options($('mbOptions').hidden)">${medIcon('settings')}</button></div></div>
+ <input id="mbPair" type="file" accept=".pdf,.json" multiple hidden onchange="Books.manual(this.files);this.value=''">
  <div id="mbOffline"><div aria-live="polite"><strong id="mbSaved"></strong><div id="mbOfflineNote"></div></div><button class="btn" id="mbKeep" onclick="Books.keepAll()">まとめて保存</button></div>
- <div class="mb-sync">
- <div class="learning-toolbar">${folder?btn('rescan()','再確認・再許可','primary')+btn('disconnect()','接続解除'):auto?btn('connect()','OneDriveフォルダを選ぶ','primary'):''}
- <button class="btn" onclick="$('mbPair').click()">PDF＋JSONを選ぶ</button><input id="mbPair" type="file" accept=".pdf,.json" multiple hidden onchange="Books.manual(this.files);this.value=''"></div>
+ <section class="mb-sync" id="mbOptions" aria-label="本棚の設定" ${open?'':'hidden'}>
+ <h3>本棚の設定</h3>
+ ${folder||auto?`<div class="learning-toolbar">${folder?btn('rescan()','再確認・再許可','primary')+btn('disconnect()','接続解除'):btn('connect()','OneDriveフォルダを選ぶ','primary')}</div>`:''}
  <div id="booksStatus" class="hint" aria-live="polite"></div>
  <div id="mbTransfer" role="status" class="hint"></div>
- <details ${(optionsOpen??(auto&&!folder&&!groups().length))?'open':''} ontoggle="if(this.isConnected)Books.options(this.open)"><summary>保存先と使い方</summary>
  <label class="mb-auto"><input type="checkbox" id="mbKeepAuto" onchange="Books.rememberKeep(this.checked)"> この端末に本棚のPDFを自動保存</label>
  <p class="hint">自動同期オンのとき、表示中の版を通信可能な間に保存します。モバイル通信も使用します。オフにしても保存済みのPDFは残ります。</p>
+ <div class="learning-toolbar"><button id="mbSend" class="btn" onclick="Books.togglePDF()">この端末からPDFを同期</button><button id="mbRetry" hidden class="btn" onclick="Books.sendOriginals(true)">PDFの送信を再確認</button><button id="mbVerify" hidden class="btn" onclick="Books.verifyPDF()">同期先の原本を照合</button></div>
+ <details><summary>保存先と使い方</summary>
  <p class="hint">${auto?'OneDrive → ドキュメント → Work → Med OS Library を選択。画面を開いている間は約30秒ごと、再表示時にも確認します。':'フォルダの自動確認はPCのChrome・Edgeで設定します。'} 「オフラインで読めます」と表示されたら、このブラウザで本棚やQuickから原本を開けます。Safariとホーム画面ではそれぞれ準備してください。</p>
  <p class="hint">同名の .pdf と .json を1組ずつ保存。例：sample-v1.pdf と sample-v1.json。サブフォルダは対象外。患者情報・院内機密は禁止。PDF送信は教材を追加するPCだけでオンにしてください。閲覧専用の端末は設定不要です。</p>
- <div class="learning-toolbar"><button id="mbSend" class="btn" onclick="Books.togglePDF()">この端末からPDFを同期</button><button id="mbRetry" hidden class="btn" onclick="Books.sendOriginals(true)">PDFの送信を再確認</button><button id="mbVerify" hidden class="btn" onclick="Books.verifyPDF()">同期先の原本を照合</button></div>
- <p class="hint">初回は以下をChatGPTのカスタム指示に設定してください。JSONは medos.book.v1 形式です。</p>${btn('copyPrompt()','ChatGPT用の作成指示をコピー')}</details></div>
- <input type="search" id="mbQuery" aria-label="本棚の検索" placeholder="書名・薬剤・症状・タグ" value="${esc(search)}" oninput="if(!event.isComposing)Books.search(this.value)" oncompositionend="Books.search(this.value)">
+ <p class="hint">初回は以下をChatGPTのカスタム指示に設定してください。JSONは medos.book.v1 形式です。</p>${btn('copyPrompt()','ChatGPT用の作成指示をコピー')}</details>
+ <button class="btn" type="button" style="margin-top:12px" onclick="Books.options(false);$('mbSettings').focus()">設定を閉じる</button></section>
+ <label class="mb-search">${medIcon('search')}<input type="search" id="mbQuery" aria-label="本棚の検索" placeholder="書名・薬剤・症状・タグ" value="${esc(search)}" oninput="if(!event.isComposing)Books.search(this.value)" oncompositionend="Books.search(this.value)"></label>
  <div id="mbTags" role="group" aria-label="本棚のジャンル"></div><div id="mbGrid"></div>`
 }
 function renderList(){
@@ -6316,7 +6360,7 @@ function renderList(){
   const m=r.book;
   return `<button class="mb-tile" onclick="Books.detail('${r.id}')"><span class="mb-cover" data-cover="${m.pdfSha256}"><span>${esc(m.title)}</span></span>
    <strong>${esc(m.title)}</strong><small>${num(r)} · ${m.pages}ページ · Quick ${m.quick.length}</small><small data-local-pdf="${m.pdfSha256}"></small>${badge(r)}${pending?`<small>新版あり · ${num(pending)}を確認</small>`:''}</button>`
- }).join('')||`<p class="hint">${list.length?'該当する本がありません。':'PDFとJSONが揃うと、ここに本が並びます。'}</p>`;
+ }).join('')||`<p class="hint" style="grid-column:1/-1">${list.length?'該当する本がありません。':'右上の「＋」でPDFとJSONを一緒に追加できます。OneDriveの自動取り込みは歯車から設定できます。'}</p>`;
  offlineStatus();
  for(const el of grid.querySelectorAll('[data-cover]')){
    store('cover:'+el.dataset.cover).then(src=>{
@@ -6544,7 +6588,7 @@ viewer.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(current.p+(e.key==='ArrowRight'?1:-1))}
 });
 window.addEventListener('resize',()=>{if(current){clearTimeout(resized);resized=setTimeout(draw,150)}});
-return {init,keepAll,rememberKeep,togglePDF,sendOriginals,verifyPDF,options(open){optionsOpen=open},copyPrompt,connect,disconnect,rescan,manual,screen,entry,detail,approve,read,quickHTML,resources,linkCongress,
+return {init,keepAll,rememberKeep,togglePDF,sendOriginals,verifyPDF,options,copyPrompt,connect,disconnect,rescan,manual,screen,entry,detail,approve,read,quickHTML,resources,linkCongress,
  mount(){status();renderList()},area(f){filter=f;renderList()},search(q){search=q;renderList()}}
 })();
 
