@@ -842,6 +842,17 @@ html.mobile-input-open .record-editor,html.mobile-input-open #stickyCaptureOverl
 .mb-first,.mb-notice,.mb-detail aside{background:var(--amber-soft);border-left:3px solid var(--amber);padding:11px 14px;margin:12px 0;font-weight:600}
 .mb-detail aside{border-color:var(--pine);background:var(--pine-soft);font-weight:500}
 .mb-source{margin:12px 0}.mb-source a{color:var(--nav-accent);text-decoration:underline}.mb-source p{margin:8px 0}
+.mb-find fieldset{border:0;margin:12px 0;padding:0;min-width:0}
+.mb-find legend{font-weight:600;color:var(--muted);font-size:13px;padding:0}
+.mb-find .btn,.mb-find-open{border-radius:4px;min-height:44px;margin:4px 4px 0 0;white-space:normal;overflow-wrap:anywhere}
+.mb-find button[aria-pressed=true]{color:white;background:#176557;border-color:#176557}
+.mb-find button[aria-pressed=true]::before{content:'✓ '}
+.mb-find-actions{box-shadow:0 -16px var(--surface);display:flex;flex-wrap:wrap;background:var(--surface);position:sticky;top:0;z-index:2;padding:4px 0 8px;border-bottom:1px solid var(--line)}
+.mb-find-actions button{font-size:14px;padding:6px 10px}
+.mb-find-open,#mb-go{color:var(--pine);border-color:var(--pine);font-weight:600}
+#mb-matches{scroll-margin-top:78px}
+.mb-find section{margin-top:18px;padding:14px 0;border-top:1px solid var(--line)}
+.mb-find small{color:var(--pine);font-weight:bold}
 #mbFileStatus input{max-width:100%;display:block;font-size:16px}#mbFileStatus{color:var(--nav-accent)}
 #mb-viewer{background:var(--paper);color:var(--ink);border:0;max-width:none;max-height:none;width:100%;height:100dvh;margin:0;padding:0}
 #mb-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
@@ -2079,7 +2090,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.81.5';
+const APP_VERSION = 'v2.81.6';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -5895,6 +5906,7 @@ function requestEditorClose(overlay){
 function closeOverlay(id){
   const overlay=$(id);
   editorOriginals.delete(overlay);
+  if(id==='detailOverlay'&&$('mb-picks'))$('detailBody').replaceChildren();
   overlay.classList.remove('open');
 }
 function requestDetailClose(){
@@ -6048,7 +6060,7 @@ function groups(){
 const record=id=>rows().find(r=>r.id===id);
 const num=r=>'第'+r.book.revision+'版';
 const hash=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
-const normTags=m=>[m.title,m.bookId,m.field,...m.tags].join(' ');
+const normTags=m=>[m.title,m.bookId,m.field,...m.tags.filter(t=>!isFindingTag(t))].join(' ');
 const qText=q=>[q.question,q.scope,q.first,...q.points,q.caution,...q.tags].join(' ');
 const matches=(s,terms)=>terms.every(t=>normalize(s).includes(t));
 const ordered=o=>Array.isArray(o)?o.map(ordered):o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,ordered(o[k])])):o;
@@ -6661,11 +6673,69 @@ function linkCongress(id,input){
  if(activeTab==='learning')renderLearning();
  else refresh()
 }
+// A private book describes its own learning prompts. Only match literal tags, never run expressions.
+const isFindingTag=t=>/^(?:findings:v1$|所見:|組合せ:|演習:|優先:)/.test(t);
+function findings(r,index=-1){
+ const m=r.book;if(!m.tags.includes('findings:v1'))return;
+ const groups=new Map(),labels=[],demo=new Set(),rules=[];
+ for(const t of m.tags){
+  if(t.startsWith('演習:'))demo.add(t.slice(3));
+  if(!t.startsWith('所見:'))continue;
+  const [group,label]=t.slice(3).split('/');
+  if(!group||!label||labels.includes(label))continue;
+  if(!groups.has(group))groups.set(group,[]);
+  groups.get(group).push(labels.length);labels.push(label)
+ }
+ m.quick.forEach((q,i)=>{
+  for(const tag of q.tags){
+   const match=/^(優先|組合せ):([1-8]):(.+)$/.exec(tag);
+   if(!match)continue;
+   const parts=match[3].split('+'),point=q.points[+match[2]-1];
+   if(point&&parts.every(x=>labels.includes(x)))rules.push({i,parts,point,urgent:match[1]==='優先'})
+  }
+ });
+ if(!rules.length)return;
+ const root=$('detailBody');root.scrollTop=0;
+ root.innerHTML='<div class="mb-detail mb-find"><p class="hint">'+esc(m.title)+' ／ '+num(r)+'　'+badge(r)+'</p><button type="button" class="btn" id="mb-find-back">← 戻る</button><h2>所見から考える</h2><p class="hint">学習用の仮説整理。診断・確率推定・治療選択には使えません。未選択は不明として扱い、入力は記録しません。</p><div class="mb-find-actions"><button class="btn" id="mb-example">例で試す</button><button class="btn" id="mb-clear">クリア</button><button class="btn" id="mb-go">解説へ</button></div><div id="mb-picks"></div><div id="mb-matches" aria-live="polite"></div><div id="mbFileStatus" role="status"></div></div>';
+ $('mb-find-back').onclick=()=>detail(r.id,index);
+ const picks=$('mb-picks'),result=$('mb-matches'),buttons=[],selected=new Set();
+ function update(){
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(selected.has(labels[i]))));
+  const active=rules.filter(x=>x.parts.every(p=>selected.has(p))).sort((a,b)=>Number(b.urgent)-Number(a.urgent));
+  const cards=new Map();
+  for(const rule of active){
+   if(!cards.has(rule.i))cards.set(rule.i,new Map());
+   const rows=cards.get(rule.i);
+   if(!rows.has(rule.point)||rows.get(rule.point).parts.length<rule.parts.length)rows.set(rule.point,rule)
+  }
+  $('mb-go').disabled=!cards.size;
+  $('mb-go').textContent='解説へ'+(cards.size?' '+cards.size:'');
+  result.innerHTML=cards.size?'<p class="hint">該当する考え方を併記します。順番は可能性の順位を示しません。</p>':'<p class="hint">'+(selected.size?'この組合せに対応する解説はありません。陰性や低リスクを意味しません。':'分かっている所見だけを選んでください。')+'</p>';
+  for(const [i,rows] of cards){
+   const q=m.quick[i],section=document.createElement('section'),matches=[...rows.values()];
+   section.innerHTML='<h3>'+esc(q.question)+'</h3><div class="mb-first">'+esc(q.first)+'</div>'+matches.map(x=>'<p><small>'+esc(x.parts.join(' ＋ '))+'</small><br>'+esc(x.point)+'</p>').join('')+'<aside>'+esc(q.caution)+'</aside>';
+   const b=document.createElement('button');b.className='btn';b.textContent='原本 p.'+q.pages[0];b.onclick=()=>read(r.id,q.pages[0]);section.append(b);result.append(section)
+  }
+ }
+ for(const [group,ids] of groups){
+  const box=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=group;box.append(legend);
+  for(const idx of ids){
+   const b=document.createElement('button'),key=labels[idx];b.type='button';b.className='btn';b.textContent=key;
+   b.onclick=()=>{if(selected.has(key))selected.delete(key);else selected.add(key);update()};buttons[idx]=b;box.append(b)
+  }
+  picks.append(box)
+ }
+ $('mb-example').hidden=!demo.size;
+ $('mb-example').onclick=()=>{selected.clear();for(const k of demo)if(labels.includes(k))selected.add(k);update()};
+ $('mb-clear').onclick=()=>{selected.clear();update();root.scrollTop=0};
+ $('mb-go').onclick=()=>result.scrollIntoView({block:'start'});
+ update()
+}
 function detail(id,index=-1){
  const r=record(id);if(!r)return;
  const m=r.book,g=groups().find(x=>x.active.book.bookId===m.bookId),q=m.quick[index];
  const nav=i=>btn(`detail('${id}',${i})`,m.quick[i].question,'mb-question');
- const labels=tags=>`<div class="mb-labels">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
+ const labels=tags=>`<div class="mb-labels">${tags.filter(t=>!isFindingTag(t)).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
  const pdf=(n,label)=>btn(`read('${id}',${n})`,label);
  const src=ids=>`<details class="mb-source"><summary>出典・原典を確認（${ids.length}件）</summary>${ids.map(k=>{
   const s=m.sources[k-1];return `<p><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a><br><small>${esc(new URL(s.url).hostname)}</small></p>`
@@ -6678,6 +6748,7 @@ function detail(id,index=-1){
  $('detailBody').innerHTML=`<div class="mb-detail">
  <p class="hint">${esc(m.title)} ／ ${num(r)} ／ ${m.date}　${review}</p>${old}${version}
  <h2>${esc(q?q.question:m.title)}</h2>
+ ${m.tags.includes('findings:v1')?'<button class="btn mb-find-open" type="button">所見から考える</button>':''}
  ${q?`<p class="hint">${esc(q.scope)}</p><div class="mb-first">${esc(q.first)}</div>
  <ol>${q.points.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
  <aside>${esc(q.caution)}</aside>
@@ -6692,6 +6763,8 @@ function detail(id,index=-1){
  `}
  <p class="hint">学習用。診療時は最新の原典・院内手順を確認してください。PDF未保存の端末では最初に原本を選択します。</p>
  <div id="mbFileStatus" role="status"></div></div>`;
+ const launch=$('detailBody').querySelector('.mb-find-open');
+ if(launch)launch.onclick=()=>findings(r,index);
  $('detailOverlay').classList.add('open');$('detailBody').scrollTop=0
 }
 function approve(id,index=-1){
