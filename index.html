@@ -866,6 +866,23 @@ html.mobile-input-open .record-editor,html.mobile-input-open #stickyCaptureOverl
 #mb-sheet{overflow:auto;position:relative;overscroll-behavior:contain;overflow-anchor:none}
 #mb-sheet .page{margin:12px auto;box-shadow:0 3px 10px #0002;background:white;color:#234;position:relative}
 #mb-sheet .page canvas{display:block;width:100%;height:100%}
+#mb-viewer .mb-pdf-link{position:absolute;padding:0;min-width:0;min-height:0;border:0;border-radius:0;background:transparent;touch-action:manipulation}
+#mb-viewer .mb-pdf-link:is(:active,:focus-visible){background:#12857d26;outline:2px solid #16776b;outline-offset:-2px}
+@media(hover:hover){#mb-viewer .mb-pdf-link:hover{background:#12857d12}}
+#mb-viewer #mb-toc{display:grid;align-content:center;gap:1px;padding:0 3px;height:48px;line-height:1.2;font-size:12px;color:var(--pine)}
+#mb-position{color:var(--ink)}
+#mb-index{background:var(--surface);color:var(--ink);padding:0;border:1px solid var(--line);width:min(94vw,500px);max-height:78dvh;margin:auto auto max(12px,env(safe-area-inset-bottom));border-radius:6px}
+#mb-index[open]{display:flex;flex-direction:column}
+#mb-index::backdrop{background:#0007}
+#mb-index>strong{padding:12px 16px;border-bottom:1px solid var(--line)}
+#mb-index-list{overflow:auto;overscroll-behavior:contain}
+#mb-index-list button{display:flex;gap:10px;width:100%;align-items:center;text-align:left;height:auto;min-height:48px;padding:10px 14px;line-height:1.5;border:none;border-bottom:1px solid var(--line);border-radius:0;overflow-wrap:anywhere}
+#mb-index-list button span{color:var(--pine);flex:none;min-width:40px;font-variant-numeric:tabular-nums}
+#mb-index-list button[aria-current]{background:var(--pine-soft);font-weight:bold}
+#mb-viewer #mb-index-close{border:0;border-radius:0;height:50px;color:var(--pine);font-weight:bold}
+#mb-loading{margin:20px auto;padding:12px;width:min(100%,500px);overflow-wrap:anywhere}
+#mb-loading input{display:block;max-width:100%;margin-top:12px}
+body:has(#mb-viewer[open]){overflow:hidden}
 @media(max-width:800px){#mb-sheet .page{margin:6px auto}}
 </style>
 </head>
@@ -1822,9 +1839,14 @@ html.mobile-input-open .record-editor,html.mobile-input-open #stickyCaptureOverl
 <dialog id="mb-viewer" aria-label="本棚のPDF">
  <div class="mb-bar"><button type="button" id="mb-back" aria-label="資料の詳細に戻る">戻る</button><strong id="mb-title"></strong><button id="mb-flip">ページ</button><button id="mb-flow">縦読み</button></div>
  <div id="mb-sheet" tabindex="0" aria-label="PDF本文"></div>
+ <dialog id="mb-index" aria-label="目次">
+  <strong>目次</strong>
+  <div id="mb-index-list"></div>
+  <button type="button" id="mb-index-close">目次を閉じる</button>
+ </dialog>
  <div class="mb-bar" id="mb-pager">
  <button type="button" id="mb-close" aria-label="PDFを閉じる" title="タップまたは上にスワイプで資料の詳細に戻る"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
- <button id="mb-left" aria-label="前のページ">‹</button><span id="mb-position"></span><button id="mb-right" aria-label="次のページ">›</button>
+ <button id="mb-left" aria-label="前のページ">‹</button><button type="button" id="mb-toc" aria-haspopup="dialog" aria-controls="mb-index"><span>目次</span><span id="mb-position"></span></button><button id="mb-right" aria-label="次のページ">›</button>
  <select id="mb-zoom" aria-label="倍率"><option value="0">全体</option><option value="1" title="幅に合わせる">幅</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select>
  </div>
 </dialog>
@@ -2057,7 +2079,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.81.4';
+const APP_VERSION = 'v2.81.5';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -6575,7 +6597,7 @@ function renderList(){
  const show=list.filter(({active:{book:m}})=>(!filter||filter===m.field)&&matches([normTags(m),congressText(m),...m.contents.map(t=>t.label),...m.quick.map(qText)].join(' '),terms));
  grid.innerHTML=show.map(({active:r,pending})=>{
   const m=r.book;
-  return `<button class="mb-tile" onclick="Books.detail('${r.id}')"><span class="mb-cover" data-cover="${m.pdfSha256}"><span>${esc(m.title)}</span></span>
+  return `<button class="mb-tile" onclick="Books.openBook('${r.id}')"><span class="mb-cover" data-cover="${m.pdfSha256}"><span>${esc(m.title)}</span></span>
    <strong>${esc(m.title)}</strong><small>${num(r)} · ${m.pages}ページ · Quick ${m.quick.length}</small><small data-local-pdf="${m.pdfSha256}"></small>${badge(r)}${pending?`<small>新版あり · ${num(pending)}を確認</small>`:''}</button>`
  }).join('')||`<p class="hint" style="grid-column:1/-1">${list.length?'該当する本がありません。':'右上の「＋」でPDFとJSONを一緒に追加できます。OneDriveの自動取り込みは歯車から設定できます。'}</p>`;
  offlineStatus();
@@ -6680,27 +6702,43 @@ function approve(id,index=-1){
  if(!confirm(`${r.book.title}（${num(r)}）\nPDFとQuickの内容、参照ページ、原典を確認し、この版を「確認済み」にしますか？${switching?'\n本棚とQuickの表示がこの版に切り替わります。':''}`))return;
  try{persist(state.meta.map(x=>x===r?{...x,accepted:true,updatedAt:now()}:x));refresh();refreshCatalog();detail(id,index)}catch(e){toast(errorText(e))}
 }
-let current=null,observer,epoch=0,requested=0,resized,swipe,vertical=false,reading=false;
-const sheet=$('mb-sheet'),viewer=$('mb-viewer');
-async function read(id,n){
- const r=record(id),out=$('mbFileStatus');if(!r||!out||reading)return;
- const m=r.book;out.textContent='PDFを照合中…';reading=true;
+let current=null,observer,epoch=0,requested=0,resized,swipe,vertical=false,reading=null,directId=null;
+const sheet=$('mb-sheet'),viewer=$('mb-viewer'),toc=$('mb-index');
+function showViewer(r,direct){
+ directId=direct?r.id:null;
+ $('mb-back').textContent=direct?'詳細':'戻る';
+ $('mb-back').setAttribute('aria-label',direct?'資料の詳細を開く':'資料の詳細に戻る');
+ $('mb-close').title='タップまたは上にスワイプで'+(direct?'本棚':'資料の詳細')+'に戻る';
+ $('mb-title').textContent=r.book.title+'　'+num(r);
+ if(!viewer.open)viewer.showModal()
+}
+function openBook(id){
+ const r=record(id);if(!r||viewer.open)return;
+ const out=document.createElement('div');out.id='mb-loading';out.setAttribute('role','status');
+ sheet.replaceChildren(out);$('mb-position').textContent='– / '+r.book.pages;
+ for(const key of ['mb-left','mb-right','mb-toc','mb-zoom','mb-flip','mb-flow'])$(key).disabled=true;
+ showViewer(r,true);read(id,1,out)
+}
+async function read(id,n,loading=null){
+ const r=record(id),out=loading||$('mbFileStatus');if(!r||!out||reading===out)return;
+ const m=r.book;out.textContent='PDFを照合中…';reading=out;
+ const active=()=>out.isConnected&&(loading?viewer.open&&id===directId:$('detailOverlay').classList.contains('open'))&&!document.documentElement.classList.contains('suite-locked');
  try{
   let blob=await store('pdf:'+m.pdfSha256).catch(()=>null),received=false,reason='';
   if(blob&&await hash(await blob.arrayBuffer())!==m.pdfSha256)blob=null;
-  if(!blob&&out.isConnected){
+  if(!blob&&active()){
    out.textContent='同期先からPDFを取得中…';out.scrollIntoView({block:'nearest'});
    available.delete(m.pdfSha256);absent.add(m.pdfSha256);offlineStatus();
    try{blob=await getOriginal(m,null);received=!!blob}
    catch(e){reason=navigator.onLine===false?'オフラインです。初回は接続が必要です。':'PDFを取得できません。接続を確認し、もう一度開いてください。'}
   }
-  if(!out.isConnected)return;
+  if(!active())return;
   if(!blob){
     out.textContent=(reason||'この版のPDFはまだ届いていません。追加したPCの本棚でPDFの送信を確認してください。')+' 手元の原本でも開けます。';
     const input=document.createElement('input');input.type='file';input.accept='.pdf,application/pdf';
     input.onchange=async()=>{
      const file=input.files[0];if(!file)return;
-     try{out.textContent='原本を確認中…';await cachePDF(file,m);if(out.isConnected){refresh();read(id,n)}}
+     try{out.textContent='原本を確認中…';await cachePDF(file,m);if(active()){refresh();read(id,n,loading)}}
      catch(e){out.textContent=errorText(e)+' 「原本」をもう一度押してください。'}
     };
     out.append(input);out.scrollIntoView({block:'nearest'});return
@@ -6717,21 +6755,66 @@ async function read(id,n){
     if($('mbGrid'))renderList()
    }catch{toast('端末への保存に失敗しました。次回は再取得します。')}
   }
-  if(!out.isConnected||!$('detailOverlay').classList.contains('open')||document.documentElement.classList.contains('suite-locked')){doc.destroy();return}
-  out.textContent='';viewer.showModal();
-  current={doc,count:m.pages,p:n,ratio:1.414};
-  $('mb-title').textContent=m.title+'　'+num(r);$('mb-zoom').value=vertical?'1':'0';draw()
- }catch(e){out.textContent=errorText(e);out.scrollIntoView({block:'nearest'})}
- finally{reading=false}
+  if(!active()){doc.destroy();return}
+  out.textContent='';if(!loading)showViewer(r,false);
+  current={doc,count:m.pages,p:n,ratio:1.414,contents:m.contents};
+  for(const key of ['mb-toc','mb-zoom','mb-flip','mb-flow'])$(key).disabled=false;
+  $('mb-zoom').value=vertical?'1':'0';draw()
+ }catch(e){if(active()){out.textContent=errorText(e);out.scrollIntoView({block:'nearest'})}}
+ finally{if(reading===out)reading=null}
 }
 function leave(){viewer.close()}
 const resetPdfSwipe=installCloseSwipe($('mb-close'),leave);
 $('mb-close').onclick=leave;
 viewer.onclose=()=>{
- resetPdfSwipe();swipe=null;
+ if(viewer.open)return;
+ resetPdfSwipe();swipe=null;directId=null;
+ if(toc.open)toc.close();
+ $('mb-index-list').replaceChildren();
  epoch++;observer?.disconnect();sheet.replaceChildren();
  current?.doc.destroy();current=null
 };
+$('mb-toc').onclick=()=>{
+ const v=current;if(!v)return;
+ const list=$('mb-index-list');list.replaceChildren();
+ const here=v.contents.filter(t=>t.page<=v.p).pop();
+ for(const entry of v.contents){
+  const b=document.createElement('button'),label=document.createElement('span');
+  b.type='button';label.textContent='p.'+entry.page;b.append(label,entry.label);
+  if(entry===here)b.setAttribute('aria-current','page');
+  b.onclick=()=>{toc.close();jump(entry.page)};list.append(b)
+ }
+ toc.showModal();
+ const selected=list.querySelector('[aria-current]');
+ if(selected){selected.focus({preventScroll:true});selected.scrollIntoView({block:'nearest'})}
+};
+$('mb-index-close').onclick=()=>toc.close();
+toc.addEventListener('keydown',e=>e.stopPropagation());
+toc.onclick=e=>{if(e.target===toc)toc.close()};
+// Only destinations within this document can become controls. Never execute PDF actions.
+async function pageLinks(page,base,v){
+ const notes=await page.getAnnotations({intent:'display'});
+ const links=[];
+ for(const a of notes){
+  if(a.subtype!=='Link'||!a.dest||!Array.isArray(a.rect)||a.url||a.unsafeUrl||a.action)continue;
+  try{
+   const dest=typeof a.dest==='string'?await v.doc.getDestination(a.dest):a.dest;
+   if(!Array.isArray(dest)||dest[0]==null)continue;
+   const idx=Number.isInteger(dest[0])?dest[0]:await v.doc.getPageIndex(dest[0]);
+   if(!Number.isInteger(idx)||idx<0||idx>=v.count)continue;
+   const [x1,y1,x2,y2]=base.convertToViewportRectangle(a.rect);
+   const left=Math.max(0,Math.min(x1,x2)),top=Math.max(0,Math.min(y1,y2));
+   const w=Math.min(base.width,Math.max(x1,x2))-left,h=Math.min(base.height,Math.max(y1,y2))-top;
+   if(!(w>0&&h>0))continue;
+   const b=document.createElement('button');b.type='button';b.className='mb-pdf-link';
+   const n=idx+1,entry=v.contents.find(t=>t.page===n);
+   b.setAttribute('aria-label',n+'ページへ'+(entry?'　'+entry.label:''));
+   Object.assign(b.style,{left:left/base.width*100+'%',top:top/base.height*100+'%',width:w/base.width*100+'%',height:h/base.height*100+'%'});
+   b.onclick=e=>{e.stopPropagation();if(current===v)jump(n)};links.push(b)
+  }catch{/* Ignore malformed destinations without hiding the rendered page. */}
+ }
+ return links
+}
 function pageStatus(){
  if(!current)return;
  $('mb-position').textContent=current.p+' / '+current.count;
@@ -6759,7 +6842,10 @@ function draw(){
  if(delta)sheet.scrollTop+=d.offsetHeight-old
  }
  const canvas=await paint(page,Math.min(3200,Math.max(1100,Math.round(d.clientWidth*Math.max(devicePixelRatio,1.6)))));
- if(gen===epoch&&d.isConnected)d.replaceChildren(canvas)
+ if(gen!==epoch||!d.isConnected)return;
+ d.replaceChildren(canvas);
+ const links=await pageLinks(page,base,v).catch(()=>[]);
+ if(gen===epoch&&canvas.parentNode===d)d.append(...links)
  })().catch(()=>{if(gen===epoch)d.textContent='このページを表示できません。'}).finally(()=>d.busy=false)
  }
  },{root:sheet,rootMargin:'75% 0px'});
@@ -6780,11 +6866,12 @@ sheet.onscroll=()=>{
  let l=0,h=items.length-1;while(l<h){const m=Math.ceil((l+h)/2);if(items[m].offsetTop<=pos)l=m;else h=m-1}
  current.p=sheet.scrollTop+sheet.clientHeight>=sheet.scrollHeight-2?items.length:l+1;pageStatus()})
 };
-$('mb-back').onclick=leave;$('mb-left').onclick=()=>jump(current.p-1);$('mb-right').onclick=()=>jump(current.p+1);
+$('mb-back').onclick=()=>{const id=directId;leave();if(id)detail(id)};$('mb-left').onclick=()=>jump(current.p-1);$('mb-right').onclick=()=>jump(current.p+1);
 $('mb-zoom').onchange=draw;
 $('mb-flip').onclick=()=>{if(vertical){vertical=false;$('mb-zoom').value='0';draw()}};
 $('mb-flow').onclick=()=>{if(!vertical){vertical=true;$('mb-zoom').value='1';draw()}};
 sheet.ondblclick=e=>{
+ if(e.target.closest('.mb-pdf-link'))return;
  const d=e.target.closest('.page');if(!d||!current)return;
  const r=d.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
  current.p=+d.dataset.i;$('mb-zoom').value=+$('mb-zoom').value>1?(vertical?'1':'0'):'2';draw();
@@ -6794,7 +6881,7 @@ sheet.ondblclick=e=>{
 sheet.addEventListener('touchstart',e=>{swipe=e.touches.length===1?e.touches[0]:null},{passive:true});
 sheet.addEventListener('touchcancel',()=>swipe=null);
 sheet.addEventListener('touchend',e=>{
- if(!swipe||vertical||sheet.scrollWidth>sheet.clientWidth+2||e.touches.length)return;
+ if(!current||!swipe||vertical||sheet.scrollWidth>sheet.clientWidth+2||e.touches.length)return;
  let dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY;swipe=null;
  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.6)jump(current.p+(dx>0?-1:1))
 },{passive:true});
@@ -6805,7 +6892,7 @@ viewer.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(current.p+(e.key==='ArrowRight'?1:-1))}
 });
 window.addEventListener('resize',()=>{if(current){clearTimeout(resized);resized=setTimeout(draw,150)}});
-return {init,keepAll,rememberKeep,togglePDF,sendOriginals,verifyPDF,options,copyPrompt,connect,disconnect,rescan,manual,screen,detail,approve,read,quickHTML,resources,linkCongress,
+return {init,keepAll,rememberKeep,togglePDF,sendOriginals,verifyPDF,options,copyPrompt,connect,disconnect,rescan,manual,screen,openBook,detail,approve,read,quickHTML,resources,linkCongress,
  mount(){status();renderList()},area(f){filter=f;renderList()},search(q){search=q;renderList()}}
 })();
 
