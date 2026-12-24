@@ -966,14 +966,16 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 .mb-find small{color:var(--pine);font-weight:bold}
 #mbFileStatus input{max-width:100%;display:block;font-size:16px}#mbFileStatus{color:var(--nav-accent)}
 #mb-viewer{background:var(--paper);color:var(--ink);border:0;max-width:none;max-height:none;width:100%;height:100dvh;margin:0;padding:0}
-#mb-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+/* A long title must not set the minimum width of the shared PDF track. */
+#mb-viewer[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+#mb-viewer>.mb-bar,#mb-sheet,#mb-title{min-width:0}
 #mb-viewer>.mb-bar{display:flex;align-items:center;gap:6px;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));background:var(--surface);justify-content:center}
 #mb-viewer>.mb-bar:first-child{padding-top:max(6px,env(safe-area-inset-top))}
 #mb-viewer>#mb-pager{padding-top:10px;padding-bottom:max(16px,calc(env(safe-area-inset-bottom) + 8px));border-top:1px solid var(--line)}
 @media(pointer:coarse),(max-width:600px){#mb-viewer>#mb-pager{padding-bottom:max(32px,calc(env(safe-area-inset-bottom) + 8px))}}
 #mb-viewer button,#mb-viewer select{height:44px;min-width:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:6px 10px;font:inherit;font-size:14px;cursor:pointer;flex:none}
 #mb-viewer button[aria-pressed=true]{color:#fff;background:#216859}
-#mb-viewer button:disabled{opacity:.4}#mb-title{flex:1;font-size:14px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#mb-viewer button:disabled{opacity:.4}#mb-title{flex:1 1 0px;font-size:14px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 #mb-position{min-width:58px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
 #mb-viewer #mb-close{display:grid;place-items:center;width:56px;height:48px;margin-right:auto;padding:0;border:0;border-radius:12px;background:var(--pine-soft);color:var(--pine);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #mb-viewer #mb-zoom{margin-left:auto}
@@ -2203,7 +2205,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.82.2';
+const APP_VERSION = 'v2.82.3';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
