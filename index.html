@@ -842,6 +842,22 @@ html.mobile-input-open .record-editor,html.mobile-input-open #stickyCaptureOverl
 .mb-first,.mb-notice,.mb-detail aside{background:var(--amber-soft);border-left:3px solid var(--amber);padding:11px 14px;margin:12px 0;font-weight:600}
 .mb-detail aside{border-color:var(--pine);background:var(--pine-soft);font-weight:500}
 .mb-source{margin:12px 0}.mb-source a{color:var(--nav-accent);text-decoration:underline}.mb-source p{margin:8px 0}
+.quick-tabs{gap:1px}
+@media(max-width:460px){.workspace-row.quick-tabs button{flex-grow:1;min-width:40px}}
+@media(max-width:365px){.workspace-row.quick-tabs button{padding-inline:4px;font-size:13px}}
+html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip}
+#viewCalc .mb-lab input,#viewCalc .mb-lab select{scroll-margin-top:calc(var(--calc-top) + 68px);scroll-margin-bottom:100px}
+.quick-tabs button{padding-inline:clamp(6px,1.9vw,12px)}
+#viewCalc{max-width:720px;margin:0 auto;--calc-top:calc(var(--med-header-height,69px) + 45px)}
+#viewCalc .calc-heading{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:12px 0 4px}
+#viewCalc .calc-heading h2{margin:0;font-size:20px}
+#viewCalc .mb-find-actions{top:var(--calc-top);background:var(--paper);box-shadow:0 -2px var(--paper);z-index:5}
+#viewCalc .mb-lab input:not([type=checkbox]),#viewCalc .mb-lab select{background:var(--surface)}
+#viewCalc :is(#mb-picks,#mb-matches,#lab-read,#mbFileStatus,#lab-err){scroll-margin-top:calc(var(--calc-top) + 70px)}
+#viewCalc .mb-lab .lab-ref-inline{border-left:2px solid var(--line)}
+#viewCalc .mb-lab{margin-top:0}
+#viewCalc .mb-lab>h3:first-child{display:none}
+#viewCalc .mb-lab>.lab-row:first-of-type{margin-top:10px}
 .mb-lab{margin:12px 0 18px;border-bottom:1px solid var(--line);padding:0 0 14px;font-variant-numeric:tabular-nums}
 .mb-lab h3,.mb-lab-read h3{margin:12px 0 6px;font-size:16px;color:var(--pine)}
 .mb-lab .lab-row{display:grid;grid-template-columns:minmax(87px,1.2fr) repeat(2,minmax(0,1fr));align-items:center;gap:6px;margin:6px 0}
@@ -977,6 +993,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
   <button id="tabBooks" onclick="switchTab('books')">Books</button>
   <button id="tabStudyplan" onclick="switchTab('studyplan')">Study Plan</button>
   <button id="tabQuick" onclick="switchTab('quick')"><span class="tab-label" data-tab="quick">Search</span></button>
+  <button id="tabCalc" onclick="switchTab('calc')">Calc</button>
 </nav>
 <nav id="workspaceTabs" class="workspace-tabs" aria-label="Section navigation"></nav>
 <nav id="primaryNav" class="primary-nav" aria-label="Main navigation"></nav>
@@ -984,6 +1001,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
 <main>
   <section id="viewQuick" style="display:none" aria-label="Quick clinical search"><h2 class="quick-heading">Quick Search</h2><p class="hint">治療・薬剤・救急対応・患者記録と、本棚のQuickを検索します。</p><div class="quick-search-box"><input type="search" id="quickSearch" autocomplete="off" aria-label="Search treatments or patient records" placeholder="薬剤・症状・病名・患者ID" oninput="if(!event.isComposing)renderQuickSearch()" oncompositionend="renderQuickSearch()"><button type="button" class="btn" onclick="clearQuickSearch()">Clear</button></div><div id="quickScopes" class="quick-scopes" aria-label="Search scope"></div><div id="quickResults" aria-live="polite"></div></section>
   <section id="viewQuickDomain" style="display:none"></section>
+  <section id="viewCalc" style="display:none" aria-label="Calc"></section>
   <section id="viewBooks" style="display:none" aria-label="Books"></section>
   <section id="viewLearning" style="display:none" aria-label="Learning"></section>
   <section id="viewQuickmemo" style="display:none">
@@ -2133,12 +2151,12 @@ function createTabPreferences(cfg){
  return {visible,initial,apply,mount,boot};
 }
 
-const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){renderMedNavigation();},tabs:[{"id":"quick","selector":"#tabQuick","label":"Search"},{"id":"ward","selector":"#tabWard","label":"ward"},{"id":"plans","selector":"#tabPlans","label":"plans"},{"id":"cases","selector":"#tabCases","label":"cases"},{"id":"notes","selector":"#tabNotes","label":"notes"},{"id":"tx","selector":"#tabTx","label":"tx"},{"id":"ddx","selector":"#tabDdx","label":"ddx"},{"id":"papers","selector":"#tabPapers","label":"papers"},{"id":"gallery","selector":"#tabGallery","label":"gallery"},{"id":"study","selector":"#tabStudy","label":"study"},{"id":"img","selector":"#tabImg","label":"img"},{"id":"safety","selector":"#tabSafety","label":"safety"},{"id":"memo","selector":"#tabMemo","label":"Memo"},{"id":"quickmemo","selector":"#tabQuickmemo","label":"Sticky"},{"id":"learning","selector":"#tabLearning","label":"Learning"},{"id":"studyplan","selector":"#tabStudyplan","label":"Study Plan"},{"id":"books","selector":"#tabBooks","label":"Books"}],host:"#settingsOverlay .modal",default:"ward",current(){return activeTab;},go(id){switchTab(id);}});
+const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){renderMedNavigation();},tabs:[{"id":"quick","selector":"#tabQuick","label":"Search"},{"id":"calc","selector":"#tabCalc","label":"Calc"},{"id":"ward","selector":"#tabWard","label":"ward"},{"id":"plans","selector":"#tabPlans","label":"plans"},{"id":"cases","selector":"#tabCases","label":"cases"},{"id":"notes","selector":"#tabNotes","label":"notes"},{"id":"tx","selector":"#tabTx","label":"tx"},{"id":"ddx","selector":"#tabDdx","label":"ddx"},{"id":"papers","selector":"#tabPapers","label":"papers"},{"id":"gallery","selector":"#tabGallery","label":"gallery"},{"id":"study","selector":"#tabStudy","label":"study"},{"id":"img","selector":"#tabImg","label":"img"},{"id":"safety","selector":"#tabSafety","label":"safety"},{"id":"memo","selector":"#tabMemo","label":"Memo"},{"id":"quickmemo","selector":"#tabQuickmemo","label":"Sticky"},{"id":"learning","selector":"#tabLearning","label":"Learning"},{"id":"studyplan","selector":"#tabStudyplan","label":"Study Plan"},{"id":"books","selector":"#tabBooks","label":"Books"}],host:"#settingsOverlay .modal",default:"ward",current(){return activeTab;},go(id){switchTab(id);}});
 
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.81.8';
+const APP_VERSION = 'v2.81.9';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -2439,7 +2457,7 @@ function groupMgmtRemove(tab, i){
 
 /* ---------- タブ名のカスタマイズ ---------- */
 const TAB_ORDER=['ward','plans','cases','notes','tx','ddx','papers','gallery','study','img','safety','quickmemo','memo','learning','quick'];
-const TAB_DEFAULT={quick:'Search',learning:'Learning',quickmemo:'Sticky',memo:'Memo',plans:'Plan',cases:'Cases',notes:'Notes',tx:'Treatment',ddx:'DDx',papers:'Papers',gallery:'CR',study:'CT',img:'CT/DDx',safety:'Safety',ward:'Ward'};
+const TAB_DEFAULT={quick:'Search',calc:'Calc',learning:'Learning',quickmemo:'Sticky',memo:'Memo',plans:'Plan',cases:'Cases',notes:'Notes',tx:'Treatment',ddx:'DDx',papers:'Papers',gallery:'CR',study:'CT',img:'CT/DDx',safety:'Safety',ward:'Ward'};
 function tabLabelRecord(){
   let r=state.meta.find(m=>m.id==='tabLabels');
   if(!r){ r={id:'tabLabels', map:{}, updatedAt:now()}; state.meta.push(r); }
@@ -2692,7 +2710,7 @@ function renderViewPreferences(){
 const MED_NAV_GROUPS=[
   {id:'clinical',label:'Clinical',tabs:['ward','plans','quickmemo','memo'],icon:'clinical'},
   {id:'library',label:'Archive',tabs:['cases','gallery','study','img','safety'],icon:'archive'},
-  {id:'quick',label:'Quick',tabs:['quick','tx','ddx'],icon:'search'},
+  {id:'quick',label:'Quick',tabs:['quick','calc','tx','ddx'],icon:'search'},
   {id:'books',label:'Books',tabs:['books'],icon:'library'},
   {id:'learning',label:'Learning',tabs:['learning','notes','papers','studyplan'],icon:'learning'}
 ];
@@ -2706,7 +2724,7 @@ function medGroupFor(tab){return MED_NAV_GROUPS.find(g=>g.tabs.includes(tab))?.i
 function medGroupTabs(group){
   const g=MED_NAV_GROUPS.find(g=>g.id===group),visible=appTabPrefs.visible();
   if(!g)return [];
-  const tabs=[...orderedTabs(),'studyplan','books'].filter(t=>g.tabs.includes(t)&&visible.includes(t));
+  const tabs=['calc',...orderedTabs(),'studyplan','books'].filter(t=>g.tabs.includes(t)&&visible.includes(t));
   const first=group==='learning'?'learning':group==='quick'?'quick':null;
   return tabs.includes(first)?[first,...tabs.filter(t=>t!==first)]:tabs;
 }
@@ -2782,7 +2800,7 @@ function renderMedNavigation(){
   top.innerHTML=`<div class="workspace-row">${first}</div>`+(group==='library'&&MED_IMAGE_TABS.includes(activeTab)?`<div class="workspace-row image-row">${tabs.filter(t=>MED_IMAGE_TABS.includes(t)).map(button).join('')}</div>`:'');
   if(group==='quick'&&tabs.includes('quick')){
     top.hidden=false;
-    top.innerHTML='<div class="workspace-row">'+`<button data-nav-tab="quick" class="${activeTab==='quick'&&!quickDomain?'active':''}" onclick="switchTab('quick')">Search</button>`+(tabs.includes('tx')?button('tx'):'')+['er','icu'].map(d=>`<button data-quick-domain="${d}" class="${activeTab==='quick'&&quickDomain===d?'active':''}" onclick="switchTab('quick','${d}')">${d.toUpperCase()}</button>`).join('')+(tabs.includes('ddx')?button('ddx'):'')+'</div>';
+    top.innerHTML='<div class="workspace-row quick-tabs">'+`<button data-nav-tab="quick" class="${activeTab==='quick'&&!quickDomain?'active':''}" onclick="switchTab('quick');window.scrollTo(0,0)">Search</button>`+(tabs.includes('calc')?button('calc'):'')+(tabs.includes('tx')?button('tx'):'')+['er','icu'].map(d=>`<button data-quick-domain="${d}" class="${activeTab==='quick'&&quickDomain===d?'active':''}" onclick="switchTab('quick','${d}')">${d.toUpperCase()}</button>`).join('')+(tabs.includes('ddx')?button('ddx'):'')+'</div>';
   }
   for(const row of top.querySelectorAll('.workspace-row')){const current=row.querySelector('.active');if(current)row.scrollLeft=Math.max(0,current.offsetLeft-row.clientWidth/2+current.offsetWidth/2);}
 }
@@ -2892,6 +2910,10 @@ function switchTab(tab,domain=''){
     if(scope!==planScope){planScope=scope;activePlanKind='';calSelected='';calBase=new Date();calBase.setDate(1);}
   }
   activeTab=tab;
+  document.body.classList.toggle('calc-view',tab==='calc');
+  $('viewCalc').style.display=tab==='calc'?'':'none';
+  if(tab!=='calc'&&$('viewCalc').firstChild){$('viewCalc').replaceChildren();delete $('viewCalc').dataset.edition}
+  $('tabCalc').classList.toggle('active',tab==='calc');
   $('viewBooks').style.display=tab==='books'?'':'none';
   if(tab!=='books')$('viewBooks').replaceChildren();
   $('tabBooks').classList.toggle('active',tab==='books');
@@ -2903,7 +2925,7 @@ function switchTab(tab,domain=''){
   $('viewLearning').style.display=tab==='learning'?'':'none';
   $('viewQuickmemo').style.display=tab==='quickmemo'?'':'none';
   $('viewMemo').style.display=tab==='memo'?'':'none';
-  document.querySelector('.fab').style.display=['memo','quickmemo','learning','quick','books'].includes(tab)?'none':'';
+  document.querySelector('.fab').style.display=['memo','quickmemo','learning','quick','calc','books'].includes(tab)?'none':'';
   $('tabLearning').classList.toggle('active',tab==='learning');
   for(const [id,t] of [['tabPlans','plans'],['tabCases','cases'],['tabNotes','notes'],['tabTx','tx'],['tabDdx','ddx'],['tabPapers','papers'],['tabGallery','gallery'],['tabStudy','study'],['tabImg','img'],['tabSafety','safety'],['tabWard','ward'],['tabMemo','memo'],['tabQuickmemo','quickmemo']])
     $(id).classList.toggle('active', tab===t);
@@ -5954,7 +5976,7 @@ function requestEditorClose(overlay){
 function closeOverlay(id){
   const overlay=$(id);
   editorOriginals.delete(overlay);
-  if(id==='detailOverlay'&&$('mb-picks'))$('detailBody').replaceChildren();
+  if(id==='detailOverlay'&&$('detailBody').querySelector('#mb-picks'))$('detailBody').replaceChildren();
   overlay.classList.remove('open');
 }
 function requestDetailClose(){
@@ -6036,6 +6058,7 @@ function renderBooks(){
 }
 function render(){
   if(activeTab==='books'){renderBooks();return;}
+  if(activeTab==='calc'){Books.mountCalc();return;}
   if(activeTab==='quick'){renderQuickSearch();return;}
   if(activeTab==='learning'){renderLearning();return;}
   if(activeTab==='memo'){renderFreeMemo();return;}
@@ -6237,6 +6260,7 @@ function refreshCatalog(){
 function refresh(){
  if(activeTab==='books')renderList();
  if(activeTab==='quick'&&!quickDomain)renderQuickSearch();
+ if(activeTab==='calc')mountCalc();
  status()
 }
 async function ingest(input,source){
@@ -7021,7 +7045,24 @@ function labExercise(picks,labels,refresh,record){
   $('mb-example').hidden=!!busy;jump.hidden=!busy
  }}
 }
-function findings(r,index=-1){
+// Mount directly in Quick. Resolve the active edition from the same collection as Books.
+function mountCalc(){
+ if(activeTab!=='calc')return;
+ const host=$('viewCalc');
+ const entry=groups().map(g=>g.active).find(({book:m})=>m.tags.includes('findings:v1')&&
+  ['CRP高値','フェリチン高値','CXCL9高値'].every(label=>m.tags.some(t=>t.startsWith('所見:')&&t.endsWith('/'+label)))&&
+  m.quick.some(q=>q.tags.includes('PAMP')&&q.tags.includes('DAMP')));
+ const key=entry?entry.id+'@'+entry.book.pdfSha256:'';
+ if(entry&&host.dataset.edition===key&&host.querySelector('.mb-find'))return;
+ host.replaceChildren();host.dataset.edition=key;
+ if(entry&&findings(entry,-1,host))return;
+ host.innerHTML='<h2>サイトカイン推論</h2><p class="hint" role="status">対応する教材がまだ見つかりません。オンラインで本棚を同期すると、ここから直接入力できます。</p>';
+ if(appTabPrefs.visible().includes('books')){
+  const open=document.createElement('button');open.className='btn';open.textContent='Books を開く';
+  open.onclick=()=>{switchTab('books');window.scrollTo(0,0)};host.append(open)
+ }
+}
+function findings(r,index=-1,inline=null){
  const m=r.book;if(!m.tags.includes('findings:v1'))return;
  const groups=new Map(),labels=[],demo=new Set(),rules=[];
  for(const t of m.tags){
@@ -7041,9 +7082,12 @@ function findings(r,index=-1){
   }
  });
  if(!rules.length)return;
- const root=$('detailBody');root.scrollTop=0;
- root.innerHTML='<div class="mb-detail mb-find"><p class="hint">'+esc(m.title)+' ／ '+num(r)+'　'+badge(r)+'</p><button type="button" class="btn" id="mb-find-back">← 戻る</button><h2>所見から考える</h2><p class="hint">学習用の仮説整理。診断・確率推定・治療選択には使えません。未選択は不明として扱い、入力は記録しません。</p><div class="mb-find-actions"><button class="btn" id="mb-example">例で試す</button><button class="btn" id="mb-clear">クリア</button><button class="btn" id="mb-go">解説へ</button></div><div id="mb-picks"></div><div id="mb-matches" aria-live="polite"></div><div id="mbFileStatus" role="status"></div></div>';
- $('mb-find-back').onclick=()=>detail(r.id,index);
+ const root=inline||$('detailBody');root.scrollTop=0;
+ const heading=inline?
+  '<div class="calc-heading"><h2>サイトカイン推論</h2>'+badge(r)+'</div><p class="hint">学習用の仮説照合です。診断や治療選択には使えません。入力はタブを離れると消えます。</p>':
+  '<p class="hint">'+esc(m.title)+' ／ '+num(r)+'　'+badge(r)+'</p><button type="button" class="btn" id="mb-find-back">← 戻る</button><h2>所見から考える</h2><p class="hint">学習用の仮説整理。診断・確率推定・治療選択には使えません。未選択は不明として扱い、入力は記録しません。</p>';
+ root.innerHTML='<div class="mb-detail mb-find">'+heading+'<div class="mb-find-actions"><button class="btn" id="mb-example">例で試す</button><button class="btn" id="mb-clear">クリア</button><button class="btn" id="mb-go">解説へ</button></div><div id="mb-picks"></div><div id="mb-matches" aria-live="polite"></div><div id="mbFileStatus" role="status"></div></div>';
+ if(!inline)$('mb-find-back').onclick=()=>detail(r.id,index);
  const picks=$('mb-picks'),result=$('mb-matches'),buttons=[],selected=new Set();
  if(m.quick.some(q=>q.tags.includes('PAMP')&&q.tags.includes('DAMP'))){
   const context='追加の背景';
@@ -7091,12 +7135,12 @@ function findings(r,index=-1){
  }
  $('mb-example').hidden=!demo.size;
  $('mb-example').onclick=()=>{lab?.reset();selected.clear();for(const k of demo)if(labels.includes(k))selected.add(k);update()};
- $('mb-clear').onclick=()=>{lab?.reset();selected.clear();update();root.scrollTop=0};
+ $('mb-clear').onclick=()=>{lab?.reset();selected.clear();update();if(inline)window.scrollTo(0,0);else root.scrollTop=0};
  $('mb-go').onclick=()=>{
   const dest=lab&&$('lab-err').textContent?$('lab-err'):reading?lab.report:result;
   dest.scrollIntoView({block:dest===$('lab-err')?'center':'start'})
  };
- update()
+ update();return true
 }
 function detail(id,index=-1){
  const r=record(id);if(!r)return;
@@ -7147,8 +7191,8 @@ const sheet=$('mb-sheet'),viewer=$('mb-viewer'),toc=$('mb-index');
 function showViewer(r,direct){
  directId=direct?r.id:null;
  $('mb-back').textContent=direct?'詳細':'戻る';
- $('mb-back').setAttribute('aria-label',direct?'資料の詳細を開く':'資料の詳細に戻る');
- $('mb-close').title='タップまたは上にスワイプで'+(direct?'本棚':'資料の詳細')+'に戻る';
+ $('mb-back').setAttribute('aria-label',direct?'資料の詳細を開く':activeTab==='calc'?'Calcに戻る':'資料の詳細に戻る');
+ $('mb-close').title='タップまたは上にスワイプで'+(direct?'本棚':activeTab==='calc'?'Calc':'資料の詳細')+'に戻る';
  $('mb-title').textContent=r.book.title+'　'+num(r);
  if(!viewer.open)viewer.showModal()
 }
@@ -7162,7 +7206,7 @@ function openBook(id){
 async function read(id,n,loading=null){
  const r=record(id),out=loading||$('mbFileStatus');if(!r||!out||reading===out)return;
  const m=r.book;out.textContent='PDFを照合中…';reading=out;
- const active=()=>out.isConnected&&(loading?viewer.open&&id===directId:$('detailOverlay').classList.contains('open'))&&!document.documentElement.classList.contains('suite-locked');
+ const active=()=>out.isConnected&&(loading?viewer.open&&id===directId:out.closest('#viewCalc')?activeTab==='calc':$('detailOverlay').classList.contains('open'))&&!document.documentElement.classList.contains('suite-locked');
  try{
   let blob=await store('pdf:'+m.pdfSha256).catch(()=>null),received=false,reason='';
   if(blob&&await hash(await blob.arrayBuffer())!==m.pdfSha256)blob=null;
@@ -7332,7 +7376,7 @@ viewer.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(current.p+(e.key==='ArrowRight'?1:-1))}
 });
 window.addEventListener('resize',()=>{if(current){clearTimeout(resized);resized=setTimeout(draw,150)}});
-return {init,keepAll,rememberKeep,togglePDF,sendOriginals,verifyPDF,options,copyPrompt,connect,disconnect,rescan,manual,screen,openBook,detail,approve,read,quickHTML,resources,linkCongress,
+return {init,mountCalc,keepAll,rememberKeep,togglePDF,sendOriginals,verifyPDF,options,copyPrompt,connect,disconnect,rescan,manual,screen,openBook,detail,approve,read,quickHTML,resources,linkCongress,
  mount(){status();renderList()},area(f){filter=f;renderList()},search(q){search=q;renderList()}}
 })();
 
@@ -7370,10 +7414,10 @@ Books.init();
 function installMedicineSwipe(){
  let gesture=null;
  const current=()=>activeTab==='learning'?medLearningCurrent():activeTab==='quick'&&quickDomain?'quick:'+quickDomain:activeTab;
- const visibleTabs=()=>{if(medGroupFor(activeTab)==='learning')return medLearningTabs();const tabs=medGroupTabs(medGroupFor(activeTab));return medGroupFor(activeTab)==='quick'&&tabs.includes('quick')?['quick',...(tabs.includes('tx')?['tx']:[]),'quick:er','quick:icu',...(tabs.includes('ddx')?['ddx']:[])]:tabs;};
+ const visibleTabs=()=>{if(medGroupFor(activeTab)==='learning')return medLearningTabs();const tabs=medGroupTabs(medGroupFor(activeTab));return medGroupFor(activeTab)==='quick'&&tabs.includes('quick')?['quick',...(tabs.includes('calc')?['calc']:[]),...(tabs.includes('tx')?['tx']:[]),'quick:er','quick:icu',...(tabs.includes('ddx')?['ddx']:[])]:tabs;};
  function blocked(target){
   if(document.querySelector('dialog[open],.overlay.open')||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return true;
-  if(!target.closest('#viewWard,#viewPlans,#viewCases,#viewNotes,#viewTx,#viewDdx,#viewPapers,#viewGallery,#viewStudy,#viewImg,#viewSafety,#viewMemo,#viewQuickmemo,#viewLearning,#viewQuick,#viewQuickDomain'))return true;
+  if(!target.closest('#viewWard,#viewPlans,#viewCases,#viewNotes,#viewTx,#viewDdx,#viewPapers,#viewGallery,#viewStudy,#viewImg,#viewSafety,#viewMemo,#viewQuickmemo,#viewLearning,#viewQuick,#viewQuickDomain,#viewCalc'))return true;
   if(target.closest('input,textarea,select,button,a,[contenteditable="true"],canvas,[draggable="true"]'))return true;
   for(let el=target;el&&el!==document.body;el=el.parentElement){
    if(el.scrollWidth>el.clientWidth+5&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;
