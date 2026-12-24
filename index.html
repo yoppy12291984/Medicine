@@ -909,6 +909,29 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 .mb-lab #lab-patterns .lab-type[data-match] summary small{color:var(--pine);font-weight:600}
 .mb-lab #lab-patterns .lab-type summary::-webkit-details-marker{display:none}
 .mb-lab .lab-type{border-top:1px solid var(--line)}
+#viewCalc .calc-guide{border-bottom:1px solid var(--line);margin:0 0 8px;font-size:14px}
+#viewCalc .calc-guide summary,.mb-lab .lab-parts summary{cursor:pointer;font-weight:600;line-height:1.5;min-height:44px;padding:11px 2px;box-sizing:border-box}
+#viewCalc .calc-guide>summary{color:var(--pine)}
+#viewCalc .calc-guide details{border-top:1px solid var(--line)}
+#viewCalc .calc-guide summary span,.mb-lab .lab-parts li span{display:block;font-size:13px;font-weight:400;color:var(--ink-soft);margin-top:3px}
+#viewCalc .calc-guide summary span{padding-left:16px}
+#viewCalc .calc-guide p,.mb-lab .lab-parts{font-size:14px;line-height:1.6;margin:4px 0}
+#viewCalc .calc-guide a{display:inline-block;color:var(--pine);padding:9px 10px 9px 0;font-size:13px}
+.mb-lab .lab-parts ul{list-style:none;margin:0;padding:0}
+.mb-lab .lab-parts li{padding:6px 0}
+.mb-lab .lab-focus{padding:9px 11px;background:var(--pine-soft);color:var(--ink);font-size:15px;font-weight:600;line-height:1.55;margin:8px 0}
+.mb-lab .lab-focus b{display:block;font-size:12px;color:var(--pine)}
+.mb-lab #lab-patterns .lab-type summary{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:3px 6px;padding:11px 0;line-height:1.5;cursor:pointer}
+.mb-lab #lab-patterns .lab-type summary::before{color:var(--pine);grid-column:1;grid-row:1}
+.mb-lab #lab-patterns .lab-name{grid-column:2;grid-row:1;overflow-wrap:anywhere}
+.mb-lab #lab-patterns .lab-type summary small{grid-column:3;grid-row:1;font-variant-numeric:tabular-nums}
+.mb-lab #lab-patterns .lab-example{grid-column:2/-1;color:var(--ink-soft);font-size:13px;font-weight:400}
+.mb-lab #lab-patterns .lab-type[open]{padding-bottom:8px}
+.mb-lab .lab-extra summary{font-weight:600;font-size:14px;cursor:pointer;padding-block:12px}
+.mb-lab .lab-extra{margin-block:6px;border-bottom:1px solid var(--line)}
+.mb-lab .lab-focus span{display:block;font-weight:400;font-size:13px;margin-top:3px}
+.mb-lab .lab-extra[open] summary{color:var(--pine)}
+.mb-lab .lab-extra .snap-line>span{overflow-wrap:anywhere}
 .mb-lab .lab-type summary{font-size:15px;font-weight:600}
 .mb-lab .lab-type small{font-weight:400;color:var(--ink-soft);font-size:12px;margin-left:10px}
 .mb-lab .lab-type p{margin:3px 0 6px;font-size:14px;line-height:1.65}
@@ -2205,7 +2228,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.82.3';
+const APP_VERSION = 'v2.83.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -6876,6 +6899,8 @@ function labExercise(picks,labels,refresh,record,selected){
  box.append(switches,snap,exact,issueNode,picks,reportNode);
  const hi=['高い','上昇なし'],lo=['低い','低下なし'];
  const choices=new Map(),bands=new Map();
+ const extra=document.createElement('details');extra.className='lab-extra';
+ extra.innerHTML='<summary>専門検査　測定した場合のみ</summary><p class="hint">同じ時期の報告書で確認した結果を選択。推測や別の検査からの置き換えはせず、未測定は空欄にしてください。I型IFNは遺伝子発現の指標です。</p>';
  const layouts=[
   '炎症・臓器',
   ['fer','フェリチン',['高値・値不明','上昇なし','高値で1,000未満','1,000台','2,000台','3,000～6,000','6,000超～1万未満','1万以上'],'ng/mL'],
@@ -6890,7 +6915,10 @@ function labExercise(picks,labels,refresh,record,selected){
   ['pltTrend','血小板',['低下中','回復中']],['bp','血圧',['低下','低下なし']],
   ['perfusion','四肢',['温かい','冷たい']],['acid','代謝性アシドーシス',['あり','なし']],
   '組織傷害・免疫',
-  ['ck','CK',hi],['ast','AST',hi],['alt','ALT',hi],['ldh','LDH',hi],['tg','TG',hi],['cx','CXCL9',hi],['il18','IL-18',hi],['pct','PCT',hi]
+  ['ck','CK',hi],['ast','AST',hi],['alt','ALT',hi],['ldh','LDH',hi],['tg','TG',hi],['cx','CXCL9',hi],['il18','IL-18',hi],['pct','PCT',hi],
+  ...(['CRP高値','フェリチン高値'].every(t=>labels.includes(t))&&record.book.quick.some(q=>q.tags.includes('PAMP')&&q.tags.includes('DAMP'))?[
+   ['isg','I型IFNシグネチャー',hi],['ifng','IFN-γ',hi],['il6','IL-6',hi],['tnf','TNF-α',hi],['il1','IL-1β',hi]
+  ]:[])
  ];
  const tagFor=k=>k==='bp'?'血圧低下':defs.find(x=>x[0]===k)?.[5];
  snap.innerHTML='<p class="hint">分かる所だけタップ。もう一度押すと不明に戻ります。範囲は高値と確認した場合の区分です。数値を入れた項目は数値を優先します。</p>';
@@ -6919,7 +6947,8 @@ function labExercise(picks,labels,refresh,record,selected){
    scheme.onchange=()=>{$('lab-dd-kind').selectedIndex=scheme.selectedIndex;if(bands.get('dd')>=2)bands.delete('dd');refresh()};
    controls.append(scheme)
   }
-  snap.append(el);choices.set(key,{title,options,el,unit,buttons:[...controls.querySelectorAll('button')]})
+  if(key==='isg')snap.append(extra);
+  (extra.parentNode?extra:snap).append(el);choices.set(key,{title,options,el,unit,buttons:[...controls.querySelectorAll('button')]})
  }
  snap.insertAdjacentHTML('beforeend','<p class="hint">Dダイマーは同じ測定系で比較。10の区分にはFEUかDDUを指定します。TGは食事の影響も確認。分からない場合は未選択のままで構いません。</p>');
  function switchMode(tap){
@@ -6957,7 +6986,7 @@ function labExercise(picks,labels,refresh,record,selected){
     const base=key.slice(0,-5),item=data[base]??={n:title};
     item.up=text==='上昇中'||text==='回復中';item.down=text==='低下中';item.direction=text
    }else{
-    data[key]={n:title,flag:positive,label:text,manual:true};
+    data[key]={...data[key],n:title,flag:positive,label:text,manual:true};
     if(key==='fer'){data.fer.band=[null,null,0,0,35,35,50,50][i];data.fer.extreme=i===7}
    }
    summary.push('<div><b>'+title+'</b>　'+esc(text)+'</div>')
@@ -6983,7 +7012,7 @@ function labExercise(picks,labels,refresh,record,selected){
   return Number(s)
  }
  function reset(){
-  bands.clear();inputs.forEach(el=>{el.value='';el.removeAttribute('aria-invalid')});
+  extra.open=false;bands.clear();inputs.forEach(el=>{el.value='';el.removeAttribute('aria-invalid')});
   for(const [k,,u,,base] of defs){
    const menu=$('lab-unit-'+k);if(menu)menu.selectedIndex=0;
    $('lab-u-'+k).textContent=u[0];$('lab-'+k+'-ref').placeholder=base===null?'施設値':String(base)
@@ -7006,6 +7035,19 @@ function labExercise(picks,labels,refresh,record,selected){
  }
  box.addEventListener('input',e=>{if(e.target.type==='text')refresh()});
  const sources={
+  interferon:['I型IFN関連疾患','https://pmc.ncbi.nlm.nih.gov/articles/PMC8527296/'],
+  sle:['膠原病とI型IFN','https://pmc.ncbi.nlm.nih.gov/articles/PMC6625751/'],
+  gout:['尿酸塩結晶とNLRP3','https://pubmed.ncbi.nlm.nih.gov/16407889/'],
+  pancreas:['急性膵炎の傷害応答','https://pmc.ncbi.nlm.nih.gov/articles/PMC12405227/'],
+  tb:['結核の免疫応答','https://pmc.ncbi.nlm.nih.gov/articles/PMC11687446/'],
+  pneumonia:['肺炎と自然免疫','https://pmc.ncbi.nlm.nih.gov/articles/PMC9957695/'],
+  covid:['COVID-19の血中サイトカイン','https://pubmed.ncbi.nlm.nih.gov/32839624/'],
+  cast:['多中心性Castleman病','https://pmc.ncbi.nlm.nih.gov/articles/PMC5364342/'],
+  cart:['CAR-TとTNFのモデル研究','https://pubmed.ncbi.nlm.nih.gov/42627932/'],
+  still:['Still病とMAS','https://ard.bmj.com/content/early/2024/10/15/ard-2024-225851'],
+  sepsis:['敗血症の免疫応答','https://pubmed.ncbi.nlm.nih.gov/40993251/'],
+  immuneTrial:['ImmunoSep試験','https://pubmed.ncbi.nlm.nih.gov/41359996/'],
+  tgUnits:['TG換算','https://www.ncbi.nlm.nih.gov/sites/books/NBK83505/?report=reader'],
   pct:['PCTの限界','https://pmc.ncbi.nlm.nih.gov/articles/PMC5759088/'],
   compartment:['肺局所と全身','https://pmc.ncbi.nlm.nih.gov/articles/PMC7865405/'],
   ddu:['Dダイマーの測定系','https://pmc.ncbi.nlm.nih.gov/articles/PMC8593515/'],
@@ -7036,7 +7078,40 @@ function labExercise(picks,labels,refresh,record,selected){
  };
  const cite=(...keys)=>keys.map(k=>'<a href="'+sources[k][1]+'" target="_blank" rel="noopener noreferrer">'+sources[k][0]+' ↗</a>').join('');
  const patternQuestion=record.book.quick.find(q=>q.tags.includes('PAMP')&&q.tags.includes('DAMP'));
- let series,loading=false;
+ // Public, mechanism-based examples. Classification names and order come only from the active book.
+ const examples={
+  'I型IFN':['SLE、SAVI（STING関連血管炎）','自己核酸への持続的な応答と、一過性の抗ウイルス応答を分けます。','interferon','sle','virus'],
+  'IFN-γ':['二次性HLH、Still病に伴うMAS','NK細胞もIFN-γを作ります。CXCL9は下流の反応を反映し得ますが、感染でも上昇します。','cxStudy','still','hlh'],
+  'IL-6':['多中心性Castleman病、CAR-T後のCRS','IL-6が関わる例です。組織でNF-κBとSTAT3が協調する局所増幅の証明にはなりません。','cast','cart','amp'],
+  'DAMP/IL-1β':['痛風発作（尿酸塩結晶）','結晶によるNLRP3活性化が代表例。IL-18とIL-1βの産生量や作用は一致しません。','gout','il18'],
+  'DAMP/TNF':['壊死性急性膵炎','壊死に伴う傷害応答を考える例です。感染の合併やTNF以外の経路も検討します。','pancreas','innate'],
+  'IFN-γ/TNF':['結核の肉芽腫、感染関連HLH','結核では両者が局所の防御に関与します。全身での過剰を意味せず、HLHでも同時上昇は必須ではありません。','tb','hlh'],
+  'PAMP':['細菌性肺炎、インフルエンザ','肺炎では自然免疫が病原体成分を認識します。敗血症では組織傷害や免疫抑制も重なり得ます。','pneumonia','sepsis'],
+  'IL-6/TNF':['重症COVID-19、敗血症の一部','血中で両者が上昇し得る例です。個人の臓器障害をこの二つだけで説明することはできません。','covid','sepsis']
+ };
+ const exampleFor=row=>examples[row.axes.join('/')]||examples[row.axes.slice().reverse().join('/')];
+ function guideHTML(){
+  if(!series)return loading?'分類表を読み取り中…':'分類表を取得できません。上の原本を開いてから再照合してください。<button type="button" class="btn" id="calc-reload">再照合</button>';
+  return '<p class="hint">病態を考えるための例です。一つの病気で複数の経路が働きます。病名から型は決まりません。</p>'+
+   series.map(row=>{
+    const [disease,reason,...links]=exampleFor(row)||['対応する例は未登録','原本を参照してください。'];
+    return '<details><summary><strong>'+esc(row.name)+'</strong><span>'+esc(disease)+'</span></summary><p>'+esc(reason)+'</p>'+cite(...links)+'</details>'
+   }).join('')
+ }
+ function componentWeights(d){
+  const rows=[];
+  const add=(k,n,pts,rule)=>{
+   if(!Number.isFinite(d[k]?.v))return;
+   rows.push('<li><b>'+n+'　'+(pts===null?'保留':pts+'点')+'</b><span>'+fmt(d[k].v)+' '+d[k].units+'　'+rule+'</span></li>')
+  };
+  add('ast','AST',d.ast?.v>=30?19:0,'30以上で19点、未満で0点。筋由来でも上がります。');
+  add('fib','フィブリノゲン',d.fib?.v<=250?30:0,'250以下で30点、超で0点。HLH-2004の150以下とは異なります。');
+  const tg=d.tg?.v;
+  add('tg','TG',!fast.checked?null:tg<132.855?0:tg<=354.28?44:64,
+   (fast.checked?'':'この画面では食事の影響を避けるため空腹時の確認まで保留。')+'88.57で割ってmmol/Lへ換算。1.5未満は0点、1.5～4は44点、4超は64点。');
+  return rows.length?'<details class="lab-parts"><summary>HScoreの他の検査項目　'+rows.length+'件</summary><ul>'+rows.join('')+'</ul><p>数値がある項目だけを表示。施設基準と異なることがあります。総点・確率は算出せず、8分類にも加算しません。</p>'+cite('adultTable','hscore',...(Number.isFinite(tg)?['tgUnits']:[]))+'</details>':''
+ }
+ let series,guide,loading=false;
  // The book metadata is available before the local PDF text has been scanned.
  const sourcePage=()=>series?.[0]?.pageNumber||patternQuestion.pages[0];
  const openSource=()=>read(record.id,sourcePage());
@@ -7046,7 +7121,9 @@ function labExercise(picks,labels,refresh,record,selected){
   sourceButton.type='button';sourceButton.className='btn calc-original';
   sourceButton.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>8分類の原本を見る<span aria-hidden="true">p.'+sourcePage()+' ↗</span>';
   sourceButton.onclick=openSource;
-  box.closest('#viewCalc').querySelector('.calc-heading').after(sourceButton)
+  guide=document.createElement('details');guide.className='calc-guide';
+  guide.innerHTML='<summary>8分類と代表疾患を見る</summary><div>分類表を読み取り中…</div>';
+  box.closest('#viewCalc').querySelector('.calc-heading').after(sourceButton,guide)
  }
  function loadRows(){
   if(!patternQuestion||loading)return;
@@ -7054,6 +7131,11 @@ function labExercise(picks,labels,refresh,record,selected){
   numberedStudyRows(record.book,patternQuestion.pages).catch(()=>null).then(rows=>{
    if(!box.isConnected)return;
    series=rows;loading=false;
+   if(guide){
+    guide.lastElementChild.innerHTML=guideHTML();
+    const retry=guide.querySelector('#calc-reload');
+    if(retry)retry.onclick=()=>{retry.disabled=true;loadRows()}
+   }
    if(sourceButton)sourceButton.lastElementChild.textContent='p.'+sourcePage()+' ↗';
    refresh()
   })
@@ -7079,7 +7161,7 @@ function labExercise(picks,labels,refresh,record,selected){
  }
  function patternPanel(use,d,concern){
   if(!patternQuestion)return '';
-  const intro='<div id="lab-patterns"><h3>8分類と比較　<span class="hint">タップで根拠を表示</span></h3>';
+  const intro='<div id="lab-patterns"><h3>8分類と代表疾患　<span class="hint">タップで根拠</span></h3>';
   const has=t=>use.has(t);
   const flu=has('インフルエンザ'),viral=flu||has('ウイルス感染'),infect=viral||has('感染を確認');
   const cx=has('CXCL9高値'),sil=has('sIL-2R高値'),fer=has('フェリチン高値'),il18=d.il18?.flag;
@@ -7087,8 +7169,7 @@ function labExercise(picks,labels,refresh,record,selected){
   const blood=has('血球減少傾向')||d.plt?.flag||d.hb?.flag||d.wbc?.flag,coag=has('フィブリノゲン低下'),tg=has('TG上昇');
   const low=has('血圧低下'),lac=has('乳酸上昇'),dd=has('Dダイマー上昇');
   const injury=[has('CK上昇')?'CK上昇':'',has('AST・ALT上昇')?'ASTまたはALT上昇':'',d.ldh?.flag?'LDH高値':'',has('組織傷害を確認')?'組織傷害を確認':''].filter(Boolean);
-  const vascular=[low?'血圧低下':'',lac?'乳酸高値':'',dd?'Dダイマー高値':'',coag?'低フィブリノゲン':'',d.plt?.flag?'血小板低値':''].filter(Boolean);
-  const immune=[fer?'高フェリチン':'',sil?'sIL-2R高値':'',il18?'IL-18高値':'',blood?'血球低値・減少':'',tg?'高TG':'',coag?'低フィブリノゲン':''].filter(Boolean);
+
   // Keep indirect injury and circulation findings separate from pathway-specific evidence.
   const hepatic=d.liver?.flag,enz=has('AST・ALT上昇'),muscle=has('CK上昇');
   const pt=d.pt?.flag,cytopenia=!!(blood||d.hb?.flag||d.wbc?.flag);
@@ -7115,13 +7196,13 @@ function labExercise(picks,labels,refresh,record,selected){
   const count=a=>groups[a].length;
   const note=(title,body)=>'<div class="snap-read"><strong>'+esc(title)+'</strong><p>'+esc(body)+'</p></div>';
   let readout='';
+  const groupNames={'IFN-γ':'免疫・炎症','TNF':'凝固・循環','IL-6':'急性期反応','DAMP':'組織傷害','PAMP':'感染','I型IFN':'核酸応答の背景','IL-1β':'IL-18'};
   for(const [axis,items] of Object.entries(groups))if(items.length)
-   readout+='<div class="snap-meter" data-axis="'+axis+'"><b>'+esc(axis==='TNF'?'TNF-α':axis)+'</b><span>'+esc(items.join(' ＋ '))+'</span></div>';
-  if(!Object.values(groups).some(x=>x.length))readout+='<p>対応する陽性所見はまだありません。除外はできません。</p>';
+   readout+='<div class="snap-meter"><b>'+esc(groupNames[axis])+'</b><span>'+esc(items.join(' ＋ '))+'</span></div>';
   if(cluster.length&& (fer||ferrise||cytopenia||d.spleen?.flag||cluster.length>=3))
    readout+=note('血球・肝・凝固も一緒に見る',cluster.join(' ／ ')+'。'+(cluster.length>1?'これらは過炎症の経過を追う材料です。肝障害や凝固異常は複数の病態で重なります。':'他の血球・肝・凝固・発熱の経過を重ねて考えます。'));
   if(count('IFN-γ')||count('TNF')||blocked||crp){
-   const common=count('TNF')?'共通する所見は'+groups['TNF'].join('、')+'。':'双方に共通する循環・凝固の手掛かりが不足。';
+   const common=count('TNF')?'TNFに特異的でない共通の観察項目は'+groups['TNF'].join('、')+'。':'双方に共通する循環・凝固の手掛かりが不足。';
    const sideG=count('IFN-γ')?'⑥側は'+groups['IFN-γ'].join('、')+'。':'⑥側はフェリチン・sIL-2R・CXCL9などの裏付けが不足。';
    const side6=blocked?'⑧側はIL-6受容体阻害中のためCRPで比較できません。':crp?'⑧側は'+groups['IL-6'][0]+'。':'⑧側はCRP高値の裏付けが不足。';
    readout+=note('⑥ IFN-γ＋TNF と ⑧ IL-6＋TNF',common+sideG+side6+
@@ -7173,120 +7254,140 @@ function labExercise(picks,labels,refresh,record,selected){
     d.pct?'PCT単独では感染を確定・除外できず、PAMP主体とは判断できません。':''
    ].join(''))
   }
-  // These are presentation priorities for the learning exercise, not a clinical prediction rule.
-  const context=fer&&(cytopenia||coag||tg)&&(sil||il18);
-  const consumption=dd&&(coag||d.plt?.flag||pt);
-  const vascularOverlap=!!(low&&lac||consumption&&(low||lac));
-  const linked=!!(cx||context);
-  const changing=ferrise&&(cell.length>0||coag||has('持続熱'));
-  const ferritinDominates=weight.band===50||concern||changing||weight.band===35&&(ferrise||cell.length||has('持続熱')||coag);
-  const linkName=(axis,second)=>{
-   const row=series?.find(r=>r.axes.includes(axis)&&(second?r.axes.includes(second):r.axes.length===1));
-   return row?.name||(second?axis+'＋'+second:axis)
-  };
-  const immuneLabel=linkName('IFN-γ',vascularOverlap?'TNF':null);
+  // Ordinal teaching cues, never summed. Repeated markers from the same domain count once.
+  const measured=k=>d[k]?.flag===true;
+  const tnf=measured('tnf'),gamma=measured('ifng'),il6=measured('il6'),il1=measured('il1'),signature=measured('isg');
+  const priorInjury=has('先行する組織傷害'),tissue=!!(injurySigns.length||priorInjury);
+  const self=has('自己核酸応答の背景'),persistent=has('持続抗原を疑う')||has('膀胱内BCG後');
+  const therapy=has('CAR-T後')||has('ICI投与後'),still=has('Still病');
+  const immuneRoute=gamma||cx,acute=crp||il6&&!blocked;
+  const issue=!!(cell.length||coag||tg),fever=has('持続熱');
+  const combo=!!((fer||ferrise)&&issue&&(fever||sil||il18||has('さらに急上昇')||weight.band===50));
+  const timeChange=!!(has('さらに急上昇')&&(cell.length||coag||fever));
+  const serious=!!(concern||combo||timeChange||weight.band===50);
+  const systemic=!!(low&&lac||(low||lac)&&(pt||coag||dd&&d.plt?.flag));
+  const combined=!!(infect&&tissue);
   const liverOnly=(hepatic||enz)&&normalLac&&quietCoag&&!low&&!d.plt?.flag&&!d.plt?.down;
+  const injuryText=[...injurySigns,priorInjury?'先行する組織傷害':''].filter(Boolean).join('・');
+  const gEvidence=[cx?'CXCL9高値':'',gamma?'IFN-γ高値':''].filter(Boolean).join('・');
+  const gContext=[fer||Number.isFinite(d.fer?.v)&&weight.band>=35?'フェリチン '+highFer:'',ferrise?'フェリチン上昇中':'',sil?'sIL-2R高値':'',il18?'IL-18高値':'',...cell,coag?'低フィブリノゲン':'',tg?'高TG':'',fever?'持続熱':'',d.spleen?.flag?'脾腫':'',still?'Still病':''].filter(Boolean);
+  const acuteText=blocked?'IL-6受容体阻害中。CRPや血中IL-6から作用を判定できません。':[crp?'CRP高値':'',il6?'血中IL-6高値':'',therapy?'免疫療法後':''].filter(Boolean).join('・');
   const clotText=[...perfusion,...clot].join('・');
-  const immuneText=[cx?'CXCL9高値':'',fer?'フェリチン '+highFer+(ferrise?'（上昇中）':''):ferrise?'フェリチン上昇中':'',sil?'sIL-2R高値':'',il18?'IL-18高値':'',...cell,coag?'低フィブリノゲン':'',tg?'TG高値':'',has('持続熱')?'持続熱':''].filter(Boolean);
-  const compareMixed=()=>{
-   const shared=injurySigns.length&&crp?'⑤・⑥・⑧':injurySigns.length?'⑤と⑥':crp?'⑥と⑧':'TNFを含む型';
-   const difference=cx?'CXCL9高値':(sil?'sIL-2R':'IL-18')+'高値と'+(cell.length?cell[0]:coag?'低フィブリノゲン':'TG高値');
-   return shared+'で共通するのは'+perfusion.concat(clot).slice(0,2).join('・')+'。'+difference+'があるため、私案の'+immuneLabel+'にも着目します。TNFの関与は未確定です。'
+  const tnfNote=tnf?'TNF-α高値は血中濃度の情報です。作用の強さや原因は未確定です。':
+   (clotText?clotText+'は循環・凝固の情報です。':'')+(d.tnf?.flag===false?'測定したTNF-αの上昇なし。局所の関与は不明です。':'TNF-αは未測定または不明です。');
+  const co=tnf?'他方の経路と測定時点を確認。TNF単独では組み合わせを特定できません。':tnfNote;
+  const fSupport=!!(fer||ferrise||sil||il18||still||persistent);
+  const gSide=immuneRoute||combo||persistent;
+  const typeOne=[signature?'I型IFN応答指標の上昇':'',self?'自己核酸応答の背景':'',flu?'インフルエンザ':viral?'ウイルス感染':''].filter(Boolean);
+  const pathogen=flu?'インフルエンザ':viral?'ウイルス感染':infect?'感染を確認':'';
+  const levels=['保留','手掛かり','所見の重なり','経路に近い'];
+  const conditions={
+   'I型IFN':'1 ウイルス感染・自己核酸応答の背景 ／ 3 I型IFNシグネチャー高値',
+   'IFN-γ':'1 間接所見または背景 ／ 2 過炎症の所見群 ／ 3 CXCL9またはIFN-γ高値',
+   'IL-6':'1 CRP・IL-6高値または治療歴 ／ 2 急性期反応と治療歴、またはCRPとIL-6の両方が高値。受容体阻害中は保留',
+   'DAMP/IL-1β':'1 傷害、IL-1β高値、または関節炎とIL-18高値 ／ 2 傷害とIL-1β高値',
+   'DAMP/TNF':'1 傷害またはTNF高値 ／ 2 傷害とTNF高値の両方',
+   'IFN-γ/TNF':'1 持続抗原の背景、TNF高値、または②の所見群と循環異常 ／ 2 持続抗原か過炎症の所見群にTNF高値 ／ 3 CXCL9またはIFN-γ高値にTNF高値',
+   'PAMP':'1 感染の背景。感染の確認だけでは病原体応答の比重を測れません',
+   'IL-6/TNF':'1 TNF高値または急性期反応と循環異常 ／ 2 CRPとTNF高値 ／ 3 IL-6とTNF高値。IL-6受容体阻害中はTNFのみ参照'
   };
-  const compareNext=blocked?'IL-6受容体阻害中のため、CRPの低さで炎症を否定できません。':cx?'CXCL9はIFN-γ応答の手掛かりです。TNFの関与は循環・凝固の変化だけでは分かりません。':'CXCL9が測定済みならIFN-γ応答の裏付けを確認。CRPだけではIL-6の局所増幅は分かりません。';
-  const checkNext=!cell.length&&!d.plt?'血小板を含む血算の推移と、持続熱・フィブリノゲン低下の有無を確認。':
-   !coag&&!d.fib?'フィブリノゲン、TG、肝機能の推移を確認。血球減少は感染や薬剤でも起こります。':
-   '持続熱・血球数・肝機能の推移を照合。感染や肝傷害、血液疾患も並行して考えます。';
+  const item=(level,facts,limit)=>({level,facts:facts.filter(Boolean),limit});
+  const evidence={
+   'I型IFN':item(signature?3:viral||self?1:0,typeOne,timing?'発症約1週。初期と現在の応答を分けます。':'ウイルス感染だけでI型IFNの過剰は判定できません。'),
+   'IFN-γ':item(immuneRoute?3:combo?2:fSupport?1:0,[gEvidence,...gContext,persistent?'持続抗原の可能性':''],immuneRoute?'血中濃度・下流応答と、臓器での作用は異なります。':'過炎症の所見は非特異的です。IFN-γ活性に換算しません。'),
+   'IL-6':item(blocked?0:acute&&(therapy||crp&&il6)?2:acute||therapy?1:0,[acuteText],'CRPの持続やIL-6高値だけでは局所増幅の有無は決まりません。'),
+   'DAMP/IL-1β':item(tissue&&il1?2:il1||tissue||has('関節炎')&&il18?1:0,[injuryText,il1?'IL-1β高値':'',il18?'IL-18高値':'',has('関節炎')?'関節炎':''],'傷害だけでは④と⑤を分けられません。IL-18をIL-1βの代わりに使いません。'),
+   'DAMP/TNF':item(tissue&&tnf?2:tnf||tissue?1:0,[injuryText,tnf?'TNF-α高値':systemic?'循環不全の所見が重なる':''],tnfNote+' 傷害マーカーからDAMP放出量は分かりません。'),
+   'IFN-γ/TNF':item(immuneRoute&&tnf?3:gSide&&tnf?2:gSide&&systemic||tnf||persistent?1:0,
+    [gEvidence,combo?gContext.join('・'):'',persistent?'持続抗原の可能性':'',tnf?'TNF-α高値':systemic?'循環不全の所見が重なる':''],co),
+   'PAMP':item(infect?1:0,[pathogen],combined?'組織傷害もあります。PAMP主体か、どちらが先かは不明です。':'感染があってもPAMP主体とは限りません。PCT単独では判定しません。'),
+   'IL-6/TNF':item(!blocked&&il6&&tnf?3:acute&&tnf?2:tnf||acute&&systemic?1:0,[acuteText,tnf?'TNF-α高値':systemic?'循環不全の所見が重なる':''],co)
+  };
+  const rows=(series||[]).map(row=>{
+   const m=evidence[row.axes.join('/')]||evidence[row.axes.slice().reverse().join('/')];
+   return {...row,...(m||item(0,[],'分類表を参照してください。'))}
+  });
+  const matching=rows.filter(r=>r.level>=2);
+  const keyNames=matching.filter(r=>!matching.some(other=>other!==r&&other.level>=r.level&&other.axes.length>r.axes.length&&r.axes.every(axis=>other.axes.includes(axis)))).map(r=>r.name).join('、');
+  const mechanism=[signature?'I型IFNの応答指標':'',gEvidence,il6&&!blocked?'血中IL-6高値':'',il1?'IL-1β高値':'',tnf?'TNF-α高値':''].filter(Boolean);
   let title,why,next;
-  if(ferritinDominates){
-   title=weight.extreme?'1万以上。HLH/MASを鑑別に':weight.band===50?'6,000超の高フェリチン血症':changing?'フェリチン上昇と重なる異常に注目':'HLH/MASを考える所見が重なります';
-   const related=immuneText.filter(x=>!x.startsWith('フェリチン')).concat(hepatic?['肝障害']:enz?['肝酵素上昇']:[]);
-   why=linked&&vascularOverlap?compareMixed():linked?immuneText.slice(0,4).join('・')+'。私案の'+immuneLabel+'と重なります。':
-    (related.length?related.slice(0,3).join('・')+'も認めます。':'成人では感染や肝傷害でも著しく上がります。')+'フェリチンの高さだけでIFN-γ優位とは言えません。';
-   next=checkNext;
-  }else if(linked){
-   title='私案では '+immuneLabel+' に着目';
-   why=vascularOverlap?compareMixed():cx?'CXCL9高値はIFN-γの下流応答を支持します。':immuneText.join('・')+'が重なります。IFN-γとの関連は間接的です。';
-   next=vascularOverlap&&crp?'CRP高値は⑧とも重なります。急性期反応だけでは⑥と⑧を区別できません。':cx?checkNext:compareNext;
-  }else if(vascularOverlap){
-   title='循環の変化が目立ちます。TNF優位は未確定';
-   why=clotText+'。'+(crp&&injurySigns.length?'組織傷害とCRP高値が併存し、⑤と⑧が重なります。':crp?'CRP高値もあり、⑧を比較する材料があります。':injurySigns.length?'傷害所見もあり、⑤を比較する材料があります。':'これらは低灌流や凝固消費でも起こります。');
-   next=compareNext;
+  if(serious){
+   title=weight.extreme?'フェリチン1万以上。HLH/MASも鑑別に':combo||timeChange||concern?'過炎症を疑う変化が重なります':'フェリチン6,000超。原因を確認';
+   why=gContext.concat(hepatic?'肝障害':enz?'肝酵素上昇':'').filter(Boolean).join('・')+'。'+(immuneRoute?gEvidence+'もあります。':'感染や肝傷害でも上昇します。IFN-γ優位は未確定です。');
+   next='発熱・血球各系統・凝固・肝機能の推移と感染源を並行評価。特殊検査の結果を待ちません。';
+  }else if(low||has('酸素需要増加')||has('新規神経症状')){
+   title='まず臓器障害の進行を確認';
+   why=[has('酸素需要増加')?'酸素需要増加':'',...perfusion,has('新規神経症状')?'新規神経症状':''].filter(Boolean).join('・')+'。'+(therapy?'治療関連の有害事象と感染を並行して評価します。':'低酸素や循環の変化から主なサイトカインは決まりません。');
+   next='呼吸・循環・意識の変化と感染源を優先して評価。';
+  }else if(immuneRoute||signature||tnf||il1||il6&&!blocked){
+   title=cx?'IFN-γへの応答に注目':'経路に関連する検査を確認';
+   why=mechanism.join('・')+'。血中での上昇と臓器障害の原因は分けて考えます。';
+   next='採血時点と治療の前後を確認し、臓器・血球の推移と比べます。';
+  }else if(combined){
+   title='感染と組織傷害が重なっています';
+   why=pathogen+'に'+injuryText+'が併存。自然免疫は獲得免疫の成立を待たずに反応します。';
+   next=muscle&&enz?'CKとASTの推移、ビリルビン・凝固を比較。筋と肝の傷害を二重に数えません。':'感染と傷害の前後関係、酸素化や尿量の変化を確認。';
   }else if(liverOnly){
    title='肝の所見と全身の反応に差があります';
-   why='乳酸・Dダイマーの上昇、PT延長、フィブリノゲン低下は選択されていません。局所での炎症は残りますが、TNFの証明にはなりません。';
-   next='CKとASTの推移、ALT・ビリルビンを見比べ、肝由来と筋由来を分けます。';
+   why='乳酸上昇・Dダイマー高値・PT延長・低フィブリノゲンはいずれもなし。局所での炎症は残ります。';
+   next='CKとASTの推移、ALT・ビリルビンを比較して肝由来と筋由来を分けます。';
   }else if(fer||ferrise){
-   title=weight.band===35?'高フェリチンに伴う異常を確認':ferrise?'フェリチンの上昇経過に注目':'フェリチンだけでは型を絞れません';
-   why=immuneText.join('・')+'。'+(d.crp?.down&&ferrise?'CRPの低下と乖離しています。':hepatic||enz?'肝傷害自体でもフェリチンは上がります。':crp?'CRPも高く、急性期反応と過炎症の見分けが必要です。':'感染や肝傷害などでも上がります。');
-   next=checkNext;
-  }else if(blocked){
-   title='CRPでIL-6の関与を判定できません';why='IL-6受容体阻害中はCRPが上がりにくくなります。';next='感染の徴候や臓器障害の推移をCRPと分けて確認。';
-  }else if(crp){
-   title='CRP高値。急性期反応が見えます';why='私案の③と重なりますが、CRPは組織でのIL-6増幅を直接示しません。';
-   next='CRPの持続期間と、血球・フェリチン・肝機能の変化を比較。';
-  }else if(injurySigns.length){
-   title='組織傷害が目立ちます';why=injurySigns.join('・')+'。これだけではIL-1βとTNFを区別できません。';
-   next=muscle||enz?'CKとASTの動きを比較。乳酸と凝固の変化が伴うかも確認。':'乳酸、血圧、凝固、血球の動きを臓器所見と比較。';
-  }else if(clotText){
-   title='循環・凝固の変化だけでは型を絞れません';why=clotText+'。感染、低灌流、血栓など複数の説明が残ります。';next='血圧と乳酸、血小板・PT・フィブリノゲンの推移を照合。';
-  }else if(viral||infect){
-   title=viral?'ウイルスへの応答が検討の出発点です':'感染の背景が分かっています';
-   why=viral?'①と⑦はどちらも感染の背景に合います。I型IFNの過剰は示せません。':'感染の情報だけでは⑦と組織傷害の重なりを区別できません。';
-   next='発症からの経過と、酸素化・血球・臓器障害の推移を確認。';
-  }else if(sil||il18){
-   title=sil?'T細胞の活性化を検討':'IL-18の上昇に注目';why=immuneText.join('・')+'。単独でIFN-γ優位は決まりません。';next=checkNext;
+   title=ferrise?'フェリチンの上昇に注目':'フェリチンだけでは型を絞れません';
+   why=gContext.join('・')+'。'+(d.crp?.down&&ferrise?'CRPの低下と乖離しています。':'感染や肝傷害でも上がります。');
+   next='前値と採血間隔、持続熱・血小板低下・凝固異常の有無を確認。';
+  }else if(blocked||crp){
+   title=blocked?'受容体阻害中。CRPの解釈に注意':'CRP高値は肝の急性期反応を反映';
+   why=blocked?acuteText:'IL-6の関与と整合します。組織での増幅は未確認です。';
+   next='治療の前後、感染徴候、血球と臓器障害の推移を確認。';
+  }else if(tissue||clotText){
+   title=tissue?'組織傷害の由来を確認':'循環・凝固の変化に注目';
+   why=[injuryText,clotText].filter(Boolean).join('・')+'。TNFの作用は特定できません。';
+   next=tissue?'CKと肝酵素の推移や、傷害が先行したかを確認。':'灌流・血栓症・凝固消費と薬剤の影響を確認。';
+  }else if(infect||self||persistent||il18||sil||therapy||still){
+   title=infect?'感染が出発点です':'背景と免疫応答を分けて確認';
+   why=infect?pathogen+'。病原体の認識に獲得免疫の成立は必要ありません。':sil?'sIL-2Rは細胞活性化の手掛かりです。IL-2濃度とは異なります。':il18?'IL-18の総量と遊離型を区別します。':'背景だけでは優位な経路は決まりません。';
+   next='発症や治療との時間関係、血球・肝機能・凝固の推移を確認。';
   }else{
-   title='今の情報では8分類に絞れません';why='未入力は不明として扱います。どの型も除外できません。';next='発熱の経過、フェリチン、血球、肝機能、凝固など、分かる所見を追加してください。'
+   title='今の情報では型を絞れません';
+   why='未測定の項目や、正常域の単独値ではどの型も除外できません。';
+   next='発端、発熱の経過、血球や臓器の変化から分かる項目を追加。'
   }
-  const brief='<div class="lab-brief"><span class="lab-kicker">'+(weight.band===50?'フェリチン　／　学習用':'今回の読み方　／　学習用')+'</span><h3>'+esc(title)+'</h3><p>'+esc(why)+'</p><p class="lab-next"><b>次に見分けるポイント</b>'+esc(next)+'</p>'+weight.html+'</div>';
+  const cues=keyNames||
+   (tnf?'TNF-α高値。⑤・⑥・⑧の区別は保留':
+    infect?viral?'⑦ 病原体の認識 → ① 抗ウイルス応答を検討':'⑦ 病原体の認識を検討':
+    self?'① 自己核酸への応答を検討':
+    tissue?'傷害あり。④と⑤の区別は保留':
+    crp||il6&&!blocked?'③ 急性期反応と局所増幅を区別':
+    fSupport?'② IFN-γの裏付けは不足':
+    il1?'④ 傷害が先行したかを確認':therapy&&!blocked?'③ 治療と発症の時間関係を確認':'保留');
+  const separate=combined&&!keyNames&&!tnf&&!il1?'傷害の所見だけでは④と⑤は分けられません。':'';
+  const origin=infect&&keyNames?pathogen+'が背景。':'';
+  const detailCue=immuneRoute?gEvidence+'。':combo?'フェリチンと血球・凝固などの重なり。':'';
+  const focusNote=origin+(detailCue&&!why.includes(detailCue.slice(0,-1))?detailCue:'')+separate;
+  const caution=[blocked&&why!==acuteText?'IL-6受容体阻害中はCRP・IL-6で加点しません。':'',systemic&&!tnf?'循環所見はTNF高値の証明にはなりません。':''].filter(Boolean).join('');
+  const brief='<div class="lab-brief"><span class="lab-kicker">今回の読み方　／　成人・学習用</span><h3>'+esc(title)+'</h3><p>'+esc(why)+'</p>'+
+   (series?'<div class="lab-focus"><b>'+(keyNames?'所見が重なる型':'比較する型')+'</b>'+esc(cues)+(focusNote?'<span>'+esc(focusNote)+'</span>':'')+'</div>':'')+
+   (caution?'<p class="hint">'+esc(caution)+'</p>':'')+
+   '<p class="lab-next"><b>次に見分けるポイント</b>'+esc(next)+'</p>'+weight.html+componentWeights(d)+'</div>';
   const explanation='<details class="lab-breakdown"><summary>経過と所見を詳しく見る</summary>'+readout+'</details>';
   const method='<details class="lab-breakdown"><summary>重み付けの考え方と出典</summary>'+
-   '<p>まずフェリチンの高さと推移、血球・凝固・発熱の重なりを見ます。フェリチンが6,000を超えた場合や、上昇に血球低下などを伴う場合は過炎症の説明を先に表示します。表示順は学習用の工夫で、診断や介入の閾値ではありません。</p>'+
-   '<p>IFN-γでは下流のCXCL9を重視します。フェリチンとsIL-2Rは間接所見です。CRPは急性期反応、乳酸・Dダイマーは循環・凝固を読む材料です。これらにサイトカインの活性点は付けません。</p>'+
-   '<p>8分類は個人の仮説です。根拠は検査の解釈に関するもので、この分類の予測精度は未検証です。</p>'+cite('hscore','adultTable','extreme','hlh','cxStudy','storm','sil','il18','dd','ddu','lactate','muscle','pct','compartment')+'</details>';
+   '<p>1 は背景や一つの手掛かり、2 は異なる所見の重なり、3 は経路に近い検査がある場合です。数字は学習用の照合段階で、合計・型間の比較・確率や治療選択には使えません。未入力は不明です。</p>'+
+   '<p>フェリチンは高さと推移を別に見ます。高値または上昇に、血球低下・低フィブリノゲン・高TGのいずれかと、持続熱・sIL-2R高値・IL-18高値・明示した急上昇または6,000超が重なる場合は過炎症を検討。小さな前回差を急上昇とはみなしません。</p>'+
+   '<p>血圧低下と乳酸高値、またはその一方と凝固異常（PT延長、低フィブリノゲン、Dダイマー高値と血小板低値の併存）は⑥・⑧を見比べる補助材料です。TNFが未測定なら⑤⑥⑧は段階1までです。TNFの証明には使いません。CRP・肝酵素・LDHも各群で重複加点しません。</p>'+
+   '<p>HScoreは別枠。ImmunoSepのフェリチン4,420超は試験上の選択条件です。投薬の境界やサイトカインの予測には使いません。照合段階と8分類の予測精度は未検証です。2026-12-25 文献照合。</p>'+
+   cite('hscore','adultTable','cutoff','extreme','hlh','cxStudy','storm','sil','il18','dd','ddu','lactate','muscle','pct','compartment','immuneTrial','sepsis')+'</details>';
   if(!series)return brief+explanation+method+intro+(loading?'分類表を読み取り中…':'分類表を読み取れません。端末に原本がない場合は先に開き、戻って再照合してください。<br><button class="btn" id="lab-original">原本を開く</button> <button class="btn" id="lab-retry">再照合</button>')+'</div>';
-  if(hepatic)injury.push('肝障害');
-  if(pt)vascular.push('PT延長');
-  const features={
-   'PAMP':[infect,infect?'感染の背景があり、病原体認識が起点の候補。':'感染の確認情報がありません。','感染時も傷害応答は重なります。PAMP主体かは決まりません。','innate'],
-   'I型IFN':[!!count('I型IFN'),viral?'ウイルス感染で抗ウイルス応答を検討。':has('自己核酸応答の背景')?'自己核酸に対する反応を検討。':'ウイルス感染や核酸への応答を示す情報は不足。',has('発症約1週')?'発症約1週では早期の反応をそのまま外挿できません。':'血液の一般検査だけではI型IFN応答の強弱は不明です。','virus'],
-   'IFN-γ':[cx||context,cx?'CXCL9高値はIFN-γの下流応答を支持。':immune.length?immune.join('・')+'は過炎症の評価材料。':'経路に結びつく情報が不足。',cx?'感染に対する通常の応答でも上がり、HLHの確定には使えません。':'フェリチンやsIL-2Rは非特異的です。CXCL9の測定条件・時点も確認します。','hlh'],
-   'IL-6':[crp,blocked?'IL-6受容体阻害でCRPの解釈が困難。':crp?'CRP高値は肝の急性期反応を支持。':'CRP高値の情報がありません。','組織でのNF-κBとSTAT3の協調や局所増幅はCRPから証明できません。',blocked?'block':'amp'],
-   'DAMP':[injury.length>0,injury.length?injury.join('・')+'は細胞傷害の手掛かり。':'細胞傷害の情報が不足。','筋と肝の酵素には重なりがあり、DAMP放出の直接測定ではありません。','muscle'],
-   'IL-1β':[!!il18,il18?'IL-18高値からインフラマソーム関連の反応も検討。':'インフラマソームの関与は未確認。','IL-18はIL-1βの代用にならず、感染でも誘導され得ます。','innate'],
-   'TNF':[vascularOverlap,vascular.length?vascular.join('・')+'は循環や凝固の評価材料。':'循環・凝固の情報が不足。',(vascularOverlap?'低灌流、薬剤、凝固消費などでも説明できます。':'血圧低下や乳酸高値などの組合せが不足しています。')+'TNFの作用は特定できません。',lac?'lactate':'dd']
-  };
-  const reason={
-   'I型IFN':flu?'インフルエンザの背景':viral?'ウイルス感染の背景':'自己核酸応答の背景',
-   'PAMP':'感染の背景',
-   'IFN-γ':cx?'CXCL9高値':immune.join('・'),
-   'IL-6':'CRP高値',
-   'DAMP':injury.join('・'),
-   'IL-1β':'IL-18高値',
-   'TNF':vascular.join('・')
-  };
-  const rows=series.map(row=>{
-   const parts=row.axes.map(a=>features[a]),all=parts.every(x=>x[0]),some=parts.some(x=>x[0]);
-   const direct=row.axes.length===1&&row.axes.includes('IFN-γ')&&cx;
-   const strength=direct?'経路の手掛かり':all&&parts.length>1?'両方の特徴':all?'関連する特徴':some?'一部のみ':'保留';
-   return {...row,parts,all,strength,direct}
-  });
-  const close=rows.filter(r=>r.all),near=close.filter(r=>r.direct||r.axes.length>1);
-  const shown=near.length?near:close;
-  let html=brief+intro;
-  html+='<details class="lab-breakdown"><summary>照合した所見をまとめて確認</summary><div class="lab-near">'+(shown.length?shown.map(r=>'<div><strong>'+esc(r.name)+'</strong><br>'+esc(r.axes.map(x=>reason[x]).join(' ＋ '))+'</div>').join(''):'現時点で近い型は絞れません。')+'</div></details>';
-  if(shown.some(r=>r.axes.includes('TNF')))html+='<p class="lab-note">循環・凝固の変化はTNFに特異的ではありません。複合型の分子が両方働いているとは限りません。</p>';
-  html+='<details class="lab-method"><summary>照合の考え方と限界</summary><p>原本の分類名を経路ごとに分け、入力と共通する特徴を探します。CXCL9高値に対応する単独型と、両側に手掛かりがある複合型を先に示します。該当がなければ関連する単独型を示します。番号は原本順です。</p>'+
-   '<p>IFN-γの間接的な手掛かりは、高フェリチンに血球・凝固・TGのいずれかの異常と、sIL-2RまたはIL-18高値が重なる場合に限定。TNFを含む型は、低血圧と乳酸高値が重なるか、いずれかにDダイマー高値と、血小板低値・フィブリノゲン低値・PT延長のいずれかが伴う場合のみ比較します。</p>'+
-   '<p>これらの組合せは本アプリの学習用の仮定です。論文は個々の機序や検査解釈の出典で、分類の精度を検証したものではありません。保留は除外を意味しません。</p></details>';
-  for(const r of rows){
-   const notes=r.parts.map(x=>'<p>'+esc(x[1])+'</p><p class="hint">'+esc(x[2])+'</p>').join('');
-   html+='<details class="lab-type"'+(shown.includes(r)?' data-match':'')+'><summary>'+esc(r.name)+'<small>'+r.strength+'</small></summary>'+notes+cite(...new Set(r.parts.map(x=>x[3])))+'</details>'
+  let html=brief+intro+'<p class="lab-note">1 手掛かり　2 所見の重なり　3 経路に近い検査<br>学習用の照合段階。型の順位や重症度は示しません。疾患名は参考例です。</p>';
+  for(const row of rows){
+   const [example,detail,...refs]=exampleFor(row)||['例なし','原本を参照してください。'];
+   const {level,facts,limit}=row;
+   const rule=conditions[row.axes.join('/')]||conditions[row.axes.slice().reverse().join('/')];
+   const label=level?level+'　'+levels[level]:'保留';
+   html+='<details class="lab-type" data-level="'+level+'"'+(level>=2?' data-match':'')+'><summary><span class="lab-name">'+esc(row.name)+'</span><small>'+label+'</small><span class="lab-example">例　'+esc(example)+'</span></summary>'+
+    '<p><b>今回の所見　</b>'+esc(facts.join('・')||'照合できる所見は未入力、または高値や該当所見なし')+'</p><p>'+esc(limit)+'</p>'+(rule?'<p class="hint"><b>照合条件　</b>'+esc(rule)+'</p>':'')+'<p class="hint">'+esc(detail)+'</p>'+cite(...refs)+'</details>'
   }
-  return html+'<button type="button" class="btn" id="lab-original">分類表を開く　p.'+series[0].pageNumber+'</button></div>'+explanation+method
+  return html+'<button type="button" class="btn" id="lab-original">分類表を開く　p.'+series[0].pageNumber+'</button></div>'+method+explanation
  }
-
  function render(use){
   report.replaceChildren();error.textContent='';syncBands(use);
   const locked=new Set(),data={},summary=[],issues=[];
@@ -7339,14 +7440,16 @@ function labExercise(picks,labels,refresh,record,selected){
   const high=use.has('フェリチン高値'),crp=use.has('CRP高値'),cx=use.has('CXCL9高値'),blocked=use.has('IL-6受容体阻害中');
   const counts=p?.flag||data.hb?.flag||data.wbc?.flag||use.has('血球減少傾向'),fever=use.has('持続熱');
   const cluster=high&&(counts||use.has('フィブリノゲン低下')||fever&&(p?.down||use.has('TG上昇')));
-  const concern=cluster||fever&&counts&&f?.up||high&&fever&&(data.liver?.flag||data.spleen?.flag||data.pt?.flag||use.has('Dダイマー上昇')||use.has('AST・ALT上昇'));
+  const falling=counts||p?.down,rapid=use.has('さらに急上昇');
+  const concern=cluster||fever&&falling&&(rapid||f?.up||use.has('Still病')||use.has('フィブリノゲン低下'))||
+   high&&(rapid&&falling||fever&&(falling||data.liver?.flag||data.spleen?.flag||data.pt?.flag||use.has('Dダイマー上昇')||use.has('AST・ALT上昇')));
   const lead=[];
   if(cx)lead.push('CXCL9高値はIFN-γに応答する経路を支持します。');
   if(crp&&!blocked)lead.push('CRP高値はIL-6を介する急性期反応と整合します。');
   if(blocked)lead.push('IL-6受容体阻害中はCRPからの推定が難しくなります。');
   if(!cx&&high&&!concern)lead.push('フェリチンだけではIFN-γの強さは分かりません。');
   if(!cx&&concern)lead.push('過炎症を検討する所見が重なります。IFN-γの関与は追加検証が必要です。');
-  if(!lead.length)lead.push('この入力から優位なサイトカインは絞れません。');
+  if(!lead.length)lead.push('検査値だけでサイトカインの優位性は判定できません。');
   let html='';
   if(['酸素需要増加','血圧低下','新規神経症状','乏尿・高K','黄疸・INR悪化'].some(t=>use.has(t)))html+='<div class="lab-alert">急な臓器障害を示し得る所見が選ばれています。緊急評価を優先してください。</div>';
   if(concern)html+='<div class="lab-alert"><b>HLH/MASを見落とさないために</b>　原因不明で進行する場合は感染・DICも並行評価し、速やかに血液内科へ相談。<br>'+cite('three','hlh')+'</div>';
