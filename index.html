@@ -886,6 +886,14 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 .mb-lab #snap-fer small{display:inline;margin-left:8px}
 .mb-lab #snap-fer button{font-variant-numeric:tabular-nums}
 .mb-lab .lab-brief{padding:12px 0 8px}
+.mb-lab .lab-infection{margin:16px 0;border-top:2px solid var(--pine);line-height:1.65;font-size:14px;overflow-wrap:anywhere}
+.mb-lab .lab-infection h3{margin:10px 0 0;color:var(--pine)}
+.mb-lab .lab-infection small{color:var(--ink-soft);font-size:13px}
+.mb-lab .lab-infection p{margin:9px 0}
+.mb-lab .lab-infection details{border-top:1px solid var(--line)}
+.mb-lab .lab-infection summary{font-weight:600;min-height:44px;box-sizing:border-box;cursor:pointer;padding:11px 0}
+.mb-lab .lab-infection details[open] summary{color:var(--pine)}
+.mb-lab .lab-infection a{display:inline-block;padding:9px 10px 9px 0;font-size:13px;color:var(--pine)}
 .mb-lab .lab-history{border-bottom:1px solid var(--line)}
 .mb-lab .lab-history summary{font-size:14px;padding:12px 0;min-height:44px;box-sizing:border-box;font-weight:600;cursor:pointer}
 .mb-lab .lab-history summary span{display:block;font-size:13px;font-weight:400;color:var(--pine);overflow-wrap:anywhere}
@@ -2243,7 +2251,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.85.0';
+const APP_VERSION = 'v2.86.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -7051,6 +7059,22 @@ function labExercise(picks,labels,refresh,record,selected){
  }
  box.addEventListener('input',e=>{if(e.target.type==='text')refresh()});
  const sources={
+  tbHlh:['結核関連HLH・成人報告例','https://pubmed.ncbi.nlm.nih.gov/38560612/'],
+  tbBlood:['結核の全血転写解析','https://pubmed.ncbi.nlm.nih.gov/20725040/'],
+  tbHost:['結核と宿主応答','https://pmc.ncbi.nlm.nih.gov/articles/PMC9697779/'],
+  tbDx:['結核の検査','https://www.cdc.gov/tb/hcp/testing-diagnosis/clinical-and-laboratory-diagnosis.html'],
+  tbAir:['空気予防策','https://www.cdc.gov/infection-control/hcp/isolation-precautions/appendix-a-type-duration.html'],
+  granuloma:['肺肉芽腫の鑑別','https://pubmed.ncbi.nlm.nih.gov/38692803/'],
+  pneumococcus:['肺炎球菌と好中球','https://www.frontiersin.org/journals/cellular-and-infection-microbiology/articles/10.3389/fcimb.2022.894644/full'],
+  pneumoSigns:['肺炎球菌の臨床像','https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-17-pneumococcal-disease.html'],
+  capWorkup:['成人市中肺炎の検査','https://pmc.ncbi.nlm.nih.gov/articles/PMC6812437/'],
+  mpStudy:['成人21人の血清所見','https://pubmed.ncbi.nlm.nih.gov/12006434/'],
+  mpLung:['マイコプラズマの病理','https://pubmed.ncbi.nlm.nih.gov/25157244/'],
+  mpResp:['気道上皮への付着','https://pmc.ncbi.nlm.nih.gov/articles/PMC523564/'],
+  mpDx:['マイコプラズマの検査','https://www.cdc.gov/mycoplasma/php/laboratories/'],
+  mpSigns:['咳の経過','https://www.cdc.gov/mycoplasma/hcp/clinical-signs/index.html'],
+  timingStudy:['敗血症の時間と組織','https://pmc.ncbi.nlm.nih.gov/articles/PMC3976710/'],
+  hlhCauses:['HLHの誘因','https://pmc.ncbi.nlm.nih.gov/articles/PMC11017727/'],
   interferon:['I型IFN関連疾患','https://pmc.ncbi.nlm.nih.gov/articles/PMC8527296/'],
   sle:['膠原病とI型IFN','https://pmc.ncbi.nlm.nih.gov/articles/PMC6625751/'],
   gout:['尿酸塩結晶とNLRP3','https://pubmed.ncbi.nlm.nih.gov/16407889/'],
@@ -7115,6 +7139,7 @@ function labExercise(picks,labels,refresh,record,selected){
    Object.values(routes).map(([name,disease,reason,...links])=>
     '<details><summary><strong>'+esc(name)+'</strong><span>'+esc(disease)+'</span></summary><p>'+esc(reason)+'</p>'+cite(...links)+'</details>'
    ).join('')+
+   '<p><b>病原体を考える</b>　「感染の手掛かり」に病初期の所見を入れ、結果で結核・肺炎球菌・マイコプラズマの免疫応答と検査を比較できます。</p>'+
    '<p><b>Still病</b>　関節炎と全身炎症では④・③を比較。MASはどちらにも重なり得ます。持続熱、フェリチン上昇、血球低下、肝・凝固異常が重なれば②にも注目します。</p>'+cite('phenotypes','still')+
    '<p><b>VEXAS</b>　造血細胞のUBA1体細胞変異が背景。①のI型IFNと④のインフラマソームに関する研究があります。今回の炎症の原因は感染なども含め別に検討します。</p>'+cite('vex','vexIFN','vexIL')+
    '<p><b>原本との対応</b>　⑦は感染の起点へ。④・⑤からDAMPの条件を外し、⑥は②＋⑤、⑧は③＋⑤の重なりとして読みます。③の局所増幅は別の問いです。</p>'
@@ -7130,24 +7155,26 @@ function labExercise(picks,labels,refresh,record,selected){
   const tg=d.tg?.v;
   add('tg','TG',!fast.checked?null:tg<132.855?0:tg<=354.28?44:64,
    (fast.checked?'':'この画面では食事の影響を避けるため空腹時の確認まで保留。')+'88.57で割ってmmol/Lへ換算。1.5未満は0点、1.5～4は44点、4超は64点。');
-  return rows.length?'<details class="lab-parts"><summary>HScoreの他の検査項目　'+rows.length+'件</summary><ul>'+rows.join('')+'</ul><p>数値がある項目だけを表示。施設基準と異なることがあります。総点・確率は算出せず、8分類にも加算しません。</p>'+cite('adultTable','hscore',...(Number.isFinite(tg)?['tgUnits']:[]))+'</details>':''
+  return rows.length?'<details class="lab-parts"><summary>HScoreの他の検査項目　'+rows.length+'件</summary><ul>'+rows.join('')+'</ul><p>数値がある項目だけを表示。施設基準と異なることがあります。総点・確率は算出せず、経路の照合にも加算しません。</p>'+cite('adultTable','hscore',...(Number.isFinite(tg)?['tgUnits']:[]))+'</details>':''
  }
  let series,guide,loading=false;
  // The book metadata is available before the local PDF text has been scanned.
- const sourcePage=()=>series?.[0]?.pageNumber||patternQuestion.pages[0];
+ const layered=record.book.bookId==='cytokine-map'&&record.book.revision===3&&patternQuestion?.pages.includes(9);
+ const sourcePage=()=>layered?9:series?.[0]?.pageNumber||patternQuestion.pages[0];
+ const sourceTitle=layered?'二階層の分類を見る':'旧版の分類を見る';
  const openSource=()=>read(record.id,sourcePage());
  let sourceButton;
  if(simple&&patternQuestion){
   sourceButton=document.createElement('button');
   sourceButton.type='button';sourceButton.className='btn calc-original';
-  sourceButton.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>8分類の原本を見る<span aria-hidden="true">p.'+sourcePage()+' ↗</span>';
+  sourceButton.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>'+sourceTitle+'<span aria-hidden="true">p.'+sourcePage()+' ↗</span>';
   sourceButton.onclick=openSource;
   guide=document.createElement('details');guide.className='calc-guide';
   guide.innerHTML='<summary>2つの階層と代表疾患を見る</summary><div>'+guideHTML()+'</div>';
   box.closest('#viewCalc').querySelector('.calc-heading').after(sourceButton,guide)
  }
  function loadRows(){
-  if(!patternQuestion||loading)return;
+  if(layered||!patternQuestion||loading)return;
   loading=true;
   numberedStudyRows(record.book,patternQuestion.pages).catch(()=>null).then(rows=>{
    if(!box.isConnected)return;
@@ -7175,6 +7202,38 @@ function labExercise(picks,labels,refresh,record,selected){
    '</ul><p>1万以上も50点です。成人では重い感染、肝障害、血液悪性腫瘍などでも著しく上がります。検査票の上限やHLH-2004の500という基準とは目的が異なります。</p>'+
    cite('hscore','adultTable','extreme')+'</details>';
   return {label,html,extreme,band}
+ }
+ // Clinical context suggests questions, never a pathogen score or evidence for a cytokine.
+ function infectionPanel(has,{alarm,gamma,cx,tnfPrompt,acutePrompt,viral,infect,systemic}){
+  const matched=group=>infectionHistory[group][1].filter(has);
+  const resp=matched(0),background=matched(1),late=matched(2);
+  const hlh=alarm||has('HLHを疑う'),ifn=gamma||cx;
+  const tb=background.filter(t=>!['組織壊死','HLHを疑う'].includes(t));
+  const pus=has('膿性痰')||has('良質痰で好中球優位'),acute=has('急な発熱・悪寒');
+  const dry=has('徐々に強まる乾性咳嗽'),cluster=has('周囲にも長引く咳');
+  const nec=has('組織壊死'),lung=has('両肺GGO')||has('酸素需要増加');
+  if(!hlh&&!ifn&&!resp.length&&!background.length&&!late.length&&!infect&&!lung&&!tnfPrompt&&!acutePrompt)return '';
+  const prompts=[];
+  const line=(title,body)=>prompts.push('<p><b>'+title+'</b>　'+esc(body)+'</p>');
+  if(late.length)line('病初期に戻る',late.join('・')+'。現在の値には治療や臓器傷害の影響も重なります。最初の症状・治療前の血算と画像を、今と分けて確認。');
+  if(hlh)line('HLHの誘因を並行して探す',(alarm?'過炎症を疑う所見の重なりから②を検討中。':'HLHを疑う状況。')+'結核（肺外・播種性を含む）、EBVなどの感染、リンパ腫、Still病に伴うMASを並行評価。重症時は原因確定を待たず専門科と対応。');
+  if(tb.length)line('結核を検討する背景',tb.join('・')+'。'+(has('壊死性肉芽腫')?'非結核性抗酸菌や真菌も鑑別。':'曝露時期・症状・画像を照合。')+'肺結核を疑えば空気予防策と病原体検査を優先。');
+  if(nec)line('壊死の意味','組織壊死は傷害の所見です。壊死性肉芽腫とは区別し、壊死だけでTh1優位や結核とは読めません。');
+  if(ifn)line('②とTh1の違い',(gamma?'血中IFN-γ高値':'CXCL9高値')+'から産生細胞は特定できません。IFN-γはNK細胞も産生します。結核に固有の所見ではありません。');
+  if(pus||acute)line(pus?'肺炎球菌などの細菌性肺炎':'急な発熱だけでは絞れない',resp.filter(t=>!['徐々に強まる乾性咳嗽','周囲にも長引く咳'].includes(t)).join('・')+'。'+(pus?'肺炎像があれば喀痰の質・グラム染色を確認。好中球優位でも結核は除外できません。':'呼吸器症状、肺炎像、痰の性状と感染巣を確認。'));
+  if(dry||cluster)line('マイコプラズマとウイルスを比較',[dry?'徐々に強まる乾性咳嗽':'',cluster?'周囲の咳':''].filter(Boolean).join('・')+'。流行状況と発症順を確認。Th1の関与だけで結核と同じ機序とは言えません。');
+  if(viral&&has('改善後に再悪化'))line('二次感染も再検討','改善後の再発熱や酸素需要増加では、肺炎球菌などによる細菌性肺炎の合併も確認。');
+  if(!prompts.length||(late.length&&prompts.length===1)){
+   line('病原体の区別は保留',systemic?'循環・臓器の評価を優先。ショックは菌種を特定しません。':(acutePrompt||tnfPrompt?'③や⑤は複数の感染と非感染性炎症で重なります。':'')+'「感染の手掛かり」で発症の速さ・痰・接触歴を追加できます。')
+  }
+  const cards=[
+   ['tb','結核と② IFN-γ','細胞内で生きる結核菌に対し、Th1細胞などのIFN-γがマクロファージの防御を助けます。一方、活動性結核の全血では好中球を中心にI型とII型のIFN応答が重なる報告もあります。','肺結核を疑う場合は院内手順に従い空気予防策をとり、喀痰の抗酸菌塗抹・培養と結核菌核酸検査を検討。IGRA陰性でも除外できません。肺外病変は病変部の検体も検討。',['tbHost','tbBlood','tbHlh','tbDx','tbAir','granuloma']],
+   ['cap','肺炎球菌と好中球','肺胞で菌を認識すると好中球が集まり、菌の排除と組織傷害の両方に関与します。末梢血の好中球増加と気道の細胞像は別です。③IL-6・⑤TNFから菌種や侵襲性は決まりません。','急な悪寒・発熱や膿性痰は手掛かり。成人の重症市中肺炎では血液培養・良質な下気道検体の評価などを検討。',['pneumococcus','pneumoSigns','capWorkup']],
+   ['mp','マイコプラズマと混合応答','気道上皮への付着が重要です。成人21人の研究では対照より血清IL-18とsIL-2Rが高く、IFN-γは上昇傾向。肺には好中球とリンパ球の両方がみられます。','徐々に増す咳や周囲の流行と照合。病原体の確認が必要なら呼吸器検体の核酸検査を検討。',['mpResp','mpStudy','mpLung','mpSigns','mpDx']]
+  ];
+  return '<section class="lab-infection"><h3>感染の手掛かり</h3><small>照合する例です。確率・順位は示しません。</small>'+prompts.join('')+
+   cards.map(([id,title,mechanism,check,refs])=>'<details data-infection="'+id+'"><summary>'+title+'</summary><p>'+mechanism+'</p><p><b>確認</b>　'+check+'</p>'+cite(...refs)+'</details>').join('')+
+   '<details><summary>どう読み分ける？</summary><p>Th1はT細胞の分化型、好中球は自然免疫を担う細胞です。肺と血液、発症時と治療後では違う反応が見え、初期から併存し得ます。②は経路の仮説で、Th1優位の証明にはなりません。</p><p>ここでは入力した病歴と反応を照合します。この欄の所見で経路に加点せず、感染の確定や除外もしません。病原体の例は網羅的ではありません。</p>'+cite('hlhCauses','tbHlh','tbBlood','timingStudy','capWorkup')+'</details></section>'
  }
  function patternPanel(use,d,concern){
   if(!patternQuestion)return '';
@@ -7395,14 +7454,15 @@ function labExercise(picks,labels,refresh,record,selected){
    '<p>そのほかに、自己核酸やウイルスと①、CRP高値と炎症の背景から③、結晶性関節炎やStill病の自己炎症から④を考えます。同時に該当した経路も表示します。IL-6受容体阻害中はCRPで③を選びません。</p>'+
    '<p>HScoreは項目別の参考です。ImmunoSepのフェリチン4,420超は試験の選択条件です。投薬判断やサイトカインの推定には使いません。2026-12-25 文献照合。</p>'+
    cite('tnfMeta','tnfHuman','hscore','adultTable','cutoff','extreme','hlh','cxStudy','storm','sil','il18','dd','ddu','lactate','muscle','pct','compartment','immuneTrial','sepsis')+'</details>';
-  let html=brief+intro;
+  const infection=simple?infectionPanel(has,{alarm,gamma,cx,tnfPrompt,acutePrompt,viral,infect,systemic}):'';
+  let html=brief+infection+intro;
   for(const [key,[name,example,limit,...refs]] of Object.entries(routes)){
    const fit=candidates.has(key),label=key===lead?'着目':fit?(viralContextOnly?'背景':'併せて検討'):'';
    html+='<details class="lab-type" data-route="'+key+'"'+(key===lead?' data-fit':'')+(fit?' data-match':'')+'><summary><span class="lab-name">'+esc(name)+'</span><small>'+label+'</small><span class="lab-example">'+esc(example)+'</span></summary>'+
     '<p><b>今回　</b>'+esc(candidates.get(key)||'日常所見だけでは判断保留。除外はできません。')+'</p>'+
     (assays[key]?'<p>'+esc(assays[key])+'</p>':'')+'<p>'+esc(limit)+'</p>'+cite(...refs)+'</details>'
   }
-  return html+'<button type="button" class="btn" id="lab-original">原本の8分類　p.'+sourcePage()+'</button></div>'+method+explanation
+  return html+'<button type="button" class="btn" id="lab-original">'+sourceTitle+'　p.'+sourcePage()+'</button></div>'+method+explanation
  }
  function render(use){
   report.replaceChildren();error.textContent='';syncBands(use);
@@ -7515,6 +7575,11 @@ function labExercise(picks,labels,refresh,record,selected){
  }}
 }
 // Mount directly in Quick. Resolve the active edition from the same collection as Books.
+const infectionHistory=[
+ ['病初期の手掛かり',['急な発熱・悪寒','膿性痰','良質痰で好中球優位','徐々に強まる乾性咳嗽','周囲にも長引く咳']],
+ ['背景・画像・病理',['結核患者との接触','寝汗・体重減少','肺の空洞影','粟粒影','組織壊死','壊死性肉芽腫','HLHを疑う']],
+ ['いまの採血時点',['治療介入後','多臓器障害を伴う時期']]
+];
 function mountCalc(){
  if(activeTab!=='calc')return;
  const host=$('viewCalc');
@@ -7613,13 +7678,14 @@ function findings(r,index=-1,inline=null){
    }
    grouped.set(title,ids)
   };
+  for(const [title,names] of infectionHistory)section(title,names);
   section('経過と感染',['持続熱','感染を確認','細菌感染','ウイルス感染','インフルエンザ','炎症を反復','改善後に再悪化','先行する組織傷害','血球減少傾向','さらに急上昇']);
   section('関節・皮膚・血算',['関節炎','弛張熱・一過性皮疹','Still病','尿酸塩結晶を確認','MCV高値','耳介・鼻の軟骨炎','好中球性皮膚症','VEXAS既診断']);
   section('背景と治療',['組織傷害を確認','持続抗原を疑う','自己核酸応答の背景','CAR-T後','IL-6受容体阻害中']);
   const other=[...groups].map(([g,ids])=>[g,ids.filter(i=>!assigned.has(i))]);
   groups.clear();for(const [g,ids] of grouped)groups.set(g,ids);
   for(const [g,ids] of other)if(ids.length)groups.set(g,ids);
-  for(const title of ['発熱・感染・Still病・VEXAS','その他の背景と臓器所見']){
+  for(const title of ['発熱・感染・Still病・VEXAS','感染の手掛かり','その他の背景と臓器所見']){
    const panel=document.createElement('details');panel.className='lab-history';
    panel.innerHTML='<summary>'+title+'<span></span></summary>';sections.push(panel);picks.append(panel)
   }
@@ -7631,7 +7697,8 @@ function findings(r,index=-1,inline=null){
    const b=document.createElement('button'),key=labels[idx];b.type='button';b.className='btn';b.textContent=key;
    b.onclick=()=>{if(selected.has(key))selected.delete(key);else selected.add(key);update()};buttons[idx]=b;box.append(b)
   }
-  (bedside?sections[['経過と感染','関節・皮膚・血算','背景と治療'].includes(group)?0:1]:picks).append(box)
+  const sectionIndex=infectionHistory.some(([title])=>group===title)?1:['経過と感染','関節・皮膚・血算','背景と治療'].includes(group)?0:2;
+  (bedside?sections[sectionIndex]:picks).append(box)
  }
  $('mb-example').hidden=!demo.size;
  $('mb-example').onclick=()=>{lab?.reset();selected.clear();for(const k of demo)if(labels.includes(k))selected.add(k);update()};
