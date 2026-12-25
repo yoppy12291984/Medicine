@@ -1286,6 +1286,19 @@ body:has(#mb-viewer[open]){overflow:hidden}
 #kit-tool .ely-order .kit-answer{margin-top:4px}
 #kit-tool .ely-order .na-grid{margin:6px 0}
 #kit-tool .na-grid .ely-action{grid-column:1/-1;justify-self:end}
+#kit-tool .na-now{border-left:3px solid var(--pine);background:var(--surface);padding:9px 11px;margin:8px 0;line-height:1.55;font-size:13px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#kit-tool .na-now[data-urgent]{border-left-color:#c7783e}
+#kit-tool .na-now b{display:block;font-size:15px;line-height:1.45;margin-bottom:4px}
+#kit-tool .na-now strong{display:block;margin:3px 0}
+#kit-tool .na-now small{display:block;font-size:12px;color:var(--ink-soft);margin-top:4px}
+#kit-tool .na-next{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+#kit-tool .na-next button{font-size:12px;flex:auto;min-height:38px;padding:3px 6px;color:var(--pine);font-weight:600;background:var(--surface)}
+#kit-tool .na-next button:active{background:var(--pine-soft)}
+#kit-tool .na-root .na-grid label:focus-within{color:var(--pine)}
+#kit-tool .na-root .na-grid :is(input,select){scroll-margin-block:30vh}
+
+#kit-tool button.ely-lead[data-preview]{border-color:#c7783e}
+
 #kit-tool button.ely-lead{color:var(--ink);background:var(--pine-soft);font-size:13px;line-height:1.5;text-align:left;width:100%;font-weight:600;border-left:3px solid var(--pine);white-space:pre-line;padding:6px 9px;margin:3px 0;overflow-wrap:anywhere}
 #kit-tool .na-root .ely-lead::first-line{color:var(--pine)}
 
@@ -2580,7 +2593,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.96.1';
+const APP_VERSION = 'v2.96.2';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -9104,7 +9117,8 @@ function kitDrugOrder(t,value){
 function kitNaReview(t,v){
  const {sev,stage,now,low,peak,kg,osm,glu,k,un,uk,uo,flow,vol,prev,hours}=v;
  const fmt=(x,p=2)=>String(Number(x.toFixed(p))),sg=x=>(x>0?'+':'')+fmt(x,3);
- const base=stage===0?now:v.base;
+ const mismatch=stage===0&&v.base!=null&&now!=null&&v.base!==now;
+ const base=stage===0&&!mismatch?now:v.base;
  const emerg=sev===0&&stage!==4?'重症症状は入力を待たず救急対応。呼吸・循環を確保し集中監視。':'';
  const alerts=[],ur=[],dx=[],trend=[],check=[];
  if(emerg)alerts.push(emerg);
@@ -9144,16 +9158,26 @@ function kitNaReview(t,v){
  const measured=[now,base,prev].filter(x=>x!=null);
  const max=Math.max(...measured,peak??-Infinity),min=Math.min(...measured,low??Infinity);
  const gap=max-min,high=v.risk!==1||min<=105||k!=null&&k<3.5;
- const conflict=low!=null&&low>Math.min(...measured)||peak!=null&&peak<Math.max(...measured)||peak!=null&&low!=null&&peak<low;
- if(conflict)alerts.push('24hの最低・最高と採血時点を確認してください。');
+ const conflict=mismatch||low!=null&&low>Math.min(...measured)||peak!=null&&peak<Math.max(...measured)||peak!=null&&low!=null&&peak<low;
+ if(mismatch)alerts.push('治療前と異なる開始値が入力されています。治療後なら経過を変更。治療前なら開始値の入力を訂正してください。');
+ else if(conflict)alerts.push('24hの最低・最高と採血時点を確認してください。');
  if(now!=null&&base!=null)trend.push('開始から '+sg(now-base)+' mEq/L');
  if(now!=null&&low!=null&&!conflict)trend.push('24h最低から '+sg(now-low)+' mEq/L');
  if(now!=null&&prev!=null&&hours>0)trend.push('前回比 '+sg(now-prev)+' ／ '+hours+' h（平均 '+sg((now-prev)/hours)+' mEq/L/h）。直線外挿は不可。');
  if(peak!=null&&low!=null&&!conflict)trend.push('24h最高−最低 '+fmt(gap)+' mEq/L。順序は実測時刻で確認。');
  if(v.onset===0)trend.push('急性。48時間未満と確認できた場合。急激な低下は症状が乏しくても専門医へ。');
  else trend.push('慢性・期間不明ではODS予防を重視。');
- if(gap>=8)alerts.push('24h内の値に8以上の差。上昇か低下か、ピークと時刻を至急照合。上昇なら追加補正を止め専門医へ。');
- else if(gap>=6)alerts.push('24h内の差が6以上。上昇なら上限に近い可能性。追加前に至急再評価。');
+ const delta=base!=null&&now!=null?now-base:null;
+ const rising=now==null?0:Math.max(0,delta??0,low==null||conflict?0:now-low,prev==null?0:now-prev);
+ const fall=now!=null&&((delta!=null&&delta<0)||(prev!=null&&now<prev));
+ const urgentFall=fall&&(sev===0||sev===1||gap>=6);
+ const change=delta!=null&&stage!==0&&!mismatch?'開始 '+base+' → 現在 '+now+'（'+sg(delta)+' mEq/L）':
+  now!=null&&low!=null&&low<now&&!conflict?'24h最低 '+low+' → 現在 '+now+'（'+sg(now-low)+' mEq/L）':
+  now!=null?'現在Na '+now+' mEq/L':'低Naの初動';
+ const rangeMsg=rising>=6?'高張食塩水の追加は保留。上昇幅と時間を至急照合。':
+  urgentFall?'Na低下を至急再評価。症状悪化や低下が続く場合は救急対応。':
+  'Naの値に差があります。採血の順序と上昇幅を至急照合。';
+ if(gap>=6&&!conflict)alerts.push(change+'　'+rangeMsg);
  if(now>=130||base>=130)alerts.push('Na 130以上の値あり。高張液の継続と症状の原因を再評価。');
  const missing=[];
  if(sev==null)missing.push('症状');
@@ -9162,7 +9186,11 @@ function kitNaReview(t,v){
  if(stage>0&&base==null)missing.push('開始Na');
  if(low==null)missing.push('24h最低Na');
  if(!confirmed)missing.push('低張性の確認');
- const can=!v.invalid&&!shock&&!conflict&&gap<6&&!nonLow&&now<130&&base<130&&flow!==0&&!missing.length;
+ const safeInputs=!v.invalid&&!shock&&!conflict&&gap<6&&!urgentFall&&!nonLow&&now<130&&base<130&&flow!==0;
+ const can=safeInputs&&!missing.length;
+ const preview=safeInputs&&stage===0&&sev===1&&
+  missing.length===1&&low==null&&(prev==null||prev>=now)&&(peak==null||peak<=now);
+ const historyNote='24h最低Na不明。既に補正がないか確認。24時間の上昇幅・残りの許容量は判定不可。';
  const fixed=stage===0&&sev===0&&v.method===1;
  const drip=stage===0&&sev===0&&v.method===2;
  const swap=stage===0&&sev===0&&v.method===4;
@@ -9170,10 +9198,59 @@ function kitNaReview(t,v){
  const brief=[];
  let heading='',hold=false;
  let plan='';
- if(stage===4)plan='症状改善　3%を中止して原因治療へ。過補正を監視。';
- else if(sev===3)plan='低Na以外の原因も緊急評価。症状だけで追加しない。';
- else if(stage>0&&sev===0&&(stage>=3||now!=null&&base!=null&&now-base>=5))plan='反復ボーラスを終了。症状持続なら他原因を並行検索し集中管理。専門医と持続の適否を判断。';
- else if(!can)plan=missing.length?'確認待ち　'+missing.join('・'):'投与例を保留。原因・補正の推移を至急確認。';
+ let advice='',reason='',recheck='';
+ const needs=[];
+ if(sev==null)needs.push(['sev','症状']);
+ if(stage==null)needs.push(['stage','経過']);
+ if(now==null)needs.push(['now','現在Na']);
+ if(stage>0&&base==null||mismatch)needs.push(['base','開始Na']);
+ if(low==null||conflict&&!mismatch)needs.push(['low','24h最低Na']);
+ if(!confirmed)needs.push(['tonic','低張性']);
+ if(fixed||drip||vol===0&&sev===2){if(!kg)needs.push(['kg','体重'])}
+ if(vol==null&&sev===2)needs.push(['vol','体液量']);
+ if(shock){
+  advice='循環不安定。直ちに蘇生と集中監視を優先。';
+  reason='循環の回復時には水利尿と急なNa上昇に注意。';
+ }else if(mismatch){
+  advice='治療前と開始Naが一致しません。初回投与量を保留。';
+  reason='補正を始めている場合は「経過」を治療後に変更。治療前なら実測値を再確認。';
+ }else if(rising>=6){
+  advice='高張食塩水の追加は保留。Naを至急再検し、尿量と神経症状を確認。';
+  reason='開始・現在の採血時刻と24h最低・最高Naを照合し、専門医へ至急相談。';
+  if(rising>=8)reason+=high?'ODS高リスクでは24時間で＋8が上限。':'＋8は早期警告。上限は初日＋10、以後各24時間＋8（欧州）。';
+  if(sev===0||sev===1)reason+='症状が続けば別の原因も至急評価。';
+  recheck='今すぐNaと尿量を確認。急な水利尿なら安定までNaを少なくとも2時間ごとに再検。専門医へ至急相談。';
+ }else if(urgentFall){
+  advice='Na低下。至急再採血し、神経症状と呼吸・循環を再評価。';
+  reason='低下が続く場合や症状悪化時は重症対応を至急検討。採血時刻・治療内容を照合。';
+ }else if(conflict||gap>=6){
+  advice='追加投与前にNaを至急再検。採血順と最高・最低値を確認。';
+  reason='最大差 '+fmt(gap)+' mEq/L。値の幅だけでは補正による上昇と判定できません。';
+ }else if(v.invalid){
+  advice='入力範囲と単位を確認。投与量は保留。';
+ }else if(flow===0){
+  advice='無尿・閉塞を至急評価。腎機能と水分出納を確認して専門医へ相談。';
+ }else if(stage===4){
+  advice='症状改善。高張食塩水を中止し、原因治療と過補正の監視へ。';
+ }else if(nonLow||now>=130||base>=130){
+  advice='追加の高張液は保留。症状の他原因を評価。';
+  reason=nonLow?'血糖・血清浸透圧・偽性低Naを確認。':'Naが130以上の値を含みます。治療経過を再評価。';
+ }else if(sev===3){
+  advice='低Na以外の原因も緊急評価。症状だけで追加しない。';
+ }else if(stage>0&&sev===0&&(stage>=3||delta>=5)){
+  advice='反復ボーラスを終了。症状持続なら他原因を並行検索し集中管理。専門医と持続の適否を判断。';
+ }else if(preview){
+  advice='低Naによる症状と判断した場合の初回例を参照。'+historyNote;
+ }else if(!can){
+  if(sev===0)advice='救急対応・集中監視。呼吸と循環を確保し、重症低Naの院内手順を直ちに確認。';
+  else if(sev===1)advice=stage>0||delta!=null&&delta!==0?'高張液の追加は保留。Na・症状を再評価し、改善がなければ他原因も検索。':'中等症。速やかに原因を評価。治療前か補正後かを確認し、低張性なら初回の高張食塩水を検討。';
+  else if(sev===2)advice='体液量と原因を評価。Na値だけで高張食塩水を開始しない。';
+  else advice='痙攣・昏睡・呼吸障害の有無を今すぐ確認。あれば入力を待たず救急対応。';
+  if(stage===0&&confirmed&&low==null)reason='24時間の経過を確認。初回採血のみなら過去の補正の有無を照合。';
+  if(!confirmed)reason='血糖と実測血清浸透圧で低張性を確認。';
+  if(stage==null&&base!=null)reason+='治療開始Naが入力済み。補正の有無を「経過」で選択。';
+ }
+ if(advice)plan=[advice,reason].filter(Boolean).join('\n');
  else if(alt){
   plan='重症　英国DBTHの初回例。2.7%食塩水 100 mLを20分で静注（300 mL/h）。100 mLで停止。開始20分でNaと症状を再評価。症状改善または＋5で反復終了。自動反復なし。';
  }else if(swap){
@@ -9187,8 +9264,10 @@ function kitNaReview(t,v){
   plan=t.calc(sev,stage,base,now,low,high?0:1,w).replace(/^!/,'');
  }
  if(can&&sev===0&&stage===0&&!drip&&(kg||!fixed))plan=plan.replace('重症　救急対応・集中監視','重症　初回ボーラスの参照例');
- if(can&&stage===0&&sev<=1&&(!(fixed||drip)||kg)){
+ if((can||preview)&&stage===0&&sev<=1&&(!(fixed||drip)||kg)){
   heading=drip?'3%持続換算 ｜ 専門管理下':alt?'初回ボーラス ｜ 英国 DBTH':sev===1?'単回を検討 ｜ 欧州':'初回ボーラス ｜ 欧州';
+  if(preview)heading='中等症・単回 ｜ 欧州の参照例';
+  if(preview)brief.push(['注意',historyNote]);
   if(swap){
    heading='2.72% ボーラス ｜ 院内指示の照合';
    brief.push(['調製','生食100 mLから20 mL抜く → 10% NaCl 20 mLを入れる。'],['薬剤','2.72%食塩水　全100 mL（Na 約46.5 mEq）']);
@@ -9207,7 +9286,7 @@ function kitNaReview(t,v){
     ['調製',alt?'2.7%を確認した液を使用。生食80＋10% 20 mLは2.72%。院内採用濃度と照合し、自動代用しない。':'生食400 mL＋10% NaCl 120 mLで全520 mL。投与分のみ使用。'],
     ['中止',sev===1?'単回。自動追加なし。':'症状改善または開始から＋5で反復終了。追加前に再評価。']);
   }
-  if(!swap)brief.push(['再検',sev===1?'開始1・6・12時間後にNa。':drip?'毎時Naと症状を確認。':'開始20分後にNa・症状を確認。']);
+  if(!swap)brief.push(['再検',sev===1?'開始1・6・12時間後にNa。悪化時は直ちに再評価。':drip?'毎時Naと症状を確認。':'開始20分後にNa・症状を確認。']);
   brief.push(['上限',high?'ODS高リスク扱い。どの24時間も＋8以内。':'初日＋10、以後各24時間＋8以内。＋8で警告。']);
  }else if(can&&stage===0&&sev===2){
   heading='原因と体液量を優先';
@@ -9215,10 +9294,12 @@ function kitNaReview(t,v){
   else brief.push(['初動',vol===0?'体重を入力して生食の速度例を確認。':vol===1?'SIADH等を鑑別。生食で悪化する場合あり。':vol===2?'心・腎・肝疾患を評価。漫然と輸液しない。':'体液量・循環を選択。急低下は至急相談。']);
  }else{
   hold=true;heading=stage===4?'症状改善':stage>0?'治療後の再評価':'初動の確認';
-  brief.push(['判断',plan.split('\n')[0]]);
+  brief.push(['判断',advice||plan.split('\n')[0]]);
+  if(reason)brief.push(['確認',reason]);
+  if(missing.length)brief.push(['未入力',missing.join('・')]);
  }
  if((alt||swap)&&can)plan+='\n3%手順との併用不可。'+(high?'ODS高リスク扱い。':'')+'時間尿量も監視。';
- if(gap>=8)plan+='\n過補正なら入出量とNaを厳密に監視し、専門医と5%糖液・デスモプレシンによる再低下を検討。';
+ if(rising>=8)plan+='\n過補正なら入出量とNaを厳密に監視し、専門医と5%糖液・デスモプレシンによる再低下を検討。';
  trend.push(high?'ODS高リスク扱い　目標＋4〜6、どの24hも＋8以内。':'欧州上限　初日＋10、以後各24h＋8。＋8で保守的に警告。');
  const timed=(label,when,mins)=>{
   const parts=when?when.split(':').map(Number):null;
@@ -9230,7 +9311,9 @@ function kitNaReview(t,v){
   });
   check.push(label+'から '+times.join('・'));
  };
- if(conflict||gap>=6||shock||v.invalid||flow===0)check.push('経過・入力を直ちに確認。補正中は至急Naを再検。');
+ if(recheck)check.push(recheck);
+ else if(conflict||gap>=6||shock||v.invalid||flow===0||urgentFall)check.push('至急Naを再検。神経症状・呼吸・循環を再評価。');
+ else if(stage==null||!confirmed||(!can&&!preview&&stage!==4))check.push('症状・血糖・浸透圧と直近の採血時刻を確認。悪化時は直ちにNa再検。');
  else if(stage===4&&sev!==1)timed('改善時',v.clock,[360,720]);
  else if(sev===1)timed('初回開始',v.clock,[60,360,720]);
  else if(sev===0){
@@ -9245,7 +9328,9 @@ function kitNaReview(t,v){
  if(sudden||flow>100)check.push('水利尿で急増なら安定まで少なくとも2時間ごと。短い間隔を優先。');
  check.push('悪化時・過補正疑いは予定を待たず再検。時刻は目安で通知なし。');
  if(brief.length&&!brief.some(x=>x[0]==='再検')&&now!=null)brief.push(['再検',check[0]]);
- return {brief,heading,hold,alerts:alerts.join('\n'),plan,dx:dx.join('\n'),ur:ur.join('\n'),trend:trend.join('\n'),check:check.join('\n')}
+ const urgent=gap>=6||conflict||shock||urgentFall||flow===0||!!emerg;
+ const action=hold&& (now!=null||sev!=null||base!=null||urgent)?{change,urgent,advice:advice||brief[0][1],reason,needs}:null;
+ return {preview,historyNote,action,brief,heading,hold,alerts:alerts.join('\n'),plan,dx:dx.join('\n'),ur:ur.join('\n'),trend:trend.join('\n'),check:check.join('\n')}
 }
 function mountKit(host){
  const tools=clinicalTools(),sources=clinicalSources();
@@ -9828,6 +9913,8 @@ function mountKit(host){
   const jump=button(page.querySelector('.kit-line'),'初動の結果へ ↓',()=>quick.scrollIntoView({block:'center'}),'na-jump');
   jump.parentNode.insertBefore(jump,jump.previousElementSibling);
   const alarm=make(root,'div','kit-alert');alarm.setAttribute('role','alert');
+  const action=make(root,'div','na-now');action.setAttribute('aria-live','polite');
+  const next=make(root,'div','na-next');
   let active=0;
   const tabs=i=>{
    active=i;
@@ -9854,7 +9941,7 @@ function mountKit(host){
    }else if(key==='clock')el.type='time';
    else{el.inputMode='decimal';el.placeholder=def.unit||'—'}
    fields[key]={def,el,label};
-   el.onchange=el.oninput=()=>{
+   el[def.opts?'onchange':'oninput']=()=>{
     if(['sev','stage','method'].includes(key))fields.clock.el.value='';
     if(['sev','stage','method'].includes(key))fields.ml.el.value='';
     if(key==='now'&&copied){fields.low.el.value='';copied=false}
@@ -9879,7 +9966,7 @@ function mountKit(host){
   },'ely-action');
   same.dataset.naCopy='low';
   field(a,'sev',t.fields[0],true);
-  field(a,'stage',t.fields[1],true);
+  field(a,'stage',{...t.fields[1],label:'経過（治療前／補正後）'},true);
   field(a,'tonic',sel('低張性','未確認|確認済|疑わしい'));
   field(a,'base',num('治療開始Na',60,160,'mEq/L'));
   field(a,'kg',num('体重',20,250,'kg'));
@@ -9909,7 +9996,7 @@ function mountKit(host){
   const extra=make(panels[0],'details','kit-more');
   make(extra,'summary','','判定の詳細・補正上限');
   panels[0].append(optional);
-  make(panels[0],'div','na-caption','治療前は現在Naを開始値に使用。最低値は現在を含む。ODS未選択は高リスク扱い。低K・低栄養・アルコール使用障害・進行肝疾患などを確認。');
+  make(panels[0],'div','na-caption','治療前は現在Naを開始値に使用。24h最低値は判明時に入力。初回例と24時間の補正幅は別に確認。ODS未選択は高リスク扱い。低K・低栄養・アルコール使用障害・進行肝疾患などを確認。');
   const result=make(extra,'output','kit-answer');result.setAttribute('aria-live','polite');
   const info=make(panels[0],'details','kit-more');
   make(info,'summary','','初回量・中止と過補正時の対応');
@@ -9954,7 +10041,7 @@ function mountKit(host){
    fields.mins.label.hidden=fields.dose.label.hidden=order.hidden=!changing;
    recipe.hidden=!changing;
    recipe.textContent=changing?'生食100 mLから20 mL抜く → 10% NaCl 20 mLを加える。全100 mL・2.72%。初回量は院内指示と照合。':'';
-   fields.base.label.hidden=fields.stage.el.value==='0';
+   fields.base.label.hidden=fields.stage.el.value==='0'&&!fields.base.el.value;
    for(const [key,{def,el,label}] of Object.entries(fields)){
     el.removeAttribute('aria-invalid');
     if(label.hidden){el.value='';v[key]=null;continue}
@@ -9970,11 +10057,35 @@ function mountKit(host){
    }
    v.invalid=errors.length>0;
    const r=kitNaReview(t,v);
-   same.hidden=v.stage!==0||v.now==null||fields.low.el.value!=='';
+   same.hidden=v.stage!==0||v.now==null||v.base!=null&&v.base!==v.now||fields.low.el.value!=='';
    methods.hidden=!showMethod;
    for(const b of methods.children)b.setAttribute('aria-pressed',String(+b.dataset.bolus===(v.method??0)));
    whole.hidden=!!fields.dose.el.value;
    showBrief(quick,r);
+   if(r.preview){
+    lead.dataset.preview='true';
+    lead.textContent+='\n'+r.historyNote;
+   }else delete lead.dataset.preview;
+   const notice=r.action;
+   action.hidden=!notice;
+   action.toggleAttribute('data-urgent',!!notice?.urgent);
+   action.replaceChildren();next.replaceChildren();
+   if(notice){
+    make(action,'b','',notice.change);
+    make(action,'strong','',notice.advice);
+    if(notice.reason)make(action,'small','',notice.reason);
+    if(active===0){
+     for(const [key,label] of notice.needs){
+      const field=fields[key].el;
+      const b=button(next,label+' ↓',()=>{
+       field.focus({preventScroll:true});
+       field.scrollIntoView({block:'center'});
+      });
+      b.dataset.naNeed=key;b.setAttribute('aria-label',label+'の入力へ')
+     }
+    }
+   }
+   next.hidden=!next.childElementCount;
    const alt=v.method===3,pct=changing?'2.72%':alt?'2.7%':'3%',conc=changing?(27.2/58.44*1000):alt?462:513;
    mixTitle.textContent=pct+'食塩水 ｜ '+(changing?'置換後 100 mL':alt?'英国DBTHの初回例の濃度':'調製量 520 mL');
    mixText.textContent=changing?'生食100 mLから20 mLを抜く。残り80 mLに10% NaCl 20 mLを加える → 2.72 g / 全100 mL、Na 約46.5 mEq。':alt?'2.7%液100 mL中にNaCl 2.70 g、Na 約46.2 mEq。国内の置換計算と区別し、濃度確認済みの液で照合。':'生食500 mLから100 mL抜き、残り400 mLに10% NaCl 20 mL × 6管（120 mL）を加える。15.6 g / 520 mL。全量投与しない。';
@@ -9985,8 +10096,8 @@ function mountKit(host){
    info.hidden=changing||alt;
    mixing.hidden=v.stage!==0||v.sev!==0&&v.sev!==1;
    jump.hidden=active!==0;
-   root.querySelector('.na-caption').hidden=active!==0||v.sev===0;
-   alarm.textContent=[errors.length?'入力を確認　'+errors.join('、'):'',r.alerts].filter(Boolean).join('\n');
+   root.querySelector('.na-caption').hidden=active!==0||v.sev===0||!!notice;
+   alarm.textContent=[errors.length?'入力を確認　'+errors.join('、'):'',r.alerts.split('\n').filter(x=>!notice||!x.startsWith(notice.change+'　')).join('\n')].filter(Boolean).join('\n');
    result.textContent=r.plan;urine.textContent=r.ur;dx.textContent=r.dx;
    change.textContent=r.trend;check.textContent=r.check;
    summary.textContent=active===0?r.trend.split('\n').slice(0,2).join(' ／ '):'初動の入力　Na '+(v.now??'—')+' mEq/L　体重 '+(v.kg??'—')+' kg';
