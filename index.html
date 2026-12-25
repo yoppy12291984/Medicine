@@ -659,7 +659,7 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
 #ddxViewToggle{min-height:44px;flex-shrink:0}
 
 /* Five workspaces with context-specific tabs, matching the Invnote navigation pattern. */
-:root{--nav-accent:#3d6f9f;--primary-nav-height:72px}
+:root{--nav-accent:#3d6f9f;--primary-nav-height:55px}
 html[data-theme="dark"]{--paper:#101619;--surface:#1b2228;--ink:#e2e6eb;--ink-soft:#9aa5b4;--line:#2c353f;--nav-accent:#7da3d3}
 #legacyTabs{display:none!important}
 header{background:var(--paper)}
@@ -685,11 +685,10 @@ header .header-actions .icon-btn{width:44px;height:44px;padding:0;border-radius:
 .learning-filter{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
 .learning-filter button{min-height:44px;padding:6px 10px;font-size:13px}
 .learning-filter button[aria-pressed=true]{border-color:var(--nav-accent);box-shadow:inset 0 -2px var(--nav-accent);font-weight:700}
-.primary-nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;gap:0;z-index:55;padding:6px max(4px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--paper)}
-.primary-nav button{flex:1;max-width:180px;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:var(--ink-soft);font:500 11px/1.2 system-ui,sans-serif}
-.primary-nav button{padding-inline:0;white-space:nowrap}
-.primary-nav svg{width:22px;height:22px;display:block}
-.primary-nav button.active{color:var(--nav-accent)}
+.primary-nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;z-index:55;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);border-top:1px solid var(--line);background:var(--paper)}
+.primary-nav button{flex:1;max-width:180px;min-width:0;min-height:54px;padding:3px 0;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--ink-soft);font:500 10px/1.2 system-ui,sans-serif}
+.primary-nav svg{width:26px;height:26px;display:block}
+.primary-nav button.active{color:var(--nav-accent);font-weight:650}
 .primary-nav button:focus-visible,.workspace-row button:focus-visible{outline:2px solid var(--nav-accent);outline-offset:-3px}
 main{padding-bottom:calc(var(--primary-nav-height) + 90px)}
 .fab{bottom:calc(var(--primary-nav-height) + 16px)}
@@ -718,8 +717,8 @@ html.mobile-input-open .record-editor,html.mobile-input-open #stickyCaptureOverl
 #stickyCaptureOverlay .modal-actions button{min-height:48px;min-width:100px}
 #stickyDiscardConfirm{padding:12px;border:1px solid var(--amber);border-radius:6px;margin-top:12px}
 @media(max-width:700px){header{grid-template-columns:minmax(74px,1fr) auto;gap:4px;padding:8px}header .header-actions{grid-column:2;grid-row:1;gap:4px}header .sync-status{grid-column:1/-1;grid-row:2}.workspace-tabs{padding:0 8px}}
-@media(max-width:355px){header{grid-template-columns:1fr auto}header .app-title{grid-column:1;grid-row:1}header .sync-status{grid-column:2;grid-row:1}header .header-actions{grid-column:1/-1;grid-row:2;justify-content:flex-end;gap:8px}.primary-nav button{font-size:10px}}
-@media(max-width:700px){.primary-nav{padding-bottom:max(30px,calc(env(safe-area-inset-bottom) + 12px))}}
+@media(max-width:355px){header{grid-template-columns:1fr auto}header .app-title{grid-column:1;grid-row:1}header .sync-status{grid-column:2;grid-row:1}header .header-actions{grid-column:1/-1;grid-row:2;justify-content:flex-end;gap:8px}}
+@media(min-width:768px){.primary-nav button{min-height:56px;font-size:11px}}
 /* Learning: short lists at the entrance; metadata and content live in details. */
 .learning-short-list{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:10px 0 18px;background:var(--surface)}
 .learning-short-row{display:block;width:100%;text-align:left;padding:12px 14px;min-height:54px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:inherit;overflow-wrap:anywhere;cursor:pointer}
@@ -1073,22 +1072,41 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 }
 /* Calc: tools share a screen, never their inputs. */
 #viewCalc [hidden]{display:none!important}
-#viewCalc .calc-tabs,#cg-tool .cg-sex{display:flex;gap:4px}
-#viewCalc .calc-tabs{margin:6px 0 10px}
-#viewCalc .calc-tabs button,#cg-tool button{border:1px solid var(--line);border-radius:2px;min-height:42px;color:var(--ink-soft);font:inherit;font-size:13px;background:transparent;cursor:pointer}
-#viewCalc .calc-tabs button,#cg-tool .cg-sex button{flex:1;padding:4px 2px}
-#viewCalc .calc-tabs button[aria-pressed=true],#cg-tool button[aria-pressed=true]{font-weight:650;color:var(--pine);background:var(--pine-soft);border-color:var(--pine)}
-#cg-tool{max-width:520px;margin:0 auto 24px}
-#cg-tool .calc-heading{justify-content:space-between}
-#cg-tool .calc-heading button{padding:4px 12px}
-#cg-tool .cg-row{display:grid;grid-template-columns:minmax(100px,40%) 1fr;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
-#cg-tool .cg-row small{font-size:12px;color:var(--ink-soft)}
-#cg-tool input{min-width:0;width:100%;box-sizing:border-box;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:8px 12px;min-height:44px;font-size:16px;font-variant-numeric:tabular-nums;scroll-margin-top:calc(var(--calc-top) + 12px)}
-#cg-tool input[aria-invalid=true]{border-color:var(--rust,#c57347)}
-#cg-tool .cg-answer{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:10px 0;border-bottom:2px solid var(--pine);font-size:14px}
-#cg-tool output{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--pine)}
-#cg-tool #cg-detail{min-height:20px;margin-top:6px;font-size:13px;overflow-wrap:anywhere}
-#cg-tool .hint{font-size:12.5px;margin:6px 0;line-height:1.6}
+#viewCalc .calc-tabs,#cg-tool .cg-sex{display:flex}
+#viewCalc .calc-tabs button,#cg-tool button{color:var(--ink-soft);font:inherit;font-size:13px;background:transparent;cursor:pointer;min-height:44px;border:0;border-radius:0;padding:0}
+#cg-tool{max-width:510px;margin:0 auto 24px;font-variant-numeric:tabular-nums}
+#cg-tool .cg-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 10px}
+#cg-tool .cg-head h2{margin:0;font:650 18px/1.3 system-ui,sans-serif;letter-spacing:-.025em}
+#cg-tool .cg-head p{margin:3px 0 0;font-size:11.5px;line-height:1.45;color:var(--ink-soft)}
+#cg-tool #cg-clear{display:flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0;font-size:12px;padding:0 3px;color:var(--pine)}
+#cg-tool #cg-clear svg{width:15px;height:15px}
+#cg-tool .cg-sex{align-items:center;gap:10px;font-size:12px;font-weight:600;color:var(--ink-soft);border-bottom:1px solid var(--line)}
+#cg-tool #cg-sex-label{margin-right:auto}
+#cg-tool .cg-sex button{position:relative;min-width:62px;padding:0 9px;color:var(--ink)}
+#cg-tool .cg-sex button[aria-pressed=true]{color:var(--pine);box-shadow:inset 0 -2px var(--pine);font-weight:700}
+#cg-tool .cg-sex button::before{content:"";display:inline-block;width:10px;height:10px;border:1px solid var(--ink-soft);border-radius:50%;vertical-align:-1px;margin-right:6px}
+#cg-tool .cg-sex button[aria-pressed=true]::before{background:var(--pine);border-color:var(--pine);box-shadow:inset 0 0 0 2px var(--paper)}
+#cg-tool .cg-fields{display:grid;grid-template-columns:1fr 1fr 1.18fr;gap:clamp(12px,4vw,22px);margin:18px 0}
+#cg-tool .cg-fields label{min-width:0;display:block;cursor:text;color:var(--ink-soft);font-size:12px;font-weight:600}
+#cg-tool .cg-fields small{font-size:10.5px;font-weight:400;margin-left:3px;white-space:nowrap}
+#cg-tool .cg-fields label:focus-within{color:var(--pine)}
+#cg-tool input{display:block;min-width:0;width:100%;height:44px;box-sizing:border-box;border:none;border-bottom:1px solid var(--ink-soft);border-radius:0;color:var(--ink);background:none;padding:2px 0 0;font:550 19px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:none}
+#cg-tool input:focus{outline:0;border-color:var(--pine);box-shadow:inset 0 -1px var(--pine)}
+#cg-tool input[aria-invalid=true]{border-color:var(--shu);box-shadow:inset 0 -1px var(--shu)}
+#cg-tool .cg-answer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:5px 0;color:var(--pine);font-size:13px}
+#cg-tool .cg-answer span{display:inline-flex;align-items:baseline;gap:7px;color:var(--ink-soft);font-size:12px}
+#cg-tool output{font:650 34px/1.15 system-ui,sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--pine)}
+#cg-tool #cg-detail{min-height:20px;margin:0 0 10px;font-size:12px;line-height:1.55;color:var(--ink-soft);overflow-wrap:anywhere}
+#cg-tool:has([aria-invalid=true]) #cg-detail{color:var(--shu)}
+#cg-tool .cg-result-area{border-bottom:1px solid var(--line)}
+#cg-tool .hint{font-size:12px;color:var(--ink-soft);margin:10px 0 0;line-height:1.6}
+#cg-tool .calc-guide summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:12px;padding:0;list-style:none}
+#cg-tool .calc-guide summary::-webkit-details-marker{display:none}
+#cg-tool .calc-guide summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:-4px 5px 0}
+#cg-tool .calc-guide[open] summary::after{transform:rotate(225deg);margin-top:4px}
+#cg-tool .calc-guide p{font-size:12.5px}
+#cg-tool .cg-privacy{font-size:11px;display:flex;align-items:center;gap:6px;margin:9px 0 0;color:var(--ink-soft)}
+#cg-tool .cg-privacy svg{width:13px;height:13px;flex-shrink:0}
 #viewCalc .snap-line .snap-unknown{color:var(--ink-soft);background-color:transparent;font-size:11.5px}
 #viewCalc .snap-line .snap-unknown[aria-pressed=true]{color:var(--ink);background-color:var(--line);box-shadow:inset 0 -2px var(--ink-soft)}
 #viewCalc #snap-fer{grid-template-columns:1fr 48px;padding-top:0}
@@ -2426,7 +2444,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.93.0';
+const APP_VERSION = 'v2.93.1';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -9025,33 +9043,38 @@ function mountKit(host){
 function mountCalcTools(host){
  host.innerHTML=`
   <div class="calc-tabs" role="group" aria-label="計算ツール">
-   <button type="button" aria-controls="cyto-tool" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="10" r="3"/><circle cx="15" cy="5" r="2.5"/><circle cx="15" cy="15" r="2.5"/><path d="M8 9l5-3m-5 5 5 3"/></svg>Cytokines</button>
-   <button type="button" aria-controls="cg-tool" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6m-5 0v6L3 16q-1 2 2 2h10q3 0 2-2l-5-8V2M6 12h8"/></svg>Ccr</button>
+   <button type="button" aria-controls="cg-tool" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6m-5 0v6L3 16q-1 2 2 2h10q3 0 2-2l-5-8V2M6 12h8"/></svg>Ccr</button>
+   <button type="button" aria-controls="cyto-tool" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="10" r="3"/><circle cx="15" cy="5" r="2.5"/><circle cx="15" cy="15" r="2.5"/><path d="M8 9l5-3m-5 5 5 3"/></svg>Cytokines</button>
    <button type="button" aria-controls="kit-tool" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z"/></svg>Tools</button>
   </div>
   <div id="kit-tool" hidden></div>
-  <div id="cyto-tool"></div>
-  <div id="cg-tool" hidden>
-   <div class="calc-heading"><h2>Cockcroft–Gault 式</h2><button id="cg-clear" type="button">クリア</button></div>
-   <p class="hint">成人の推算クレアチニンクリアランス。血清Crが安定している時に使用します。</p>
-   <div class="cg-row"><span id="cg-sex-label">性別</span><div class="cg-sex" role="group" aria-labelledby="cg-sex-label">
+  <div id="cyto-tool" hidden></div>
+  <div id="cg-tool">
+   <div class="cg-head">
+    <div><h2>Cockcroft–Gault</h2><p>成人の推算クレアチニンクリアランス</p></div>
+    <button id="cg-clear" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/></svg>クリア</button>
+   </div>
+   <div class="cg-sex" role="group" aria-labelledby="cg-sex-label">
+    <span id="cg-sex-label">性別</span>
     <button type="button" value="male" aria-pressed="false">男性</button><button type="button" value="female" aria-pressed="false">女性</button>
-   </div></div>
-   <label class="cg-row"><span>年齢 <small>歳</small></span><input id="cg-age" type="text" inputmode="numeric" autocomplete="off" placeholder="歳" enterkeyhint="next"></label>
-   <label class="cg-row"><span>体重 <small>kg</small></span><input id="cg-kg" type="text" inputmode="decimal" autocomplete="off" placeholder="計算に使う体重" enterkeyhint="next"></label>
-   <label class="cg-row"><span>血清Cr <small>mg/dL</small></span><input id="cg-cr" type="text" inputmode="decimal" autocomplete="off" placeholder="血清クレアチニン" enterkeyhint="done"></label>
-   <div aria-live="polite" aria-atomic="true">
-    <div class="cg-answer"><b>推算Ccr</b><span><output id="cg-result" for="cg-age cg-kg cg-cr">—</output> mL/min</span></div>
+   </div>
+   <div class="cg-fields">
+    <label>年齢 <small>歳</small><input id="cg-age" type="text" inputmode="numeric" autocomplete="off" placeholder="—" enterkeyhint="next"></label>
+    <label>体重 <small>kg</small><input id="cg-kg" type="text" inputmode="decimal" autocomplete="off" placeholder="—" enterkeyhint="next"></label>
+    <label>血清Cr <small>mg/dL</small><input id="cg-cr" type="text" inputmode="decimal" autocomplete="off" placeholder="—" enterkeyhint="done"></label>
+   </div>
+   <div class="cg-result-area" aria-live="polite" aria-atomic="true">
+    <div class="cg-answer"><b>推算 Ccr</b><span><output id="cg-result" for="cg-age cg-kg cg-cr">—</output> mL/min</span></div>
     <p id="cg-detail"></p>
    </div>
-   <p class="hint">体重・Crの自動補正なし。AKIなどでCrが変動中は推算が不正確です。極端な体格や筋肉量では体重の選択と結果の解釈に注意してください。</p>
+   <p class="hint">血清Crが安定した成人用。体重・Crの自動補正なし。AKIなどでCrが変動中のときや、体格・筋肉量が極端な場合は推算値に注意。</p>
    <details class="calc-guide"><summary>計算式と注意点</summary>
     <p>（140 − 年齢）× 体重（kg）÷（72 × 血清Cr（mg/dL））。女性はさらに0.85倍。表示は小数第1位まで。</p>
     <p>体表面積補正のない推算Ccrです。薬剤ごとに電子添文で腎機能の指標・単位と体重の扱いを確認してください。</p>
     <a href="https://www.fda.gov/media/71114/download#page=14" target="_blank" rel="noopener noreferrer">FDA 計算式 ↗</a>
     <a href="https://www.sps.nhs.uk/articles/calculating-kidney-function/" target="_blank" rel="noopener noreferrer">NHS SPS 推算の限界 ↗</a>
    </details>
-   <p class="hint">入力内容は保存・同期されません。Calcを離れると消えます。</p>
+   <p class="cg-privacy"><svg viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.4" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 1 1 6 0v2"/></svg>入力は保存・同期されず、Calcを離れると消えます。</p>
   </div>`;
  mountKit($('kit-tool'));
  const tabs=host.querySelectorAll('.calc-tabs button');
@@ -9083,7 +9106,7 @@ function mountCalcTools(host){
    return n
   });
   if(problem||!sex||age===null||kg===null||cr===null){
-   detail.textContent=problem||'性別・年齢・体重・血清Crを入力すると自動計算します。';return
+   detail.textContent=problem||[!sex&&'性別',age===null&&'年齢',kg===null&&'体重',cr===null&&'血清Cr'].filter(Boolean).join('・')+'を入力してください。';return
   }
   const female=sex==='female';
   const ccr=(140-age)*kg/(72*cr)*(female?0.85:1);
