@@ -1114,6 +1114,21 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 #kit-tool .kit-line{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 #kit-tool .kit-go{text-align:left;flex:1;font-size:14px;font-weight:550;line-height:1.45;padding:10px 4px}
 #kit-tool .kit-star{font-size:19px;color:var(--muted);width:44px;flex:none}
+#kit-tool .kit-modes,#kit-tool .kit-peers,#kit-tool .kit-options{display:grid;gap:4px;margin:7px 0;grid-template-columns:repeat(5,minmax(0,1fr))}
+#kit-tool .kit-modes[hidden],#kit-tool .kit-options[hidden]{display:none}
+#kit-tool .kit-peers{grid-template-columns:repeat(auto-fit,minmax(min(98px,100%),1fr))}
+#kit-tool .kit-options{grid-template-columns:repeat(auto-fit,minmax(48px,1fr));grid-column:1/-1;margin:2px 0}
+#kit-tool :is(.kit-modes,.kit-peers,.kit-options) button{white-space:normal;min-width:0;line-height:1.4;min-height:42px;padding:4px 1px;font-size:12px;letter-spacing:0;border:1px solid var(--line);border-radius:2px;overflow-wrap:anywhere}
+#kit-tool .kit-modes button{color:var(--pine);font-weight:700;border:0;border-bottom:2px solid var(--line)}
+#kit-tool :is(.kit-modes,.kit-peers) button[aria-current=true]{border-color:var(--pine);color:var(--pine);background:var(--pine-soft);font-weight:700}
+#kit-tool .kit-options button{font-size:13px;color:var(--pine)}
+#kit-tool .kit-more{border-bottom:1px solid var(--line);margin:0}
+#kit-tool .kit-more summary{color:var(--pine);font-size:13px;padding:12px 0;cursor:pointer}
+#kit-tool .kit-clock{font-variant-numeric:tabular-nums;line-height:1.9}
+#kit-tool .kit-field input,#kit-tool .kit-field select{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+#kit-tool .kit-note{color:var(--ink)}
+#kit-tool .kit-alert{color:var(--ink);font-size:13px;line-height:1.6;margin:4px 0;border-left:3px solid #c7783e;padding-left:8px}
+#kit-tool .kit-alert:empty{display:none}
 #kit-tool .kit-star[aria-pressed=true]{color:var(--pine)}
 #kit-tool small{display:block;color:var(--ink-soft);font-size:12px;font-weight:400;line-height:1.55}
 #kit-tool .kit-count{margin:12px 4px 2px;color:var(--pine);font-size:12px}
@@ -2390,7 +2405,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.90.1';
+const APP_VERSION = 'v2.91.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -7956,43 +7971,184 @@ function clinicalTools(){
  direct('cytokines','Cytokines','サイトカイン推論・炎症の起点','cyto-tool','免疫');
  direct('ccr','Ccr','Cockcroft–Gault・クレアチニンクリアランス','cg-tool','腎・電解質');
 
- const drugs=['フェンタニル 50 μg/mL','プロポフォール 1%（10 mg/mL）','ミダゾラム 5 mg/mL'];
+ // Adult reference doses are selected explicitly. An ICU rate never carries into a bolus.
+ const weight=n('投与計算に使う体重','kg・成人',20,250);
+ const ready=spec=>({...yes('規格・適応・禁忌を照合　'+spec),pair:['未確認','確認済']});
+ const choices=(f,set)=>({...f,choices:set});
+ const fWarn='喘息、痙攣歴、頭部外傷等による昏睡、筋弛緩薬禁忌、ナルメフェン投与中・中止後1週以内等は禁忌。呼吸抑制・筋強直に注意。';
+ const mWarn='ショック、昏睡、重症筋無力症、急性閉塞隅角緑内障、リトナビル含有薬等は禁忌。肝・腎障害や高齢で遷延に注意。';
  const induction=[
-  ['フェンタニル','μg',50,5,'旧版で成人用と記した数値は小児欄の誤引用です。使用しないでください。成人の用量は添文の該当欄で確認。鎮痛薬。急速投与時の筋強直・呼吸抑制に注意。'],
-  ['プロポフォール','mg',10,2.5,'国内添文の全身麻酔導入では0.5 mg/kg/10秒で就眠まで調節。循環抑制に注意。表示量を一括投与しない。'],
-  ['ミダゾラム','mg',5,0.3,'国内添文の全身麻酔導入では0.15〜0.30 mg/kgを1分以上かけて緩徐静注。呼吸抑制・効果遷延に注意。']
+  ['fentanyl','フェンタニル','麻薬・鎮痛補助','μg',50,[1,2,3],
+   '海外・救急挿管の補助　1〜3 μg/kg。喉頭展開での昇圧が危険な場合に限り検討。全例の前投薬にはせず、低血圧時は避ける。','0.1 mg/2 mL または 0.25 mg/5 mL',
+   '海外の補助投与例は30〜60秒で緩徐静注。鎮痛発現の目安は1〜2分。単独では就眠を保証できない。',fWarn,
+   '国内添文の成人バランス麻酔導入は1.5〜8 μg/kgを緩徐静注等。適応・麻酔管理が異なるため、この換算は海外の補助投与の範囲のみ。v2.90.0の小児欄の誤記は撤回。','fent adj ftiming jp'],
+  ['propofol','プロポフォール','就眠・鎮静','mg',10,[2,2.5],
+   '国内・全身麻酔導入　0.5 mg/kgを10秒あたりの速度として就眠まで調節。通常の就眠時総量は2〜2.5 mg/kg。','1% 200 mg/20 mL等',
+   '就眠したらそこで止める。通常総量を一括で押さない。','低血圧・無呼吸に注意。ASA III/IV・衰弱ではさらに緩徐に。高齢・鎮痛薬併用時は少量でも就眠し得る。',
+   '2%製剤や希釈液には使えない。投与前から血圧監視、換気と昇圧の準備。就眠後の鎮痛は別に評価する。','prop'],
+  ['midazolam','ミダゾラム','ドルミカム・就眠・鎮静','mg',5,[0.15,0.2,0.3],
+   '国内・全身麻酔導入　0.15〜0.30 mg/kgを1分以上かけて緩徐静注。ICU鎮静導入は別用量。','10 mg/2 mL 原液',
+   '呼吸・血圧・就眠を確認。効果が出る前に重ねない。希釈時は「希釈照合」へ。',mWarn,
+   '麻薬併用で呼吸・循環抑制が増強し得る。全身麻酔と人工呼吸中の鎮静で用量・追加間隔が違う。挿管後の用法は「持続」で確認。','mid'],
+  ['ketamine','ケタミン','ケタラール・麻酔導入','mg',10,[1,1.5,2],
+   '国内・静脈麻酔　通常1〜2 mg/kgを1分以上かけて緩徐静注。','静注用 50 mg/5 mL または 200 mg/20 mL',
+   '急速投与による呼吸抑制に注意。吸引・換気を準備。','脳血管障害、脳圧亢進、高血圧（収縮期160 mmHg以上、拡張期100 mmHg以上）、重症心代償不全、痙攣歴、外来等は禁忌。',
+   '血圧上昇を期待して一律に選ばない。筋注用製剤は濃度が異なるため、この計算には使えない。','ket'],
+  ['rocuronium','ロクロニウム','エスラック・筋弛緩','mg',10,[0.6,0.9],
+   '国内・挿管時の筋弛緩　通常0.6 mg/kg静注、上限0.9 mg/kg。鎮痛・就眠作用なし。','25 mg/2.5 mL または 50 mg/5 mL',
+   '麻酔導入下で使用。自発呼吸回復まで必ず調節呼吸。呼吸管理・筋弛緩モニター・拮抗の準備。','肥満で実体重をそのまま使うと作用遷延のおそれ。高齢、肝・腎障害では回復遅延に注意。',
+   '「動かない」は鎮静の指標にならない。作用中に導入薬が切れないよう挿管前から鎮痛・鎮静の持続を用意。海外RSIの高用量を国内上限に代入しない。','roc']
  ];
- induction.forEach(([name,u,c,max,info],i)=>{
-  add(['fentanyl','propofol','midazolam'][i],'挿管時の'+name,drugs[i]+'・'+(i?'鎮静':'麻薬・鎮痛'),
-   [kg,n('選択した用量',u+'/kg',0.001,max),{...yes('手元の製剤規格　'+drugs[i]),pair:['未確認','一致']}],
-   (w,x,ok)=>ok?fmt(w*x,4)+' '+u+'　原液 '+fmt(w*x/c,4)+' mL\n'+w+' kg × '+x+' '+u+'/kg ÷ '+c+' '+u+'/mL。調製後の濃度には使えません。':'!規格を確認してください',
-   info+'\n救急挿管の推奨量を自動選択する機能ではありません。高齢・ショック・併用時は通常量でも過量になり得ます。気道管理・蘇生・監視体制下で用量を個別に決定。3剤を一律に併用しません。',['fent','prop','mid'][i])
- });
+ for(const [id,name,sub,u,c,doses,guide,spec,how,warn,more,refs] of induction){
+  const unit=u+'/kg',strength=c+' '+u+'/mL',max=doses.at(-1);
+  add(id,'挿管時の'+name,sub+'・'+strength,
+   [weight,choices(n('選択量',unit,id==='fentanyl'?1:0.001,max),doses),ready(spec+'（'+strength+'）')],
+   (w,x,ok)=>{
+    if(!ok)return '!製剤・適応・禁忌を確認してください';
+    if(x>max||x<=0||id==='fentanyl'&&x<1)return '!換算範囲外';
+    const amount=w*x,ml=amount/c;
+    return (x<doses[0]?'!通常の参照量未満　単位と選択量を再確認\n':'')+fmt(amount,4)+' '+u+'　原液 '+fmt(ml,4)+' mL\n'+name+'　'+w+' kg × '+x+' '+unit+' ÷ '+strength+
+     (id==='propofol'?'\n通常速度の換算 '+fmt(w*0.05)+' mL/10秒。ASA III/IV・衰弱では例として半速 '+fmt(w*0.025,4)+' mL/10秒。':'')+
+     (id==='rocuronium'?'\n50 mg/5 mL製剤なら '+fmt(ml/5,4)+' 本相当。全量に丸めない。'+(x>0.6?' 通常量を超過。作用遷延に注意。':''):'')+
+     '\n'+how
+   },guide+'\n'+warn,refs+' rsi');
+  Object.assign(list.at(-1),{phase:'ind',short:name,extra:[['投与時の注意',how+' '+more]]})
+ }
+ const midMix=['10 mg/2 mL 原液','10 mg＋生食で全10 mL','10 mg＋生食で全20 mL','30 mg＋生食で全10 mL'];
+ const midConc=[5,1,0.5,3];
+ add('midmix','ミダゾラムの希釈照合','ドルミカム・mg ⇄ mL・生食',
+  [pick('調製後の規格',midMix.join('|')),pick('換算方向','mg → mL|mL → mg'),n('換算する量','換算元',0.001,100),ready('10 mg/2 mL')],
+  (i,rev,x,ok)=>{
+   if(!ok)return '!規格確認が必要です';
+   const c=midConc[i],mg=rev?x*c:x,v=mg/c,total=i===2?20:i?10:2;
+   return (v>total?'!調製した全量を超過\n':'')+fmt(mg,4)+' mg ＝ '+fmt(v,4)+' mL\n'+c+' mg/mL　原液 '+fmt(c*total/5)+' mL ＋ 生食 '+fmt(total-c*total/5)+' mL ＝ 全 '+total+' mL。投与可否・適量は別途確認。'
+  },'算術照合のみ。原液は5 mg/mL。院内で承認された調製法・安定性を確認し、全量と濃度をラベルに明記。用量選択は導入と持続で別。','mid');
+ Object.assign(list.at(-1),{phase:'ind',short:'希釈照合',direction:1,qty:2,units:['mg','mL']});
+ const pumps=[
+  ['fentpump','フェンタニル','μg',[1,2],['原液','原液20＋生食30 mL'],[50,20],
+   '海外・人工呼吸中の鎮痛例　1〜2 μg/kg/h。国内添文にICU持続鎮痛の用量規定なし。全例の開始量ではない。',fWarn,
+   '0.1 mg/2 mL製剤。希釈例は原液20 mL（1,000 μg）＋生食30 mLで全50 mL。蓄積・覚醒遅延を監視。鎮痛だけで筋弛緩中の就眠を担保しない。','fent sed jp'],
+  ['proppump','プロポフォール','mg',[0.3,1,2,3],['1% 原液'],[10],
+   '国内・人工呼吸中の鎮静　0.3 mg/kg/hから持続静注、通常0.3〜3 mg/kg/hで調節。急速投与しない。','血圧低下・徐脈、長期投与時の代謝性アシドーシス・横紋筋融解等に注意。',
+   '鎮痛作用は期待できない。循環動態・鎮静深度・脂質を確認。無菌管理、交換間隔は採用製剤の添文に従う。','prop'],
+  ['midpump','ミダゾラム','mg',[0.03,0.06,0.1,0.18],midMix,midConc,
+   '国内・人工呼吸中の維持鎮静　0.03〜0.06 mg/kg/hで開始、推奨範囲0.03〜0.18 mg/kg/h。',mWarn,
+   'ICUで新たに鎮静導入が必要な場合の添文は初回0.03 mg/kgを1分以上、追加0.03 mg/kgは5分以上あけ、導入総量は0.30 mg/kgまで。挿管導入薬が残る場合に自動で追加しない。','mid'],
+  ['dexpump','デクスメデトミジン','μg',[0.2,0.4,0.7],['200 μg/50 mL シリンジ'],[4],
+   '国内・プレセデックス　成人ICU維持0.2〜0.7 μg/kg/h。維持から開始も可能。初期負荷は計算対象外。','徐脈・低血圧に注意。肝障害では減量を考慮。濃縮バイアルは対象外。',
+   '浅い鎮静を優先するときの候補。変更時は既存薬の残効と鎮痛を再評価し、切替中の覚醒や過鎮静を監視。深い鎮静が必要な場合に単剤と決めない。','dex pad']
+ ];
+ for(const [id,name,u,doses,forms,conc,guide,warn,more,refs] of pumps){
+  const unit=u+'/kg/h',lo=doses[0],hi=doses.at(-1);
+  add(id,'挿管後の'+name,'持続静注・ポンプ・'+unit+' ⇄ mL/h',
+   [weight,pick('製剤と最終濃度',forms.map((s,i)=>conc[i]+' '+u+'/mL ｜ '+s).join('|')),
+    pick('換算方向',unit+' → mL/h|mL/h → '+unit),choices(n('換算する値','換算元',0.0001,1000),doses),ready('選択した濃度・単位')],
+   (w,i,rev,x,ok)=>{
+    if(!ok)return '!製剤・適応・禁忌を確認してください';
+    const c=conc[i],dose=rev?x*c/w:x,rate=rev?x:w*x/c;
+    const outside=dose<lo-1e-9||dose>hi+1e-9;
+    if(outside&&!rev)return '!参照範囲外　単位・濃度と指示を再確認\n設定流量は表示しません。';
+    return (outside?'!参照範囲外　ポンプ設定を至急確認\n':'')+(rev?fmt(dose,5)+' '+unit:fmt(rate,4)+' mL/h')+
+     '\n'+name+'　'+fmt(rate,4)+' mL/h × '+c+' '+u+'/mL ＝ '+fmt(rate*c,4)+' '+u+'/h\n'+w+' kg で '+fmt(dose,5)+' '+unit+'。'+
+     (id==='midpump'&&dose>0.06000001?'通常の開始範囲を超えています。':'')+'ポンプの刻みと投与経路を別に照合。'
+   },guide+'\n'+warn+(forms.length>1?' 希釈は院内の配合・安定性を確認。':''),refs+' sedGuide');
+  Object.assign(list.at(-1),{phase:'icu',short:id==='dexpump'?'DEX':name,direction:2,qty:3,units:[unit,'mL/h'],extra:[['調製・切り替え時の注意',more]]})
+ }
  add('gamma','γ計算','持続投与・μg/kg/min ⇄ mL/h',
   [pick('換算方向','γ → mL/h|mL/h → γ'),kg,n('薬剤の総量','mg',0.0001,100000),n('希釈後の全量','mL',0.01),n('換算元の値','選んだ方向の左側',0.00001)],
   (rev,w,mg,ml,x)=>{const c=1000*mg/ml;return (rev?fmt(x*c/(60*w),5)+' μg/kg/min':fmt(x*w*60/c,4)+' mL/h')+'\n濃度 '+fmt(c,4)+' μg/mL。流量＝γ × 体重 × 60 ÷ 濃度。'},
   '薬剤量はmg、γはμg/kg/min。希釈液のみの容量と混同せず、指示量とポンプの設定単位を再確認。','gamma');
  cat='腎・電解質';
- add('hypona','低Na血症の補正','低ナトリウム・補正幅と輸液後の予測',
-  [n('24時間内の開始Na','mEq/L',60,160),n('現在のNa','mEq/L',60,160),n('推定総体水分量 TBW','L',2,180),n('輸液中のNa','mEq/L',0,1000),n('輸液中のK','mEq/L',0,100),n('予定輸液量','mL',1,10000)],
+ const naLimit='欧州の補正上限は初日＋10、以後各24時間＋8 mEq/L。米国・アイルランド専門家案ではODS高リスク（Na ≤105、低K、低栄養、アルコール使用障害、進行肝疾患等）はどの24時間も＋8以内、目標＋4〜6。上限を目標にしない。';
+ const naStop='上がり過ぎたら能動的補正を中断し直ちに専門医へ。厳密な入出量・Na監視下で再低下を検討。欧州指針の相談例は電解質を含まない水分（5%糖液等）10 mL/kgを1時間で、必要時デスモプレシン2 μg静注（反復は8時間以上あける）。国内の承認・院内手順を別途確認。';
+ const naCause='低張性かを血糖・血清浸透圧で確認。可能なら治療前に尿浸透圧と尿Naを同時採取。循環不安定なら蘇生を優先。脱水補正や副腎不全の治療で急に水利尿が起こり得る。SIADHを疑うなら副腎不全・薬剤を確認し、生食を機械的に続けない。';
+ const naWater='尿量を毎時追い、急に100 mL/h超へ増えたら安定までNaを2時間ごとに確認。K補正でもNaは上がり得る。再検は同一測定法を優先。';
+ const bolus='欧州指針の初回例　3%食塩水150 mLを20分で静注（450 mL/h、予定量150 mLで停止）。体格が著しく異なる場合は2 mL/kgを検討。';
+ const naVal=label=>n(label,'mEq/L',60,160);
+ add('hypona','低Na血症の補正','低ナトリウム・3%食塩水・再検と中止',
+  [pick('低Naに起因する症状','重症（痙攣・昏睡・嘔吐等）|中等症（頭痛・悪心・混乱等）|軽症・なし|原因が不明'),
+   pick('経過','治療前|初回後も症状持続|2回後も症状持続|3回以上・持続投与中|症状が改善'),
+   naVal('今回の治療開始Na'),naVal('現在のNa'),naVal('直近24hの最低Na（開始時含む）'),
+   pick('ODSリスク','高い・不明|高くない')],
+  (sev,stage,base,now,low,risk)=>{
+   if(low>Math.min(base,now)||(!stage&&base!==now))return '!時点を確認　治療前は開始値と現在値を同じにし、最低値には両方を含めます。';
+   const delta=now-base,rise=now-low,high=!risk||low<=105;
+   const label='開始から '+(delta>0?'+':'')+fmt(delta)+' ／ 24h最低値から ＋'+fmt(rise)+' mEq/L';
+   const watch='\n'+(high?'ODS高リスク扱い。':'')+naWater;
+   if(rise>=8)return '!追加補正を止め、至急再評価\n'+label+'。＋8以上で保守的に警告。過去のピークも確認。\n'+naStop+watch;
+   if(now>=135||base>=135)return '!低Na補正の適用を再確認\n'+label;
+   if(stage===4)return '改善あり　3%は中止し原因治療へ\n'+label+'。重症改善後は6・12時間後、安定まで毎日。中等症は開始1・6・12時間後。'+watch;
+   if(now>=130||sev===3)return '!症状の他原因を緊急評価\n'+label+'。3%を自動で追加しない。意識・呼吸・循環の管理を優先。'+watch;
+   if(rise>=6)return '!補正上限に近い　追加前に至急再評価\n'+label+'。高張液の継続を見直し、尿量とNaを頻回確認。'+watch;
+   if(sev===0){
+    if(delta>=5||stage>=3)return '!反復ボーラスを終了し集中監視\n'+label+'。症状が続けば他原因を検索。＋5後も未改善なら専門医と持続の適否を判断。上の「改善しない場合」を参照。'+watch;
+    return '!重症　救急対応・集中監視\n'+label+'\n'+(stage?'20分ごとに実測Naと症状を確認。未改善かつ＋5未満なら同じ量の反復を検討（初回を含め計3回まで）。':'初期目安は1時間で＋5。20分でNa再検し、症状と合わせて反復を判断（初回を含め計3回まで）。')+'\n'+(stage?'初回の参照量　':'')+bolus+watch
+   }
+   if(sev===1)return '中等症　速やかに原因評価\n'+label+'\n'+(stage?'単回後の自動追加なし。増悪・Na低下なら重症対応を再評価。':bolus+' 単回。')+'開始1・6・12時間後にNa測定。'+watch;
+   return '原因・体液量で輸液を選択\n'+label+'。慢性で軽症なら数値だけで3%を開始しない。急性の急低下は専門医へ。循環が安定した細胞外液量減少では生食等0.5〜1 mL/kg/hが欧州の例。'+watch
+  },'成人・初期24時間の低張性低Na。痙攣・昏睡・呼吸障害は入力を待たず救急対応。症状の原因と時間軸を確認。','euna ods na2');
+ Object.assign(list.at(-1),{phase:'na',short:'初動・再検',extra:[
+  ['3%をいつ止めるか',bolus+' 重症は20分ごとに症状・Naを確認。症状改善または＋5で反復を止める。中等症は単回を検討。'+naLimit],
+  ['改善しない場合','＋5後も重症症状が続けば他原因を並行検索。欧州指針では厳密な監視下で3%持続によりさらに毎時＋1を目安、症状改善・計＋10・Na 130の最も早い時点で終了。高リスクの低い上限を優先。持続中は少なくとも4時間ごとにNa測定。'],
+  ['脱水・SIADH・ステロイド',naCause],['水利尿と過補正',naWater+naStop]]});
+ add('namix','食塩水の調製照合','高張食塩水・3%・10% NaCl',
+  [n('残した生食 0.9%','mL・抜いた後',1,2000),n('添加する10% NaCl','mL',0,1000),n('実際に投与する量','mL',1,3000)],
+  (ns,ten,v)=>{
+   const total=ns+ten,p=(0.9*ns+10*ten)/total,c=p*10/58.44*1000;
+   return (Math.abs(p-3)>1e-8?'!3%とは異なる濃度\n':'')+fmt(p,5)+'%　全 '+fmt(total)+' mL ／ Na 約'+fmt(c,1)+' mEq/L\n'+
+    (v>total?'! 全量が不足。予定量を投与できません。':fmt(v)+' mL中のNa 約'+fmt(c*v/1000,2)+' mEq。')+' 調製全量を投与量と混同しない。'
+  },'薬剤部の調製済み製剤を優先。院内で承認された無菌調製とダブルチェックが前提。10%は原液投与不可。生食と10%を体積比10対3で混ぜると計算上3%。','sal ten euna');
+ Object.assign(list.at(-1),{phase:'na',short:'3%調製',templates:[['3%の組成例',[200,60,150]],['置換の検算',[80,20,100]]],extra:[['濃度の落とし穴','生食100 mLから20 mL抜き10%を20 mL足すと2.72%。生食100 mLに10%を30 mL加えた場合は3%でも全130 mL。150 mLには不足。実充填量と容器容量も確認。']]});
+ add('naforecast','輸液後のNa予測','低Na・TBW・補正幅の試算',
+  [naVal('24時間内の開始Na'),naVal('現在のNa'),n('推定総体水分量 TBW','L',2,180),choices(n('輸液中のNa','mEq/L',0,1000),[154,513]),n('輸液中のK','mEq/L',0,100),n('予定輸液量','mL',1,10000)],
   (start,now,t,s,k,m)=>{const v=m/1000,d=v*(s+k-now)/(t+v),rise=now+d-start;
-   return (Math.max(now-start,rise)>=8?'!補正幅に注意\n':'')+'予測Na '+fmt(now+d)+' mEq/L（今回 '+(d>0?'+':'')+fmt(d)+'）\n開始から現在 '+fmt(now-start)+'、輸液後まで '+fmt(rise)+' mEq/L。\nΔNa＝輸液量(L) × (輸液Na＋K−現在Na) ÷ (TBW＋輸液量)。'},
-  '成人の閉鎖系の概算。尿量急増などで実測は予測を超えます。重症有症状は救急対応を優先。現在と予定を同じ24時間枠で比較し、尿量とNaを頻回に再評価。ODS高リスクでは24時間8 mEq/Lを超えないよう注意。8は目標値ではありません。','na na2');
- add('hypok','低K血症の補正','低カリウム・KCl希釈濃度と速度の照合',
-  [n('バッグ内の総K量','mEq',0.01,500),n('調製後の全量','mL',1,20000),n('投与時間','時間',0.01,24),n('当日の他の投与K量','mEq',0,1000)],
-  (k,v,h,other)=>{const c=k*1000/v,r=k/h,over=[c>40?'濃度':'',r>20?'速度':'',k+other>100?'1日量':''].filter(Boolean);
-   return (over.length?'!添文上限超過　'+over.join('・'):'調製内容の照合')+'\n'+fmt(c)+' mEq/L ｜ '+fmt(r)+' mEq/h ｜ 当日 '+fmt(k+other)+' mEq'+(over.length?'\n投与前に計画を再確認。':'\n輸液流量 '+fmt(v/h)+' mL/h。並行投与分の速度も確認。')},
-  'KCL注キット「テルモ」の成人補正用。静注原液・急速静注は禁止。必ず希釈混和。40 mEq/L以下、20 mEq/h以下、1日100 mEq以下。腎機能・尿量・心電図・再検K・Mgを確認。上限内でも安全を保証しません。','k');
- add('hyperk','高K血症の初期対応','高カリウム・緊急度とGI療法後の再検',
-  [n('血清K','mEq/L',0.1,15),pick('高Kを疑う心電図変化','あり|なし|未確認'),n('治療前血糖','mg/dL',1,2500),n('使用するブドウ糖濃度','%',5,50)],
-  (k,e,g,c)=>{
+   return (Math.max(now-start,rise)>=8?'!補正幅に注意　追加前に至急再評価\n':'')+'予測Na '+fmt(now+d)+' mEq/L（今回 '+(d>0?'+':'')+fmt(d)+'）\n開始から現在 '+fmt(now-start)+'、輸液後まで '+fmt(rise)+' mEq/L。\nΔNa＝輸液量(L) × (輸液Na＋K−現在Na) ÷ (TBW＋輸液量)。'},
+  '閉鎖系の試算。TBWは体重×概算係数（成人男性0.6・女性0.5、高齢男性0.5・女性0.45）。生食154、3%は約513 mEq/L。実測を優先。'+naWater,'na na2 euna ods');
+ Object.assign(list.at(-1),{phase:'na',short:'Na予測',extra:[['補正上限',naLimit]]});
+ const kCheck='重症では連続心電図、Kを2〜4時間ごとに再検し症状・心電図・腎機能・尿量と合わせ追加判断。悪化時は直ちに再評価。低Mg、消化管喪失、利尿薬、低栄養や栄養再開時のP・Mgを確認。';
+ const kLimit='KCL注キット「テルモ」1 mEq/mL。必ず希釈混和。原液静注・急速静注不可。国内上限40 mEq/L、20 mEq/h、100 mEq/日。末梢は米国レビューの10 mEq/h以下で照合。10 mEq/h以上は連続心電図。';
+ const kPO='国内・塩化カリウム徐放錠600 mg「St」は1錠8 mEq、成人通常2錠（16 mEq）を1日2回食後、計32 mEq/日。製剤間で錠数を流用しない。';
+ const kBan='徐放錠は高度腎障害（前日尿量500 mL以下、直前20 mL/h以下、高窒素血症等）、未治療のアジソン病、消化管通過障害、エプレレノン（高血圧症）やエサキセレノン併用等は禁忌。';
+ const kIV='一般補正の調製例　KCl 20 mEq（20 mL）＋生食480 mL＝全500 mL。100 mL/hで5時間なら4 mEq/h。糖による細胞内移行を避けるため糖なしの液を検討。緊急時の初期量・速度は監視下で別に決定。';
+ const sk=n('血清K','mEq/L',0.1,15);
+ add('hypok','低K血症の補正','低カリウム・内服か点滴か・再検',
+  [sk,pick('心電図異常・重い筋力低下等','あり|なし|未評価'),pick('腎機能・尿量','低下・乏尿・未評価|確認済み・保たれている'),pick('経口摂取・消化管','可能・通過良好|困難・不明')],
+  (k,sign,renal,po)=>{
+   const urgent=k<=2.5||sign===0;
+   if(k>=3.5)return '!低Kの範囲外　補正の適応を再評価\n'+(k>=6||sign===0?'直ちに心電図と緊急評価。':'単位・推移・病態を確認。');
+   const head=urgent?'!緊急評価・心電図監視下で静脈補正を検討\n':'';
+   if(!renal||sign===2)return (head||'!補正量の決定を保留\n')+'腎機能・尿量と心電図を直ちに確認。排泄低下時は蓄積するため定型量を使わず専門医へ。'+kCheck;
+   if(urgent)return head+'通常のバッグを待たず院内緊急手順へ。'+kLimit+'\n'+kCheck;
+   if(!po)return '経口補正を優先して検討\n'+kBan+'\n'+kPO+'\n再検前に漫然と上乗せしない。';
+   return '内服困難　静脈補正を検討\n'+kIV+'\n'+kLimit+'\n'+kCheck
+  },'成人。K ≤2.5、心電図異常、麻痺・呼吸筋症状は入力を待たず緊急評価。採血値だけで必要総量を決めない。','k kc kh refeed');
+ Object.assign(list.at(-1),{phase:'k',short:'内服・点滴',extra:[['内服の規格・禁忌',kBan+'\n'+kPO],['点滴の調製例',kLimit+'\n'+kIV],['再検・補正されないとき',kCheck]]});
+ add('kmix','KClの希釈と流量','低K・mEq/h・同時投与・日量',
+  [n('このバッグの総K量','mEq',0.01,500),n('調製後の全量','mL',1,20000),n('投与時間','時間',0.01,24),n('当日他のK量（並行分含む）','mEq',0,1000),n('同時に流す別のK速度','mEq/h',0,1000),pick('経路・連続心電図','末梢・監視なし|末梢・監視あり|中心・監視なし|中心・監視あり')],
+  (k,v,h,other,parallel,line)=>{
+   const c=k*1000/v,r=k/h,net=r+parallel,over=[c>40?'濃度':'',net>20?'速度':'',k+other>100?'1日量':'',net>10&&line<2?'末梢速度':'',net>=10&&line%2===0?'監視不足':'',parallel>0&&!other?'他のK量未算入':''].filter(Boolean);
+   return (over.length?'!要見直し　'+over.join('・'):'計算上の流量 '+fmt(v/h)+' mL/h')+'\n'+fmt(c)+' mEq/L ｜ バッグ '+fmt(r)+' mEq/h\n並行込み '+fmt(net)+' mEq/h ｜ 当日 '+fmt(k+other)+' mEq\n'+
+    (over.length?'設定前に修正。'+(c>40?'このK量なら最終液量は最低 '+fmt(k*25)+' mL。容量負荷が困難なら専門医へ。':''):'Kを含まない生食なら '+fmt(v-k)+' mL ＋ 1 mEq/mL製剤 '+fmt(k)+' mL。腎機能・水分制限・再検予定を照合。')
+  },kLimit+' 上限内でも安全を保証しない。並行投与がなければ速度に0。','k kh');
+ Object.assign(list.at(-1),{phase:'k',short:'希釈・ポンプ',templates:[['10 mEq / 全250 mL',[10,250,2.5]],['20 mEq / 全500 mL',[20,500,5]]],extra:[['調製と再検',kIV+'\n'+kCheck]]});
+ const caWarn='国内CKDガイドの例は心電図監視下で8.5%グルコン酸Ca 10 mLを5分で静注。ジギタリス服用時は同ガイドで禁忌。カルチコールは高K適応外で、重篤な腎不全・高Ca・腎結石は添文禁忌。緊急専門判断と院内手順を優先。Ca塩を同じmLで置換しない。';
+ const giJP='国内・CKD診療ガイドの例　10%ブドウ糖500 mL（糖50 g）＋インスリン10単位を60分以上かけ点滴静注。容量負荷・高血糖時は個別判断。';
+ const giUK='英国・UKKA　レギュラーインスリン10単位＋糖25 gを15〜30分で静脈内点滴。K ≥6.5で推奨、6.0〜6.4で提案。';
+ const giWatch='英国の再検例　血糖は開始時、30・60・90・120・180・240・300・360分。Kは少なくとも1・2・4・6・24時間後。腎障害、反復投与などでは遅発低血糖にも注意。';
+ const eliminate='GIは一時的な細胞内移動。K投与を見直し、腎機能・尿量・透析歴を確認。リバウンドに備え除去策を並行検討。透析患者の重症例・治療抵抗例は直ちに腎臓科と緊急透析を協議。';
+ add('hyperk','高K血症の初期対応','高カリウム・心筋保護・GI療法・再検',
+  [sk,pick('高Kを疑う心電図変化','あり|なし|未確認'),n('治療前血糖','mg/dL',1,2500),pick('照合するGI手順（いずれか）','国内 CKDガイド|英国 UKKA・50%糖液|英国 UKKA・20%糖液|英国 UKKA・10%糖液')],
+  (k,e,g,plan)=>{
    const urgent=e===0||k>=6.5;
    const msg=(urgent?'!緊急評価・連続心電図監視':k>=6?'!直ちに12誘導心電図・緊急評価':'採血条件と経過を再評価')+
-   (e===0?'\n心筋保護の静注Caを緊急検討。CaのみではKは下がりません。':e===2?'\n心電図は未確認。':'\n心電図変化がなくても危険な高Kは否定できません。');
-   if(k<6)return msg+'\n溶血、上昇速度、腎機能、原因薬を確認。';
+    (e===0?'\n心筋保護の静注Caを緊急検討。CaのみではKは下がりません。'+caWarn:e===2?'\n心電図は未確認。':'\n心電図変化がなくても危険な高Kは否定できません。');
+   if(k<=2.5)return '!低K域　高K治療は適用しない\n緊急評価・心電図監視。'+(g<70?'低血糖に直ちに対応。':'');
    if(g<70)return msg+'\n低血糖あり。直ちに対応し、GI療法の前に再評価。';
-   return msg+'\n英国指針の例（'+(k>=6.5?'推奨':'提案')+'）　レギュラーインスリン10単位＋糖25 gの静脈内投与。'+c+'%糖液なら糖25 gは '+fmt(2500/c)+' mL。'+(g<126?'\n開始前血糖7 mmol/L未満。追加の低血糖予防策を確認。':'')+'\n血糖確認（分）0・30・60・90・120・180・240・300・360。K再検（時間）1・2・4・6・24。再上昇と透析適応も評価。'},
-  '成人・英国UKKA参考。K ≥6.5または心電図異常は入力完了を待たず救急対応。国内の処方は院内手順で照合。インスリンの単位と低血糖対策をダブルチェック。','hyper');
+   if(k<6)return msg+'\n溶血、上昇速度、腎機能、原因薬を確認。心電図異常なら他原因も緊急検索。';
+   const c=[0,50,20,10][plan];
+   return msg+'\n'+(plan?giUK+' '+c+'%糖液なら糖25 gは '+fmt(2500/c)+' mL。血管外漏出に注意。院内で経路・速度を確認。'+(g<126?'\n開始前血糖7 mmol/L未満なら初回GI後、10%糖液50 mL/hを5時間追加する英国の提案（低血糖予防）。':''):giJP)+'\n'+giWatch+'\n'+eliminate
+  },'成人。K ≥6.5または心電図異常は入力完了を待たず救急対応。インスリンの種類と単位をダブルチェック。国内・英国の処方は併用しない。','jsn jsnerr ca hyper gi kh');
+ Object.assign(list.at(-1),{phase:'high',short:'初動・GI',extra:[['① 心電図変化とCa',caWarn],['② 糖とインスリンの違い',giJP+'\n'+giUK+' 国内例との重複投与不可。'+giWatch],['③ 除去・原因薬',eliminate+' 採血時の溶血、ARB・NSAIDs・K保持性利尿薬・サプリ等も確認。']]});
  add('fena','FENa','尿中Na排泄率・腎障害',
   [n('尿Na','mEq/L'),n('血清Na','mEq/L',1,250),n('尿Cr','mg/dL',0.001),n('血清Cr','mg/dL',0.001,100)],
   (a,b,c,d)=>fmt(100*a*d/(b*c),3)+' %','100 × 尿Na × 血清Cr ÷（血清Na × 尿Cr）。同時期の検体を使用。利尿薬やCKDで解釈に注意。単独で腎前性・腎性を決めません。','fena');
@@ -8210,6 +8366,27 @@ function clinicalTools(){
  return list
 }
 function clinicalSources(){return {
+ rsi:["SCCM 挿管 2023","https://sccm.org/clinical-resources/guidelines/guidelines/guidelines-rapid-sequence-intubation"],
+ adj:["海外・導入補助","https://pmc.ncbi.nlm.nih.gov/articles/PMC4172951/"],
+ ftiming:["海外・静注時間","https://pmc.ncbi.nlm.nih.gov/articles/PMC6773646/"],
+ jp:["J-PAD 表","https://www.jsicm.org/pdf/2015-J-PAD-guideline.pdf#page=10"],
+ ket:["PMDA ケタラール","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/430574_1119400A1031_4_01"],
+ roc:["PMDA エスラック","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/170050_1229405A1028_2_11"],
+ sed:["海外・挿管後の鎮痛","https://pmc.ncbi.nlm.nih.gov/articles/PMC7493591/"],
+ dex:["PMDA プレセデックス","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/672212_1129400A1054_2_03"],
+ pad:["SCCM 2025","https://sccm.org/clinical-resources/guidelines/guidelines/focused-update-padis-guideline"],
+ sedGuide:["SCCM PADIS","https://sccm.org/clinical-resources/guidelines/guidelines/guidelines-for-the-prevention-and-management-of-pa"],
+ euna:["欧州・低Na §7","https://academic.oup.com/ejendo/article/170/3/G1/6668028"],
+ ods:["補正上限とODS","https://pmc.ncbi.nlm.nih.gov/articles/PMC10843202/"],
+ ten:["PMDA 食塩液10%","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/470034_3319403G1038_1_06"],
+ sal:["PMDA 生食","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/650014_3311401A7079_1_03"],
+ kc:["PMDA 塩化K徐放錠","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/300094_3229002G1082_1_02"],
+ kh:["AAFP K異常","https://www.aafp.org/afp/2023/0100/potassium-disorders-hypokalemia-hyperkalemia"],
+ refeed:["再栄養と電解質","https://pmc.ncbi.nlm.nih.gov/articles/PMC6947262/"],
+ ca:["PMDA カルチコール","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530169_3213400A2047_2_04"],
+ jsn:["CKD診療ガイド2024 表11-1","https://cdn.jsn.or.jp/medic/guideline/pdf/guide/1-178_v3.pdf#page=90"],
+ jsnerr:["日本腎臓学会 正誤表","https://jsn.or.jp/data/2024_ckd_shinryo_gl_seigo-2.pdf#page=10"],
+ gi:["英国・手順図","https://guidelines.ukkidney.org/wp-content/uploads/2026/06/FINAL-VERSION-UKKA-CLINICAL-PRACTICE-GUIDELINE-MANAGEMENT-OF-HYPERKALAEMIA-IN-ADULTS-UPDATED-JULY-2026.pdf#page=176"],
  "fent": [
   "PMDA フェンタニル",
   "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/430574_8219400A1063_2_01"
@@ -8443,6 +8620,33 @@ function clinicalSources(){return {
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC11592437/"
  ]
 }}
+function kitSafety(id,v){
+ const [x,y,z]=v;
+ if(id==='hyperk'){
+  if(z!==null&&z<70)return '低血糖へ直ちに対応。高Kの緊急度と心電図も評価。';
+  if(x>=6||y===0)return '入力を待たず緊急評価・心電図確認。'+(y===0?'心筋保護を緊急検討。上の手順でCa製剤の禁忌を確認。':'')
+ }
+ if(id==='hypok'&&(x!==null&&x<=2.5||y===0||x>=6))return '入力を待たず緊急評価・心電図確認。';
+ if(id==='hypona'){
+  if(v[3]!==null&&v[4]!==null&&v[3]-v[4]>=8)return '最低値から＋8以上。追加補正を止め、至急再評価。';
+  if(x===0)return '重症　入力を待たず救急対応。上の初回量・中止の目安を確認。'
+ }
+ if(id==='kmix'&&x!==null){
+  if(y>0&&x*1000/y>40)return '濃度超過　'+Number((x*1000/y).toFixed(3))+' mEq/L。40以下に再調製。';
+  if(z>0&&x/z+(v[4]||0)>20)return '速度超過　並行投与分を含めて再確認。';
+  if(x+(v[3]||0)>100)return '1日量超過　当日総量を確認。'
+ }
+ return ''
+}
+function kitSchedule(time){
+ if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))return '';
+ const start=Number(time.slice(0,2))*60+Number(time.slice(-2));
+ const at=min=>{
+  const t=start+min;
+  return (t>=1440?'翌':'')+String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+ };
+ return '血糖　'+[0,30,60,90,120,180,240,300,360].map(at).join('　')+'\nK　'+[60,120,240,360,1440].map(at).join('　')
+}
 function mountKit(host){
  const tools=clinicalTools(),sources=clinicalSources();
  const favKey='med-calc-favorites-v1';
@@ -8462,6 +8666,69 @@ function mountKit(host){
   const b=button(filters,name,()=>{group=name;showList();b.scrollIntoView({block:'nearest',inline:'nearest'})});
   if(name==='★')b.setAttribute('aria-label','お気に入り')
  }
+ const modes={ind:'挿管時',icu:'挿管後',na:'低Na',k:'低K',high:'高K'};
+ function tabs(root,active){
+  const nav=make(root,'div','kit-modes');
+  for(const [key,name] of Object.entries(modes)){
+   const b=button(nav,name,()=>go(tools.find(t=>t.phase===key)));
+   b.dataset.mode=key;
+   if(active===key){b.setAttribute('aria-current','true');b.onclick=null}
+  }
+ }
+ function go(next){
+  const y=scroll;
+  const last=tools.find(t=>t.id===page.dataset.active);
+  const weightOf=t=>['ind','icu'].includes(t?.phase)&&t.id!=='midmix';
+  const w=weightOf(last)&&weightOf(next)?$('kit-f-0')?.value:'';
+  open(next);scroll=y;
+  if(w){const el=$('kit-f-0');el.value=w;el.oninput()}
+ }
+ function phaseNav(t){
+  tabs(page,t.phase);
+  const peers=tools.filter(item=>item.phase===t.phase);
+  if(peers.length>1){
+   const row=make(page,'div','kit-peers');
+   for(const a of peers){
+    const b=button(row,a.short,()=>{if(t!==a)go(a)});
+    b.dataset.peer=a.id;
+    if(a===t)b.setAttribute('aria-current','true')
+   }
+  }
+  if(t.phase==='ind'||t.phase==='icu'){
+   const d=make(page,'details','kit-more');
+   make(d,'summary','',t.phase==='ind'?'成人 ｜ 投与順・循環が不安定なとき':'成人 ｜ 鎮痛・鎮静の引き継ぎ');
+   make(d,'p','',t.phase==='ind'?'監視・前酸素化、換気困難時の救済策、昇圧・蘇生の準備 → 必要時のみ鎮痛補助 → 病態に応じた導入薬 → 麻酔下で筋弛緩 → 波形CO₂で位置確認 → 挿管後の鎮痛・鎮静へ。低血圧・高齢・併用時に通常量を一律適用しない。添文の全身麻酔用法と救急RSIは区別する。':'挿管前の投与量・時刻と残効を確認。痛みを評価・治療し、目標鎮静深度を設定。筋弛緩中は体動やRASSで覚醒を除外できない。効果が切れる前に必要な鎮痛・鎮静を確保。解除後はCPOT・RASS等と血圧、換気を再評価し調節。')
+  }
+  if(['hypona','hypok','hyperk'].includes(t.id)){
+   const refs=make(page,'details','kit-more');
+   make(refs,'summary','',({hypona:'初回量・中止の目安を先に見る',hypok:'内服・点滴の調製例を先に見る',hyperk:'心筋保護・GI・除去の手順を先に見る'})[t.id]);
+   for(const [title,body] of t.extra){
+    make(refs,'b','',title);make(refs,'p','',body)
+   }
+  }
+  if(t.templates){
+   make(page,'small','','試算例を入力（投与指示ではありません）');
+   const r=make(page,'div','kit-options');
+   for(const [label,values] of t.templates)button(r,label,()=>{
+    values.forEach((v,i)=>{$('kit-f-'+i).value=String(v)});
+    $('kit-f-0').oninput()
+   })
+  }
+ }
+ function afterAnswer(t){
+  if(t.id==='hyperk'){
+   const el=make(page,'label','kit-field kit-wide','GI開始時刻 → 再検例（英国・通知なし）');
+   const clock=make(el,'input');clock.type='time';clock.autocomplete='off';
+   const time=make(page,'p','kit-clock');
+   clock.oninput=()=>{time.textContent=kitSchedule(clock.value)}
+  }
+  if(['hypona','hypok','hyperk'].includes(t.id))return;
+  for(const [title,body] of t.extra||[]){
+   const d=make(page,'details','kit-more');make(d,'summary','',title);make(d,'p','',body)
+  }
+ }
+ tabs(index);
+ index.insertBefore(index.lastChild,list);
  function star(root,t){
   const picked=favorites.has(t.id);
   const b=button(root,picked?'★':'☆',()=>{
@@ -8473,6 +8740,7 @@ function mountKit(host){
  }
  function showList(){
   list.replaceChildren();
+  index.querySelector('.kit-modes').hidden=!!query.value.trim()||group!=='すべて';
   for(const b of filters.children)b.setAttribute('aria-pressed',String(b.textContent===group));
   const words=normalize(query.value).split(/\s+/);
   const view=tools.filter(t=>(group==='すべて'||(group==='★'?favorites.has(t.id):group===t.cat))&&words.every(w=>normalize([t.name,t.sub,t.id,t.cat].join(' ')).includes(w)));
@@ -8491,8 +8759,12 @@ function mountKit(host){
   const bar=make(page,'div','kit-line');
   button(bar,'‹ 一覧',()=>{page.replaceChildren();index.hidden=false;page.hidden=true;window.scrollTo(0,scroll)});
   if(t.fields.length)button(bar,'クリア',()=>{const y=scroll;open(t);scroll=y});
+  page.dataset.active=t.id;
+  if(t.phase)phaseNav(t);
   make(page,'h2','',t.name);
   make(page,'p','kit-note',t.note);
+  const alertLine=t.phase?make(page,'div','kit-alert'):null;
+  if(alertLine)alertLine.setAttribute('role','alert');
   const controls=t.fields.map((f,i)=>{
    const row=make(page,'div','kit-field');
    const title=make(row,'label','',f.label);title.id='kit-label-'+i;
@@ -8513,7 +8785,17 @@ function mountKit(host){
      if(f.opts.some(x=>x.length>7))row.classList.add('kit-wide');
      input.add(new Option('選択',''));f.opts.forEach((x,j)=>input.add(new Option(x,String(j))));
      input.onchange=()=>{
-      // A different direction or formulation invalidates the old numeric quantity.
+      if(t.direction!==undefined){
+      const value=controls[t.qty],direction=controls[t.direction].value;
+      value.value='';
+      $('kit-label-'+t.qty).querySelector('small').textContent=direction===''?'換算元':t.units[Number(direction)];
+      const opts=value.parentElement.querySelector('.kit-options');
+      if(opts)opts.hidden=direction!=='0';
+      const gate=controls.at(-1);
+      gate.dataset.value='';
+      for(const btn of gate.children)btn.setAttribute('aria-pressed','false')
+     }
+     // A different direction or formulation invalidates the old numeric quantity.
       if(i===0&&['gamma','steroid','opioid'].includes(t.id)){
        const pos=t.id==='gamma'?4:1;
        controls[pos].value='';
@@ -8525,6 +8807,11 @@ function mountKit(host){
      input.type='text';input.inputMode=f.int?'numeric':'decimal';input.autocomplete='off';
      input.oninput=run;input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();input.blur()}}
     }
+   }
+   if(f.choices){
+    const r=make(row,'div','kit-options');
+    r.hidden=t.direction!==undefined;
+    for(const x of f.choices)button(r,String(x),()=>{input.value=String(x);run()})
    }
    return input
   });
@@ -8542,11 +8829,9 @@ function mountKit(host){
     }
     return x
    });
+   if(alertLine)alertLine.textContent=(error||pending)?kitSafety(t.id,values):'';
    if(error){out.textContent=error;return}
    if(pending){
-    if(t.id==='hyperk'&&(values[0]>=6||values[1]===0)){
-     out.dataset.warning='';make(out,'b','','入力を待たず緊急評価・心電図確認')
-    }
     out.append('未入力 '+pending+' 項目');return
    }
    const msg=t.calc(...values);
@@ -8556,6 +8841,7 @@ function mountKit(host){
    make(out,'b','',head.replace(/^!/,''));out.append(rest.join('\n'))
   }
   run();
+  if(t.phase)afterAnswer(t);
   const foot=make(page,'div','hint');make(foot,'small','','参照資料　2026-12-25 照合');
   t.refs.split(' ').filter(Boolean).forEach(k=>{
    const [name,url]=sources[k],a=make(foot,'a','',name+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'
