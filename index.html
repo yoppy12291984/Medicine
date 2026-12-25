@@ -1020,6 +1020,68 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 .mb-find button[aria-pressed=true]::before{content:'✓ '}
 .mb-find-actions{box-shadow:0 -16px var(--surface);display:flex;flex-wrap:wrap;background:var(--surface);position:sticky;top:0;z-index:2;padding:4px 0 8px;border-bottom:1px solid var(--line)}
 .mb-find-actions button{font-size:14px;padding:6px 10px}
+/* Calc only. Contiguous targets with an inset active state. */
+#viewCalc .calc-heading h2{font-size:17px}
+#viewCalc .calc-original{font-size:13px;padding:4px 10px;margin:6px 0 0}
+#viewCalc .mb-find-actions{padding:1px 0;gap:6px}
+#viewCalc .mb-find-actions .btn,#viewCalc .lab-history .btn{border-radius:2px;box-shadow:none;font-size:12px;line-height:1.35;padding:3px 8px;min-height:36px}
+#viewCalc .mb-find-actions .btn{margin:3px 0}
+#viewCalc .lab-history summary,#viewCalc .calc-guide summary{font-size:13px;min-height:38px;padding:9px 0;line-height:1.45}
+#viewCalc .snap-switch{gap:0;margin:6px 0 2px}
+#viewCalc .snap-switch button{min-height:40px;font-size:13px;background:transparent;color:var(--ink-soft);border:0;border-bottom:1px solid var(--line);border-radius:0}
+#viewCalc .snap-switch button[aria-pressed=true]{color:var(--pine);border-bottom:2px solid var(--pine)}
+#viewCalc .snap-switch button::before{content:none}
+#viewCalc .snap-switch+div>.hint{font-size:11.5px;margin:4px 0;line-height:1.5}
+#viewCalc .snap-group{font-size:12px;margin:10px 0 0;letter-spacing:.05em}
+#viewCalc .snap-line{padding:2px 0;gap:0 4px;font-size:12px;line-height:1.35}
+#viewCalc .snap-line>span{font-size:12.5px;font-weight:600}
+#viewCalc .snap-line small{font-size:11px;font-weight:400;color:var(--ink-soft)}
+#viewCalc .snap-line>div{gap:0}
+#viewCalc .snap-line .band-values button{font-family:system-ui,sans-serif;letter-spacing:-.02em}
+#viewCalc #snap-sil .band-values{grid-template-columns:.86fr 1.14fr 1.14fr .86fr}
+#viewCalc .snap-line button:focus-visible{outline:2px solid var(--pine);outline-offset:-2px}
+#viewCalc .lab-brief .lab-next{padding-left:8px}
+#viewCalc .lab-brief .hint{font-size:12px}
+#viewCalc .snap-line button{
+ border:solid transparent;border-width:4px 1px;min-height:40px;min-width:0;
+ border-radius:0;padding:1px 0;box-shadow:none;background:var(--surface);background-clip:padding-box;
+ font-size:12px;letter-spacing:0;line-height:1.25;font-weight:500;font-variant-numeric:tabular-nums}
+#viewCalc .snap-line button[aria-pressed=true]{color:white;background-color:#16685c;font-weight:650;box-shadow:inset 0 -2px #87d8c6}
+#viewCalc .has-bands>.band-status button,#viewCalc .dd-mode button{color:var(--ink-soft);min-width:44px;font-size:11.5px;background-color:transparent}
+#viewCalc .has-bands>.band-status button[aria-pressed=true],#viewCalc .dd-mode button[aria-pressed=true]{background-color:var(--pine-soft);color:var(--pine);box-shadow:inset 0 -2px var(--pine)}
+#viewCalc .has-bands>.band-values.four,#viewCalc #snap-fer>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+#viewCalc #snap-fer{padding-top:7px;gap:2px}
+#viewCalc #snap-fer button{font-size:11.5px}
+#viewCalc .has-bands>.dd-mode{font-size:11px;grid-template-columns:1fr 50px 50px}
+#viewCalc .has-bands>.dd-mode button{min-height:36px}
+#viewCalc .has-bands>.band-status{align-self:center}
+@media(min-width:360px){
+ #viewCalc .has-bands:not(:has(.band-values.four)){grid-template-columns:minmax(73px,22%) minmax(0,1fr) 94px}
+ #viewCalc .has-bands:not(:has(.band-values.four)) .band-values{grid-column:2;grid-row:1}
+ #viewCalc .has-bands:not(:has(.band-values.four)) .band-status{grid-column:3;grid-row:1}
+ #viewCalc .has-bands:not(:has(.band-values.four)) small{display:block;margin-left:0}
+}
+@media(min-width:530px){
+ #viewCalc .has-bands:has(.band-values.four){grid-template-columns:108px minmax(0,1fr) auto}
+ #viewCalc .has-bands:has(.band-values.four) .band-values{grid-column:2;grid-row:1}
+ #viewCalc .has-bands:has(.band-values.four) .band-status{grid-column:3;grid-row:1}
+ #viewCalc .snap-line button{font-size:13px;min-height:44px}
+}
+@media(max-width:359px){
+ #viewCalc .has-bands>.band-values.four button,#viewCalc #snap-fer button{font-size:11px}
+}
+#viewCalc .lab-brief{padding:6px 0}
+#viewCalc .lab-brief h3{font-size:16px;margin:2px 0 4px}
+#viewCalc .lab-brief p{font-size:13.5px;margin:4px 0 8px}
+#viewCalc .lab-brief .lab-kicker{font-size:12px}
+.mb-lab section.lab-weights{margin:8px 0;padding:7px 0;line-height:1.5;border-block:1px solid var(--line);font-size:12px}
+.mb-lab .lab-weights .factor-title{position:static;display:flex;justify-content:space-between;font-size:13px;color:var(--pine);background:transparent;font-weight:600;padding:0;border:none}
+.mb-lab .lab-weights small{color:var(--ink-soft);font-size:11.5px;font-weight:400}
+.mb-lab .lab-factor{display:grid;align-items:baseline;gap:5px;grid-template-columns:minmax(64px,28%) 1fr 32px;padding:4px 0}
+.mb-lab .lab-factor span{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.mb-lab .lab-factor strong{text-align:right;color:var(--pine);font-size:13px}
+.mb-lab .lab-factor[data-weight="3"] strong{color:var(--ink);font-weight:700}
+.mb-lab .lab-weights summary{cursor:pointer;color:var(--pine);padding:8px 0}
 .mb-find-open,#mb-go{color:var(--pine);border-color:var(--pine);font-weight:600}
 #mb-matches{scroll-margin-top:78px}
 .mb-find section{margin-top:18px;padding:14px 0;border-top:1px solid var(--line)}
@@ -2265,7 +2327,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.87.0';
+const APP_VERSION = 'v2.88.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -7008,7 +7070,7 @@ function labExercise(picks,labels,refresh,record,selected){
   ]:[])
  ];
  const tagFor=k=>k==='bp'?'血圧低下':defs.find(x=>x[0]===k)?.[5];
- snap.innerHTML='<p class="hint">表示単位で範囲をタップ。再タップで解除。高低だけでも選べます。区切りは入力用です。実測値の入力を優先します。</p>';
+ snap.innerHTML='<p class="hint">表示単位でタップ・再タップで解除。実測値を優先。</p>';
  for(const row of layouts){
   if(typeof row==='string'){const h=document.createElement('h4');h.className='snap-group';h.textContent=row;snap.append(h);continue}
   const [key,title,basic,rowUnit]=row;
@@ -7025,6 +7087,13 @@ function labExercise(picks,labels,refresh,record,selected){
    const range=ranges[i-basic.length];
    const btn=document.createElement('button');btn.type='button';btn.textContent=label;
    btn.setAttribute('aria-label',title+' '+(range?.full||label)+(unit?' '+unit:''));
+   if(simple&&key==='fer')btn.textContent=['高値のみ','上昇なし','高値<1,000','1,000台','2,000台','3,000–6,000','>6千–<1万','≥10,000'][i];
+   if(simple&&range){
+    const short=v=>v>=10000?v/10000+'万':String(v);
+    const {lo,hi,through}=range;
+    btn.textContent=lo===0?(through?'≤':'<')+short(hi):hi===Infinity?(through?'>':'≥')+short(lo):
+     (through?'>':'')+short(lo)+(through?'–':'–<')+short(hi)
+   }
    btn.onclick=()=>{
     const tag=tagFor(key);
     const remove=btn.getAttribute('aria-pressed')==='true';
@@ -7105,7 +7174,7 @@ function labExercise(picks,labels,refresh,record,selected){
     const base=key.slice(0,-5),item=data[base]??={n:title};
     item.up=text==='上昇中'||text==='回復中';item.down=text==='低下中';item.direction=text
    }else{
-    data[key]={...data[key],n:title,...result,label:text,manual:true,interval:!!picked};
+    data[key]={...data[key],n:title,...result,label:text,manual:true,interval:!!picked,bin:picked?i-offset:null};
     if(key==='fer'){data.fer.band=[null,null,0,0,35,35,50,50][i];data.fer.extreme=i===7}
    }
    summary.push('<div><b>'+title+'</b>　'+esc(text)+(picked?'<span>'+esc(result.uncertain||(key==='pct'?'入力範囲のみ':positive?'比較所見あり':'比較条件に該当せず'))+'</span>':'')+'</div>')
@@ -7213,6 +7282,8 @@ function labExercise(picks,labels,refresh,record,selected){
   hlh:['EULAR/ACR','https://pmc.ncbi.nlm.nih.gov/articles/PMC11040593/'],
   three:['HiHASC 成人HLH','https://pubmed.ncbi.nlm.nih.gov/38258680/'],
   cutoff:['13コホート検証','https://pubmed.ncbi.nlm.nih.gov/39868852/'],
+  crpStudy:['CRPと急性期反応','https://www.jci.org/articles/view/18921'],
+  crpBlock:['IL-6受容体阻害とCRP','https://pubmed.ncbi.nlm.nih.gov/33804790/'],
   il:['肝細胞の研究','https://pubmed.ncbi.nlm.nih.gov/2464504/'],
   block:['受容体阻害下の報告','https://pubmed.ncbi.nlm.nih.gov/33804790/'],
   ferr:['成人の高フェリチン血症','https://pubmed.ncbi.nlm.nih.gov/25573993/'],
@@ -7330,6 +7401,69 @@ function labExercise(picks,labels,refresh,record,selected){
   return '<section class="lab-infection"><h3>感染の手掛かり</h3><small>照合する例です。確率・順位は示しません。</small>'+prompts.join('')+
    cards.map(([id,title,mechanism,check,refs])=>'<details data-infection="'+id+'"><summary>'+title+'</summary><p>'+mechanism+'</p><p><b>確認</b>　'+check+'</p>'+cite(...refs)+'</details>').join('')+
    '<details><summary>どう読み分ける？</summary><p>Th1はT細胞の分化型、好中球は自然免疫を担う細胞です。肺と血液、発症時と治療後では違う反応が見え、初期から併存し得ます。②は経路の仮説で、Th1優位の証明にはなりません。</p><p>ここでは入力した病歴と反応を照合します。この欄の所見で経路に加点せず、感染の確定や除外もしません。病原体の例は網羅的ではありません。</p>'+cite('hlhCauses','tbHlh','tbBlood','timingStudy','capWorkup')+'</details></section>'
+ }
+ // Ordinal reading priorities for the study view. Do not sum correlated tests,
+ // replace a range with its midpoint or turn a lab into a cytokine likelihood.
+ function labPriorities(d,blocked){
+  const rows=[],held=[];
+  const groups={
+   crp:['急性期反応',[1,2,3]],lac:['乳酸・循環',[1,2,3]],
+   dd:['凝固・線溶',[1,2,3]],pt:['凝固・線溶',[1,1,2,3]],fib:['凝固・線溶',[3,2,1]],
+   plt:['血球低下',[3,2,1,1]],hb:['血球低下',[3,2,1,1]],wbc:['血球低下',[2,1,1,1]],
+   sil:['T細胞の活性化',[1,1,2,3]],tg:['脂質代謝',[1,2,3]],
+   ast:['肝・筋の傷害',[1,1,2,3]],alt:['肝・筋の傷害',[1,1,2,3]],
+   ck:['肝・筋の傷害',[1,1,2,3]],ldh:['組織傷害',[1,1,2,3]]
+  };
+  for(const [key,[group,levels]] of Object.entries(groups)){
+   const x=d[key];
+   if(!x||(!x.interval&&!Number.isFinite(x.v)))continue;
+   if(key==='crp'&&blocked){held.push('CRPはIL-6受容体阻害中のため対象外');continue}
+   if(key==='dd'&&!$('lab-dd-kind').selectedIndex){if(!x.uncertain)held.push('Dダイマーは報告系未指定のため重みを保留');continue}
+   const [unit,cuts,side]=bandSpecs[key];
+   const scale=defs.find(row=>row[0]===key)?.[3]?.[unitIndex(key)]||1;
+   const value=x.interval?null:x.v/scale;
+   const index=x.interval?x.bin:cuts.filter(c=>side==='through'?value>c:value>=c).length;
+   // The optional sIL-2R comparison below 2,400 is not an HLH criterion.
+   const context=key==='sil'&&index>0&&x.flag===false&&number($('lab-sil-ref'))===null;
+   const wbcRise=key==='wbc'&&x.high;
+   if(x.flag!==true&&!context&&!wbcRise)continue;
+   const name=x.n+' '+(x.interval?x.label:fmt(value)+' '+unit+(key==='dd'?' '+$('lab-dd-kind').value:''));
+   rows.push({key,group:wbcRise?'白血球増加':group,name,level:wbcRise?index:levels[index],context})
+  }
+  const f=d.fer;
+  if(f?.flag===true&&(Number.isFinite(f.v)||f.band!=null)){
+   const level=Number.isFinite(f.v)?(f.v>6000?3:f.v>=2000?2:1):f.band===50?3:f.band===35?2:1;
+   rows.push({key:'fer',group:'フェリチン',level,name:'フェリチン '+(f.label||fmt(f.v)+' ng/mL')})
+  }
+  const byGroup=new Map();
+  for(const row of rows){
+   if(!byGroup.has(row.group))byGroup.set(row.group,[]);
+   byGroup.get(row.group).push(row)
+  }
+  const ranked=[...byGroup.values()].map(items=>items.sort((a,b)=>b.level-a.level))
+   .sort(([a],[b])=>b.level-a.level);
+  const crp=rows.find(r=>r.key==='crp');
+  const first=ranked.map(items=>items[0]).find(row=>!row.context);
+  const tips={
+   crp:crp?.level===3?'CRPが10 mg/dL以上。急性期反応が大きく、感染巣・臓器所見と治療前後の推移を照合。':
+    crp?.level===2?'CRPは5以上10 mg/dL未満。発症からの時間と、上昇中か低下中かを確認。':'CRPは5 mg/dL未満でも、早期の感染や局所炎症は除外できません。',
+   lac:'乳酸と血圧・末梢灌流を一緒に評価。低灌流以外の原因も確認。',dd:'同じ測定系で前値を比較し、血小板・PT・フィブリノゲンと照合。',
+   pt:'抗凝固薬や肝機能の影響、他の凝固検査の推移を確認。',fib:'炎症前と比べた低下幅と、血小板やPTの変化を確認。',
+   plt:'減少速度と他の血球・凝固の動きを確認。',wbc:'白血球分画と薬剤、他の血球の推移を確認。',hb:'貧血の経過を確認し、炎症に先行していたかを区別。',
+   fer:'フェリチンの上昇速度を血球減少・肝機能・凝固の推移と照合。',
+   sil:'検査票の上限を確認。sIL-2R単独でTh1優位やHLHとは判断できません。',
+   tg:'空腹時か、栄養・薬剤の影響があるかを確認。',ldh:'溶血の影響と肝・筋の酵素の変化を確認。'
+  };
+  const tip=first?(tips[first.key]||'AST・ALTとCKを並べ、筋傷害と肝障害のどちらが経過に合うか確認。'):'';
+  const markup=ranked.map(items=>{
+   const r=items[0];
+   return '<div class="lab-factor" data-factor="'+r.key+'" data-weight="'+r.level+'"><b>'+esc(r.group)+'</b><span>'+esc(items.map(i=>i.name+(i.context?'（量の比較のみ）':'')).join('・'))+'</span><strong>'+r.level+'/3</strong></div>'
+  });
+  const html=(markup.length?'<section class="lab-weights"><div class="factor-title">所見の重み <small>学習用の仮配点・合算なし</small></div>'+markup.slice(0,3).join('')+
+   (markup.length>3?'<details><summary>ほかの所見 '+(markup.length-3)+'群</summary>'+markup.slice(3).join('')+'</details>':'')+
+   '<small>同じ群では最大の重みを表示。サイトカインの強さや重症度は示しません。</small></section>':'')+
+   (held.length?'<div class="hint">'+esc(held.join('。'))+'。</div>':'');
+  return {crp,tip,html}
  }
  function patternPanel(use,d,concern){
   if(!patternQuestion)return '';
@@ -7469,7 +7603,8 @@ function labExercise(picks,labels,refresh,record,selected){
    origins.length>1?'複数の背景が重なります。発症順を確認。':
    therapy?'投与から発症までの時間を確認。感染も併せて評価。':'';
   // Layer 2: routine clinical prompts only. Neither shock nor a cytokine assay proves dominance.
-  const acuteClue=crp?(change(d.crp,'CRP')||'CRP高値'+(d.crp?.up?'・上昇中':'')):'';
+  const priority=labPriorities(d,blocked);
+  const acuteClue=crp?(change(d.crp,'CRP')||priority.crp?.name||'CRP高値'+(d.crp?.up?'・上昇中':'')):'';
   const circulation=[...perfusion,...clot].join('・');
   const tnfPrompt=systemic&&(infect||knownDamage||persistent||alarm||crp);
   const acutePrompt=crp&&(infect||knownDamage||fever||hot||therapy||systemic||joint||alarm);
@@ -7489,7 +7624,15 @@ function labExercise(picks,labels,refresh,record,selected){
   if(acutePrompt&&!uncertainFall)suggest('il6',acuteClue+'。肝の急性期反応はIL-6の関与と整合しますが、原因は特定できません。');
   if(self&&(recurrent||arthritis||fever||cyt))suggest('type1','自己核酸応答の背景と炎症所見が重なります。');
   if(viral)suggest('type1','抗ウイルス応答として比較します。病期によって変わり、過剰とは限りません。');
+  // When both nonspecific pathways already fit, a large acute-phase response
+  // changes the order of discussion only. Preserve crystal, shock and HLH prompts.
   const keys=[...candidates.keys()];
+  const paired=keys.includes('il6')&&keys.includes('il1')&&joint&&!crystal&&!therapy&&!alarm&&!systemic;
+  if(paired&&priority.crp){
+   const focus=priority.crp.level===3?'il6':'il1';
+   keys.splice(keys.indexOf(focus),1);keys.unshift(focus);
+   candidates.set(focus,candidates.get(focus)+(focus==='il6'?' CRPの重みが3/3のため急性期反応から読みます。':' CRPの重みは'+priority.crp.level+'/3。関節所見から読みます。')+'この順番でサイトカインの優位性は決まりません。')
+  }
   const viralContextOnly=viral&&keys.length===1&&keys[0]==='type1'&&!self;
   const lead=viralContextOnly?null:keys[0];
   const dual=keys.includes('il6')&&tnfPrompt,hybrid=alarm&&tnfPrompt;
@@ -7514,6 +7657,7 @@ function labExercise(picks,labels,refresh,record,selected){
   const next=alarm?'感染・DIC・肝傷害も並行評価。血球、凝固、肝機能の推移を確認し、特殊検査を待ちません。':
    tnfPrompt?'灌流の改善後も熱が続き、フェリチン上昇と血球低下が重なれば②も再検討。':
    weight.extreme?'フェリチン1万以上。HLH/MASと重症感染、肝障害、血液疾患などを速やかに評価。':
+   priority.tip&&!uncertainFall&&!still&&!vx&&!marrow&&!concern?priority.tip:
    still||fer||ferrise?'持続熱、血小板やフィブリノゲンの低下、肝・凝固異常が重なればMASを再評価。':
    vx||marrow?'炎症前の血算と比較し、感染の併存と新しい血球低下を確認。':
    infect||knownDamage?'血圧・乳酸・凝固を経時的に確認。感染と組織傷害のどちらが先かで解釈が変わります。':
@@ -7538,13 +7682,15 @@ function labExercise(picks,labels,refresh,record,selected){
    '<h3 id="lab-nearest" data-axis="'+(lead||'')+'">'+esc(heading)+'</h3>'+
    '<p>'+esc(lead?candidates.get(lead):fallback)+'</p>'+
    (also?'<p class="lab-also"><b>一緒に考える経路</b>'+esc(also)+(overlaps.length?'<br><span class="hint">'+esc(overlaps.join('・'))+'</span>':'')+'</p>':'')+
-   '<p class="lab-next"><b>見分けるポイント</b>'+esc(next)+'</p>'+
+   priority.html+'<p class="lab-next"><b>見分けるポイント</b>'+esc(next)+'</p>'+
    vxNote+stillNote+(caution?'<p class="hint">'+esc(caution)+'</p>':'')+
    (mechanism.length?'<p><b>別枠　専門検査</b>'+esc(mechanism.join('・'))+'。血中値で局所の主因は決まりません。</p>':'')+
    '<p class="hint">表示順は考える順番です。未検証の仮説で、活性の順位・診断・治療選択には使えません。</p>'+weight.html+componentWeights(d)+'</div>';
   const explanation='<details class="lab-breakdown"><summary>経過と所見を詳しく見る</summary>'+readout+'</details>';
   const method='<details class="lab-breakdown"><summary>照合の仕組みと出典</summary>'+
    '<p>炎症の起点を複数残し、次に日常所見から経路を並べる私案です。未入力は不明です。専門検査は別枠で、候補の順番を変えません。病名のみで主役を決めません。</p>'+
+   '<p>重みは所見を読む順番を変える私案です。CRPは高値と確認した5未満、5以上10未満、10以上（mg/dL）で1、2、3。乳酸は2以上で2、4以上で3。Dダイマーは報告系と高値を確認した場合のみ5と10（μg/mL）で区切り、異なる測定系は比較しません。血小板は低い側を重視します。数値が不明な高低のみの入力は段階を付けません。</p>'+
+   '<p>同一群は最大値のみで、同点の表示順に意味はありません。sIL-2Rの量だけの比較は経路の選択に使いません。PCTは重みの対象外です。③と④が重なる関節炎では、結晶・免疫治療・過炎症・循環異常を除きCRPの重みが3なら③から、それ以外の配点では④から解説します。これらの区切りや配点は文献で検証された診断基準ではありません。</p>'+cite('crpStudy','crpBlock','hlh','lactate','ddu')+
    '<p>まず②を考えるのは、フェリチン高値・明らかな上昇に血球低下、低フィブリノゲン、高TGのいずれかが重なり、さらに持続熱、明示した急上昇、6,000 ng/mL超などがある場合です。Still病では持続熱と血球低下に肝・凝固異常や高TGが重なればフェリチン不明でも注意します。独自の照合条件で、MASの診断基準ではありません。</p>'+
    '<p>⑤は感染、確認した組織傷害、持続抗原の背景、過炎症またはCRP高値に、血圧低下と乳酸高値、あるいは一方と凝固異常（PT延長、低フィブリノゲン、Dダイマー高値と血小板低値の併存）が重なると比較します。TNFに特異的な組み合わせではありません。循環不全の他の原因を必ず検討します。</p>'+
    '<p>そのほかに、自己核酸やウイルスと①、CRP高値と炎症の背景から③、結晶性関節炎やStill病の自己炎症から④を考えます。同時に該当した経路も表示します。IL-6受容体阻害中はCRPで③を選びません。</p>'+
@@ -7629,7 +7775,7 @@ function labExercise(picks,labels,refresh,record,selected){
   const ranges=Object.values(data).filter(x=>x.interval);
   if(ranges.length)html+='<div class="snap-ranges" role="group" aria-label="選んだ範囲">'+ranges.map(x=>'<span><b>'+esc(x.n)+'</b> '+esc(x.label)+'</span>').join('')+'</div>';
   const missing=Object.values(data).filter(x=>x.uncertain);
-  if(missing.length)html+='<p class="lab-note"><b>数値判定を保留</b>　'+missing.map(x=>x.n+'（'+x.uncertain+(x.tag&&use.has(x.tag)?'・手動所見を使用':'')+'）').join('、')+'</p>';
+  if(missing.length)html+='<p class="lab-note"><b>数値判定を保留</b>　'+missing.map(x=>x.n+'（'+x.uncertain+(x.tag&&use.has(x.tag)?'・手動所見を使用':'')+(x.n==='Dダイマー'&&!$('lab-dd-kind').selectedIndex?'・報告系未指定':'')+'）').join('、')+'</p>';
   html+=patternPanel(use,data,concern);
   if(patternQuestion)html+='<details class="lab-breakdown"><summary>入力した検査と解釈</summary>';
   if(summary.length)html+='<h3>検査ごとの根拠</h3><div class="mb-first">'+lead.join('')+'</div><div class="lab-measure">'+summary.join('')+'</div>';
