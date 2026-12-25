@@ -1129,6 +1129,26 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 #kit-tool .kit-note{color:var(--ink)}
 #kit-tool .kit-alert{color:var(--ink);font-size:13px;line-height:1.6;margin:4px 0;border-left:3px solid #c7783e;padding-left:8px}
 #kit-tool .kit-alert:empty{display:none}
+#kit-tool .kit-field[hidden],#kit-tool .kit-peers[hidden],#kit-tool .kit-rx-preview:empty{display:none}
+#kit-tool .kit-rx-risk{display:flex;align-items:center;gap:7px;min-height:42px;font-size:12px;line-height:1.45;cursor:pointer}
+#kit-tool .kit-rx-risk input{width:18px;height:18px;min-height:18px;flex-shrink:0;margin:0;accent-color:var(--pine)}
+#kit-tool .kit-rx-status,#kit-tool .kit-rx-meta{font-size:12px;line-height:1.55;color:var(--ink-soft)}
+#kit-tool .kit-rx-status.kit-alert{color:var(--ink)}
+#kit-tool .kit-rx-section{font-size:13px;line-height:1.4;color:var(--pine);background:var(--pine-soft);padding:7px 9px;margin:14px 0 0}
+#kit-tool .kit-rx{border-bottom:1px solid var(--line);padding:10px 1px 4px;line-height:1.58;font-size:13px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#kit-tool .kit-rx-title{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:3px 10px;font-size:15px}
+#kit-tool .kit-rx-title span{font-size:11.5px;color:var(--ink-soft)}
+#kit-tool .kit-rx-prep{margin-top:5px}
+#kit-tool .kit-rx-dose{display:block;margin:3px 0;color:var(--pine);font-size:16px;line-height:1.5}
+#kit-tool .kit-rx-warn{border-left:2px solid #c7783e;padding-left:7px;margin:6px 0 0;font-size:12px}
+#kit-tool .kit-rx-tail{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}
+#kit-tool .kit-rx-tail .kit-more{border:0;min-width:0;flex:1}
+#kit-tool .kit-rx-link{color:var(--pine);font-weight:600}
+#kit-tool .kit-rx-preview{margin-bottom:6px}
+#kit-tool .kit-rx-preview small{margin:6px 0}
+#kit-tool .kit-rx-preview .kit-rx{padding-top:2px}
+#kit-tool .kit-modes [data-mode=ind],#kit-tool .kit-modes [data-mode=icu]{font-weight:700}
+#kit-tool .kit-modes [data-mode=ind]::after,#kit-tool .kit-modes [data-mode=icu]::after{content:'体重で表示';display:block;font-weight:400;font-size:10px;margin-top:2px}
 #kit-tool .kit-star[aria-pressed=true]{color:var(--pine)}
 #kit-tool small{display:block;color:var(--ink-soft);font-size:12px;font-weight:400;line-height:1.55}
 #kit-tool .kit-count{margin:12px 4px 2px;color:var(--pine);font-size:12px}
@@ -2405,7 +2425,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.91.0';
+const APP_VERSION = 'v2.92.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -8012,7 +8032,7 @@ function clinicalTools(){
      (id==='rocuronium'?'\n50 mg/5 mL製剤なら '+fmt(ml/5,4)+' 本相当。全量に丸めない。'+(x>0.6?' 通常量を超過。作用遷延に注意。':''):'')+
      '\n'+how
    },guide+'\n'+warn,refs+' rsi');
-  Object.assign(list.at(-1),{phase:'ind',short:name,extra:[['投与時の注意',how+' '+more]]})
+  Object.assign(list.at(-1),{phase:'ind',short:name,order:{name,u,doses,concentrations:[c],warn},extra:[['投与時の注意',how+' '+more]]})
  }
  const midMix=['10 mg/2 mL 原液','10 mg＋生食で全10 mL','10 mg＋生食で全20 mL','30 mg＋生食で全10 mL'];
  const midConc=[5,1,0.5,3];
@@ -8052,7 +8072,7 @@ function clinicalTools(){
      '\n'+name+'　'+fmt(rate,4)+' mL/h × '+c+' '+u+'/mL ＝ '+fmt(rate*c,4)+' '+u+'/h\n'+w+' kg で '+fmt(dose,5)+' '+unit+'。'+
      (id==='midpump'&&dose>0.06000001?'通常の開始範囲を超えています。':'')+'ポンプの刻みと投与経路を別に照合。'
    },guide+'\n'+warn+(forms.length>1?' 希釈は院内の配合・安定性を確認。':''),refs+' sedGuide');
-  Object.assign(list.at(-1),{phase:'icu',short:id==='dexpump'?'DEX':name,direction:2,qty:3,units:[unit,'mL/h'],extra:[['調製・切り替え時の注意',more]]})
+  Object.assign(list.at(-1),{phase:'icu',order:{name,u,doses,concentrations:conc,warn},short:id==='dexpump'?'DEX':name,direction:2,qty:3,units:[unit,'mL/h'],extra:[['調製・切り替え時の注意',more]]})
  }
  add('gamma','γ計算','持続投与・μg/kg/min ⇄ mL/h',
   [pick('換算方向','γ → mL/h|mL/h → γ'),kg,n('薬剤の総量','mg',0.0001,100000),n('希釈後の全量','mL',0.01),n('換算元の値','選んだ方向の左側',0.00001)],
@@ -8070,7 +8090,7 @@ function clinicalTools(){
    pick('経過','治療前|初回後も症状持続|2回後も症状持続|3回以上・持続投与中|症状が改善'),
    naVal('今回の治療開始Na'),naVal('現在のNa'),naVal('直近24hの最低Na（開始時含む）'),
    pick('ODSリスク','高い・不明|高くない')],
-  (sev,stage,base,now,low,risk)=>{
+  (sev,stage,base,now,low,risk,kgValue)=>{
    if(low>Math.min(base,now)||(!stage&&base!==now))return '!時点を確認　治療前は開始値と現在値を同じにし、最低値には両方を含めます。';
    const delta=now-base,rise=now-low,high=!risk||low<=105;
    const label='開始から '+(delta>0?'+':'')+fmt(delta)+' ／ 24h最低値から ＋'+fmt(rise)+' mEq/L';
@@ -8080,12 +8100,14 @@ function clinicalTools(){
    if(stage===4)return '改善あり　3%は中止し原因治療へ\n'+label+'。重症改善後は6・12時間後、安定まで毎日。中等症は開始1・6・12時間後。'+watch;
    if(now>=130||sev===3)return '!症状の他原因を緊急評価\n'+label+'。3%を自動で追加しない。意識・呼吸・循環の管理を優先。'+watch;
    if(rise>=6)return '!補正上限に近い　追加前に至急再評価\n'+label+'。高張液の継続を見直し、尿量とNaを頻回確認。'+watch;
+   const bodyKg=stage===0?kitOrderWeight(kgValue):null;
    if(sev===0){
+    const first=bodyKg?'欧州指針・著しく異なる体格での初回代替例　3%食塩水 '+fmt(2*bodyKg)+' mL（2 mL/kg）を20分で静注。'+fmt(6*bodyKg)+' mL/h、予定量 '+fmt(2*bodyKg)+' mL で停止。固定量との併用不可。':bolus;
     if(delta>=5||stage>=3)return '!反復ボーラスを終了し集中監視\n'+label+'。症状が続けば他原因を検索。＋5後も未改善なら専門医と持続の適否を判断。上の「改善しない場合」を参照。'+watch;
-    return '!重症　救急対応・集中監視\n'+label+'\n'+(stage?'20分ごとに実測Naと症状を確認。未改善かつ＋5未満なら同じ量の反復を検討（初回を含め計3回まで）。':'初期目安は1時間で＋5。20分でNa再検し、症状と合わせて反復を判断（初回を含め計3回まで）。')+'\n'+(stage?'初回の参照量　':'')+bolus+watch
+    return '!重症　救急対応・集中監視\n'+label+'\n'+(stage?'20分ごとに実測Naと症状を確認。未改善かつ＋5未満なら同じ量の反復を検討（初回を含め計3回まで）。':'初期目安は1時間で＋5。20分でNa再検し、症状と合わせて反復を判断（初回を含め計3回まで）。')+ '\n'+(stage?'初回の参照量　':'')+first+watch
    }
    if(sev===1)return '中等症　速やかに原因評価\n'+label+'\n'+(stage?'単回後の自動追加なし。増悪・Na低下なら重症対応を再評価。':bolus+' 単回。')+'開始1・6・12時間後にNa測定。'+watch;
-   return '原因・体液量で輸液を選択\n'+label+'。慢性で軽症なら数値だけで3%を開始しない。急性の急低下は専門医へ。循環が安定した細胞外液量減少では生食等0.5〜1 mL/kg/hが欧州の例。'+watch
+   return '原因・体液量で輸液を選択\n'+label+'。慢性で軽症なら数値だけで3%を開始しない。急性の急低下は専門医へ。循環が安定した細胞外液量減少では生食等0.5〜1 mL/kg/hが欧州の例。'+(bodyKg?'\nオーダー例　0.9%生食 '+fmt(0.5*bodyKg)+'〜'+fmt(bodyKg)+' mL/hで点滴静注。循環・尿量・Na推移で調整。SIADHや容量過剰に流用しない。':'')+watch
   },'成人・初期24時間の低張性低Na。痙攣・昏睡・呼吸障害は入力を待たず救急対応。症状の原因と時間軸を確認。','euna ods na2');
  Object.assign(list.at(-1),{phase:'na',short:'初動・再検',extra:[
   ['3%をいつ止めるか',bolus+' 重症は20分ごとに症状・Naを確認。症状改善または＋5で反復を止める。中等症は単回を検討。'+naLimit],
@@ -8647,6 +8669,47 @@ function kitSchedule(time){
  };
  return '血糖　'+[0,30,60,90,120,180,240,300,360].map(at).join('　')+'\nK　'+[60,120,240,360,1440].map(at).join('　')
 }
+// Adult order examples use the same formulation and dose table as individual checks.
+// No automatic drug selection, patient record lookup, prescription or rounding to whole vials.
+function kitOrderWeight(value){
+ const raw=String(value??'').normalize('NFKC').trim();
+ if(!/^\d{1,3}(?:\.\d{1,2})?$/.test(raw))return null;
+ const w=Number(raw);
+ return w>=20&&w<=250?w:null
+}
+function kitDrugOrder(t,value){
+ const w=kitOrderWeight(value),def=t?.order;
+ if(w===null||!def)return null;
+ const {name,u,doses,concentrations,warn}=def;
+ const pump=t.phase==='icu',id=t.id;
+ const fmt=x=>String(Number(x.toFixed(5)));
+ const schema={
+  fentanyl:['鎮痛補助・必要時のみ','0.1 mg/2 mL','喉頭展開時の昇圧が危険な場合のみ。低血圧では避ける。30〜60秒かけ緩徐静注。単独で就眠させない。'],
+  propofol:['導入薬の候補','1% 200 mg/20 mL','就眠まで静注し、就眠時点で止める。総量の一括投与不可。'],
+  midazolam:['導入薬の候補','10 mg/2 mL','1分以上かけて緩徐静注。就眠・血圧・呼吸を確認し、効果を待たずに追加しない。'],
+  ketamine:['導入薬の候補','静注用 50 mg/5 mL','1分以上かけて緩徐静注。吸引・換気を準備。筋注用は使わない。'],
+  rocuronium:['筋弛緩・麻酔導入下','50 mg/5 mL','十分な麻酔下で静注。鎮痛・鎮静作用なし。自発呼吸回復まで調節呼吸。筋弛緩監視と拮抗の準備。'],
+  fentpump:['持続鎮痛','0.1 mg/2 mL × 10管（計1,000 μg・20 mL）＋生食30 mL → 全50 mL','痛みと残効を評価。筋弛緩中は鎮静を別途確保。国内添文にICU持続鎮痛の用量規定なし。',1],
+  proppump:['持続鎮静の候補','1% 200 mg/20 mL 原液','急速投与不可。目標鎮静深度と循環を見て調整。鎮痛は別に評価。'],
+  midpump:['持続鎮静の候補','10 mg/2 mL × 1管＋生食8 mL → 全10 mL','挿管薬の残効を確認。鎮静導入の追加静注を自動で行わない。覚醒遅延を監視。',1],
+  dexpump:['持続鎮静の候補','200 μg/50 mL 調製済みシリンジ','初期負荷なしで維持量から始める例。濃縮バイアル不可。深い鎮静が必要な場合は再評価。']
+ }[id];
+ if(!schema)return null;
+ const [role,prep,action,form=0]=schema;
+ const c=concentrations[form],prop=id==='propofol';
+ const dose=prop?0.5:doses[0],mass=w*dose,volume=mass/c;
+ const foreign=id==='fentanyl'||id==='fentpump';
+ const basis=foreign?'海外文献例':pump?'国内・人工呼吸中':id==='rocuronium'?'国内・挿管用量':'国内・全身麻酔';
+ const example=prop?'速度':id==='rocuronium'?'通常量':id==='proppump'?'開始量':'範囲下端の例';
+ const unit=pump?'/h':prop?'/10秒':'';
+ const amount=fmt(mass)+' '+u+unit,liquid=fmt(volume)+' mL'+unit;
+ const ref=prop?'通常の就眠時総量 '+fmt(w*doses[0])+'〜'+fmt(w*doses.at(-1))+' mg（'+fmt(w*doses[0]/c)+'〜'+fmt(w*doses.at(-1)/c)+' mL）。目標量にしない。':
+  id==='rocuronium'?'国内上限 '+fmt(w*doses.at(-1))+' mg。1本全量に丸めない。':
+  id==='midazolam'?'別調製なら、10 mg/2 mL＋生食8 mLで全10 mL（1 mg/mL）。同じ '+amount+' は '+fmt(mass)+' mL。原液量との重複に注意。':'';
+ const line=pump?'持続静注　'+liquid+'（'+amount+'）':prop?'導入速度　'+liquid+'（'+amount+'）':'静注　'+amount+' ＝ 原液 '+liquid;
+ return {id,name,role,basis,example,form,c,dose,mass,volume,line,action,warn,ref,
+  strength:prep+' ｜ '+c+' '+u+'/mL',formula:w+' kg × '+dose+' '+u+'/kg'+unit}
+}
 function mountKit(host){
  const tools=clinicalTools(),sources=clinicalSources();
  const favKey='med-calc-favorites-v1';
@@ -8666,20 +8729,101 @@ function mountKit(host){
   const b=button(filters,name,()=>{group=name;showList();b.scrollIntoView({block:'nearest',inline:'nearest'})});
   if(name==='★')b.setAttribute('aria-label','お気に入り')
  }
+ let individualRisk=false;
+ const orderPage=phase=>({id:'orders-'+phase,phase,overview:true,fields:[tools.find(t=>t.phase===phase&&t.order).fields[0]]});
+ function orderCard(root,t,w,detail){
+  const o=kitDrugOrder(t,w);
+  if(!o)return;
+  const item=make(root,'article','kit-rx');
+  item.dataset.drug=t.id;
+  const title=make(item,'div','kit-rx-title');
+  make(title,'strong','',o.name);make(title,'span','',o.basis);
+  make(item,'div','kit-rx-meta',o.example+'　'+o.formula);
+  make(item,'div','kit-rx-prep',o.strength);
+  make(item,'b','kit-rx-dose',o.line);
+  make(item,'div','',o.action);
+  make(item,'div','kit-rx-warn',o.warn);
+  if(detail){
+   const tail=make(item,'div','kit-rx-tail');
+   const more=make(tail,'details','kit-more');
+   make(more,'summary','','用量範囲・出典');
+   make(more,'p','',t.note.split('\n')[0]+(o.ref?'\n'+o.ref:''));
+   sourceLinks(more,t);
+   button(tail,'個別に調整 ›',()=>go(t),'kit-rx-link').dataset.peer=t.id
+  }else if(o.ref)make(item,'small','',o.ref)
+ }
+ function orderOverview(t){
+  const phase=t.phase,icu=phase==='icu';
+  tabs(page,phase);
+  const heading=make(page,'h2','',icu?'挿管後の持続オーダー例':'挿管時のオーダー例');
+  heading.id='kit-order-title';
+  const row=make(page,'div','kit-field');
+  make(row,'label','','成人・投与計算用の体重（kg）').htmlFor='kit-f-0';
+  const input=make(row,'input');
+  input.id='kit-f-0';input.inputMode='decimal';input.autocomplete='off';input.placeholder='kg';
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();input.blur()}};
+  make(page,'p','kit-note',icu?'人工呼吸中の鎮痛と鎮静。残効を確認し、痛み・鎮静深度・循環で調整。希釈例は院内の配合・安定性を照合。':'監視・換気・蘇生体制下の比較用。国内の全身麻酔導入量を救急RSIの固定量にしない。');
+  const flag=make(page,'label','kit-rx-risk');
+  const risk=make(flag,'input');risk.type='checkbox';risk.autocomplete='off';risk.id='kit-rx-high';
+  flag.append('ショック・高齢／衰弱・高度肥満など個別調整あり');
+  const status=make(page,'div','kit-rx-status');status.setAttribute('aria-live','polite');
+  const cards=make(page,'div','kit-rx-cards');
+  const links=make(page,'div','kit-peers');
+  for(const a of tools.filter(a=>a.phase===phase))button(links,a.short,()=>go(a)).dataset.manual=a.id;
+  function updateOrders(){
+   cards.replaceChildren();
+   const w=kitOrderWeight(input.value);
+   const bad=!!input.value.trim()&&w===null;
+   input.setAttribute('aria-invalid',String(bad));
+   links.hidden=w!==null&&!risk.checked;
+   status.classList.toggle('kit-alert',bad||risk.checked);
+   if(risk.checked){
+    status.textContent='定型例を非表示にしました。循環・禁忌・併用薬・臓器機能と薬剤別の投与体重を確認し、個別に用量を決定してください。'+(icu?'':'ショック時はミダゾラム禁忌。');
+    return
+   }
+   if(!w){
+    status.textContent=bad?'成人の計算用体重を20〜250 kg、小数2桁までで入力してください。':'体重を入力すると、薬ごとの量・調製・投与方法をまとめて表示します。下の薬名からも個別に計算できます。';
+    return
+   }
+   status.textContent=w+' kg の比較例。各薬は別の例です。一括投与せず適応・禁忌・規格を照合。';
+   const sections=icu?
+    [['鎮痛',['fentpump']],['鎮静 ｜ 選択肢を比較',['proppump','dexpump','midpump']]]:
+    [['鎮痛補助 ｜ 必要時のみ',['fentanyl']],['導入薬 ｜ 選択肢を比較',['propofol','ketamine','midazolam']],['筋弛緩 ｜ 麻酔導入下',['rocuronium']]];
+   for(const [label,ids] of sections){
+    make(cards,'h3','kit-rx-section',label);
+    for(const id of ids)orderCard(cards,tools.find(a=>a.id===id),w,true)
+   }
+   const nav=make(cards,'div','kit-options');
+   button(nav,icu?'挿管時の例へ':'挿管後の持続へ',()=>go(orderPage(icu?'ind':'icu')));
+   if(!icu)button(nav,'ミダゾラム希釈照合',()=>go(tools.find(a=>a.id==='midmix')))
+  }
+  risk.checked=individualRisk;
+  risk.onchange=()=>{individualRisk=risk.checked;updateOrders()};
+  input.oninput=updateOrders;
+  updateOrders()
+ }
+ function sourceLinks(root,t){
+  const foot=make(root,'div','hint');make(foot,'small','','参照資料　2026-12-25 照合');
+  t.refs.split(' ').filter(Boolean).forEach(k=>{
+   const [name,url]=sources[k],a=make(foot,'a','',name+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+  })
+ }
  const modes={ind:'挿管時',icu:'挿管後',na:'低Na',k:'低K',high:'高K'};
  function tabs(root,active){
   const nav=make(root,'div','kit-modes');
   for(const [key,name] of Object.entries(modes)){
-   const b=button(nav,name,()=>go(tools.find(t=>t.phase===key)));
+   const airway=key==='ind'||key==='icu';
+   const b=button(nav,name,()=>go(airway?orderPage(key):tools.find(t=>t.phase===key)));
    b.dataset.mode=key;
-   if(active===key){b.setAttribute('aria-current','true');b.onclick=null}
+   if(active===key){b.setAttribute('aria-current','true');if(!airway||page.dataset.active==='orders-'+key)b.onclick=null}
   }
  }
  function go(next){
   const y=scroll;
-  const last=tools.find(t=>t.id===page.dataset.active);
+  const last=page.dataset.active?.startsWith('orders-')?orderPage(page.dataset.active.slice(7)):tools.find(t=>t.id===page.dataset.active);
   const weightOf=t=>['ind','icu'].includes(t?.phase)&&t.id!=='midmix';
   const w=weightOf(last)&&weightOf(next)?$('kit-f-0')?.value:'';
+  if(!['ind','icu'].includes(next.phase))individualRisk=false;
   open(next);scroll=y;
   if(w){const el=$('kit-f-0');el.value=w;el.oninput()}
  }
@@ -8757,14 +8901,16 @@ function mountKit(host){
   if(t.link){host.parentNode.querySelector('[aria-controls="'+t.link+'"]').click();return}
   scroll=window.scrollY;index.hidden=true;page.hidden=false;page.replaceChildren();window.scrollTo(0,0);
   const bar=make(page,'div','kit-line');
-  button(bar,'‹ 一覧',()=>{page.replaceChildren();index.hidden=false;page.hidden=true;window.scrollTo(0,scroll)});
+  button(bar,'‹ 一覧',()=>{individualRisk=false;page.replaceChildren();index.hidden=false;page.hidden=true;window.scrollTo(0,scroll)});
   if(t.fields.length)button(bar,'クリア',()=>{const y=scroll;open(t);scroll=y});
   page.dataset.active=t.id;
+  if(t.overview){orderOverview(t);return}
   if(t.phase)phaseNav(t);
   make(page,'h2','',t.name);
   make(page,'p','kit-note',t.note);
   const alertLine=t.phase?make(page,'div','kit-alert'):null;
   if(alertLine)alertLine.setAttribute('role','alert');
+  let preview;
   const controls=t.fields.map((f,i)=>{
    const row=make(page,'div','kit-field');
    const title=make(row,'label','',f.label);title.id='kit-label-'+i;
@@ -8813,8 +8959,20 @@ function mountKit(host){
     r.hidden=t.direction!==undefined;
     for(const x of f.choices)button(r,String(x),()=>{input.value=String(x);run()})
    }
+   if(i===0&&t.order){
+    preview=make(page,'div','kit-rx-preview');preview.setAttribute('aria-live','polite');
+    button(page,'体重で全候補を表示 ›',()=>go(orderPage(t.phase)),'kit-rx-link')
+   }
    return input
   });
+  let naKg,naLabel;
+  if(t.id==='hypona'){
+   const row=make(page,'div','kit-field');
+   naLabel=make(row,'label');naLabel.htmlFor='kit-na-kg';
+   naKg=make(row,'input');naKg.id=naLabel.htmlFor;naKg.inputMode='decimal';naKg.autocomplete='off';
+   naKg.placeholder='kg・任意';naKg.oninput=run;
+   for(const select of controls.slice(0,2))select.onchange=()=>{naKg.value='';run()}
+  }
   const out=make(page,'output','kit-answer');out.setAttribute('aria-live','polite');
   function run(){
    out.replaceChildren();out.removeAttribute('data-warning');
@@ -8829,10 +8987,27 @@ function mountKit(host){
     }
     return x
    });
+   if(naKg){
+    const show=values[1]===0&&(values[0]===0||values[0]===2);
+    naKg.parentNode.hidden=!show;
+    naLabel.textContent=values[0]===0?'体格が著しく異なり初回量を体重換算する場合のみ':'循環安定・細胞外液量減少を確認した場合のみ';
+    const invalid=show&&!!naKg.value.trim()&&kitOrderWeight(naKg.value)===null;
+    naKg.setAttribute('aria-invalid',String(invalid));
+    if(invalid)error||='成人の体重を20〜250 kgで確認。';
+    values.push(show?naKg.value:null)
+   }
+   if(preview){
+    preview.replaceChildren();
+    if(individualRisk)make(preview,'small','','個別調整あり。定型例を非表示にしています。');
+    else if(kitOrderWeight(controls[0].value)!==null&&!controls.slice(1).some((el,i)=>t.fields[i+1].yes?el.dataset.value:el.value)){
+     make(preview,'small','','成人の記載例 ｜ 適応・禁忌と規格を照合。下で個別に変更できます。');
+     orderCard(preview,t,controls[0].value,false)
+    }
+   }
    if(alertLine)alertLine.textContent=(error||pending)?kitSafety(t.id,values):'';
    if(error){out.textContent=error;return}
    if(pending){
-    out.append('未入力 '+pending+' 項目');return
+    out.append(t.order?'個別計算（任意）　未入力 '+pending+' 項目':'未入力 '+pending+' 項目');return
    }
    const msg=t.calc(...values);
    if(!msg)return;
@@ -8842,10 +9017,7 @@ function mountKit(host){
   }
   run();
   if(t.phase)afterAnswer(t);
-  const foot=make(page,'div','hint');make(foot,'small','','参照資料　2026-12-25 照合');
-  t.refs.split(' ').filter(Boolean).forEach(k=>{
-   const [name,url]=sources[k],a=make(foot,'a','',name+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'
-  });
+  sourceLinks(page,t)
  }
 }
 function mountCalcTools(host){
