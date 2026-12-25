@@ -2593,7 +2593,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.96.2';
+const APP_VERSION = 'v2.96.3';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -9194,6 +9194,7 @@ function kitNaReview(t,v){
  const fixed=stage===0&&sev===0&&v.method===1;
  const drip=stage===0&&sev===0&&v.method===2;
  const swap=stage===0&&sev===0&&v.method===4;
+ const equivalent=stage===0&&sev===1&&v.method===4;
  const alt=stage===0&&sev===0&&v.method===3;
  const brief=[];
  let heading='',hold=false;
@@ -9259,7 +9260,7 @@ function kitNaReview(t,v){
   if(!kg)plan='成人の投与計算用体重を入力。';
   else if(drip)plan='3%持続の換算例　'+fmt(kg*0.5)+' mL/h（0.5 mL/kg/h）。\n専門医管理下で持続法を選ぶ場合の参考。ボーラスと併用・自動移行しない。毎時のNaを実測し症状改善・初期上昇4〜6で中断し再評価。';
  }
- if(!plan){
+ if(!plan&&!(equivalent&&can)){
   const w=fixed||sev===2&&vol===0?kg:null;
   plan=t.calc(sev,stage,base,now,low,high?0:1,w).replace(/^!/,'');
  }
@@ -9268,7 +9269,16 @@ function kitNaReview(t,v){
   heading=drip?'3%持続換算 ｜ 専門管理下':alt?'初回ボーラス ｜ 英国 DBTH':sev===1?'単回を検討 ｜ 欧州':'初回ボーラス ｜ 欧州';
   if(preview)heading='中等症・単回 ｜ 欧州の参照例';
   if(preview)brief.push(['注意',historyNote]);
-  if(swap){
+  if(equivalent){
+   // European §7.2.1.4: match the salt content, not the bag volume.
+   const ml=Number((150*3/2.72).toFixed(1)),minutes=20;
+   const drug='2.72%食塩水　約'+ml+' mLを'+minutes+'分で単回静注';
+   const speed='約'+Math.round(ml*60/minutes)+' mL/h。1袋では不足。換算量で停止。';
+   const caution='3% 150 mLと同じ食塩量（4.5 g）に換算。2.72%独自の推奨量ではありません。院内手順・調製量を薬剤部と照合。3%との併用・自動追加なし。';
+   heading='中等症 ｜ 欧州指針からの食塩量換算';
+   brief.push(['薬剤',drug],['速度',speed],['調製','生食100 mLから20 mL抜き、10% NaCl 20 mLで置換。1袋100 mL。'],['注意',caution]);
+   plan=[heading,drug,speed,caution,preview?historyNote:'','開始1・6・12時間後にNaを再検。時間尿量を監視。'].filter(Boolean).join('\n');
+  }else if(swap){
    heading='2.72% ボーラス ｜ 院内指示の照合';
    brief.push(['調製','生食100 mLから20 mL抜く → 10% NaCl 20 mLを入れる。'],['薬剤','2.72%食塩水　全100 mL（Na 約46.5 mEq）']);
    if(v.dose>0&&v.dose<=100&&Number.isInteger(v.mins)&&v.mins>0&&v.mins<=60){
@@ -9946,7 +9956,7 @@ function mountKit(host){
     if(['sev','stage','method'].includes(key))fields.ml.el.value='';
     if(key==='now'&&copied){fields.low.el.value='';copied=false}
     if(key==='low')copied=false;
-    if(['now','method'].includes(key)){
+    if(['now','method','sev','stage'].includes(key)){
      fields.dose.el.value='';fields.mins.el.value=''
     }
     render()
@@ -10035,23 +10045,26 @@ function mountKit(host){
   sourceLinks(root,t);
   function render(){
    const v={},errors=[];
-   const showMethod=['','0'].includes(fields.sev.el.value)&&['','0'].includes(fields.stage.el.value);
-   fields.method.label.hidden=!showMethod;
+   const showMethod=['','0','1'].includes(fields.sev.el.value)&&['','0'].includes(fields.stage.el.value);
+   const moderate=fields.sev.el.value==='1';
+   if(moderate&&fields.method.el.value!=='4')fields.method.el.value='';
+   fields.method.label.hidden=!showMethod||moderate;
    const changing=showMethod&&fields.method.el.value==='4';
-   fields.mins.label.hidden=fields.dose.label.hidden=order.hidden=!changing;
+   fields.mins.label.hidden=fields.dose.label.hidden=order.hidden=!changing||moderate;
    recipe.hidden=!changing;
-   recipe.textContent=changing?'生食100 mLから20 mL抜く → 10% NaCl 20 mLを加える。全100 mL・2.72%。初回量は院内指示と照合。':'';
+   recipe.textContent=changing?'生食100 mLから20 mL抜く → 10% NaCl 20 mLを加える。1袋100 mL・2.72%。'+(moderate?'1袋の食塩は2.72 g。投与前に院内手順と照合。':'初回量は院内指示と照合。'):'';
+   const maxMl=changing?(moderate?200:100):fields.ml.def.max;
    fields.base.label.hidden=fields.stage.el.value==='0'&&!fields.base.el.value;
    for(const [key,{def,el,label}] of Object.entries(fields)){
     el.removeAttribute('aria-invalid');
-    if(label.hidden){el.value='';v[key]=null;continue}
+    if(label.hidden&&!(key==='method'&&showMethod)){el.value='';v[key]=null;continue}
     const raw=el.value.normalize('NFKC').trim();
     if(key==='clock'){v[key]=raw;continue}
     v[key]=null;
     if(!raw)continue;
     const x=Number(raw);
-    if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)||!Number.isFinite(x)||x<def.min||x>def.max||key==='kg'&&kitOrderWeight(raw)===null||key==='mins'&&!Number.isInteger(x)||key==='ml'&&changing&&x>100){
-     el.setAttribute('aria-invalid','true');errors.push(def.label+' '+def.min+'〜'+(key==='ml'&&changing?100:def.max)+(key==='kg'?'（小数2桁まで）':''));continue
+    if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)||!Number.isFinite(x)||x<def.min||x>def.max||key==='kg'&&kitOrderWeight(raw)===null||key==='mins'&&!Number.isInteger(x)||key==='ml'&&x>maxMl){
+     el.setAttribute('aria-invalid','true');errors.push(def.label+' '+def.min+'〜'+(key==='ml'?maxMl:def.max)+(key==='kg'?'（小数2桁まで）':''));continue
     }
     v[key]=x
    }
@@ -10087,9 +10100,10 @@ function mountKit(host){
    }
    next.hidden=!next.childElementCount;
    const alt=v.method===3,pct=changing?'2.72%':alt?'2.7%':'3%',conc=changing?(27.2/58.44*1000):alt?462:513;
-   mixTitle.textContent=pct+'食塩水 ｜ '+(changing?'置換後 100 mL':alt?'英国DBTHの初回例の濃度':'調製量 520 mL');
+   mixTitle.textContent=pct+'食塩水 ｜ '+(changing?'置換後 1袋100 mL':alt?'英国DBTHの初回例の濃度':'調製量 520 mL');
    mixText.textContent=changing?'生食100 mLから20 mLを抜く。残り80 mLに10% NaCl 20 mLを加える → 2.72 g / 全100 mL、Na 約46.5 mEq。':alt?'2.7%液100 mL中にNaCl 2.70 g、Na 約46.2 mEq。国内の置換計算と区別し、濃度確認済みの液で照合。':'生食500 mLから100 mL抜き、残り400 mLに10% NaCl 20 mL × 6管（120 mL）を加える。15.6 g / 520 mL。全量投与しない。';
    mixWarn.textContent='生食100 mLに10%を20 mL追加 → 全120 mL・約2.42%。先に20 mL抜き入れ替え → 全100 mL・2.72%（Na 約46.5 mEq）。2.7%・3%と自動置換しない。薬剤部調製を優先。容量・無菌操作・濃度を二者照合。10%原液投与不可。';
+   if(changing&&moderate)mixWarn.textContent='換算量が1袋を超えても2袋全量を投与しない。'+mixWarn.textContent;
    fields.ml.label.firstChild.textContent=pct+'予定量';
    model.textContent='ΔNa ≈ V × ('+Number(conc.toFixed(2))+' − 現在Na) ÷ (TBW ＋ V)。VはL。水利尿・K補正・他の輸液を含まない試算。実測を優先。';
    if(v.stage>0)extra.open=true;
