@@ -1099,6 +1099,40 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
  #viewCalc .has-bands:not(:has(.band-values.four)){grid-template-columns:minmax(72px,21%) minmax(0,1fr) 128px}
  #viewCalc .has-bands:not(:has(.band-values.four)) .band-status{grid-template-columns:40px 48px 40px}
 }
+/* Quick / Calc */
+#viewCalc .calc-tabs{gap:16px;border-bottom:1px solid var(--line);margin:2px 0 10px}
+#viewCalc .calc-tabs button{flex:0 auto;display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:0;min-height:44px;padding:0 4px;border-bottom:2px solid transparent;font-weight:550;font-size:13px}
+#viewCalc .calc-tabs button[aria-pressed=true]{background:transparent;border-color:var(--pine);color:var(--pine)}
+#viewCalc .calc-tabs button:last-child{margin-left:auto}
+#viewCalc .calc-tabs svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#kit-tool{padding-bottom:22px}
+#kit-tool button{background:none;color:var(--ink);font:inherit;cursor:pointer;border:none;min-height:44px;padding:0 4px;font-size:13px}
+#kit-tool .kit-filters{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;margin-top:3px}
+#kit-tool .kit-filters button{padding:0 10px;color:var(--ink-soft);min-height:40px}
+#kit-tool .kit-filters button[aria-pressed=true]{background:var(--pine-soft);color:var(--pine);font-weight:bold}
+#kit-tool input,#kit-tool select{box-sizing:border-box;min-width:0;width:100%;font-size:16px;height:44px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink);padding:6px 9px;scroll-margin-top:calc(var(--calc-top) + 50px)}
+#kit-tool .kit-line{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+#kit-tool .kit-go{text-align:left;flex:1;font-size:14px;font-weight:550;line-height:1.45;padding:10px 4px}
+#kit-tool .kit-star{font-size:19px;color:var(--muted);width:44px;flex:none}
+#kit-tool .kit-star[aria-pressed=true]{color:var(--pine)}
+#kit-tool small{display:block;color:var(--ink-soft);font-size:12px;font-weight:400;line-height:1.55}
+#kit-tool .kit-count{margin:12px 4px 2px;color:var(--pine);font-size:12px}
+#kit-tool h2{font-size:17px;line-height:1.4;margin:12px 0 5px}
+#kit-tool p{line-height:1.6;font-size:13px;margin:6px 0 10px;white-space:pre-line}
+#kit-tool .kit-note{border-left:2px solid var(--pine);padding-left:9px;color:var(--ink-soft)}
+#kit-tool .kit-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,45%);align-items:center;font-size:13px;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+#kit-tool .kit-wide{grid-template-columns:1fr;gap:3px}
+#kit-tool .kit-pair{display:flex;gap:3px}
+#kit-tool .kit-pair button{flex:1;border:1px solid var(--line);border-radius:2px;min-height:40px}
+#kit-tool .kit-pair [aria-pressed=true]{color:var(--pine);background:var(--pine-soft);border-color:var(--pine)}
+#kit-tool input[aria-invalid=true]{border-color:#c7783e}
+#kit-tool .kit-answer{margin:14px 0 8px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere;display:block;font-size:14px;font-variant-numeric:tabular-nums}
+#kit-tool .kit-answer b{display:block;color:var(--pine);font-size:18px;margin-bottom:4px}
+#kit-tool .kit-answer[data-warning] b{color:var(--ink);border-left:3px solid #c7783e;padding-left:8px}
+#kit-tool a{color:var(--pine);font-size:12px;display:inline-block;padding:12px 12px 12px 0;overflow-wrap:anywhere}
+#kit-tool .kit-line button:first-child{color:var(--pine)}
+#kit-tool .kit-line .kit-go:first-child{color:var(--ink)}
+@media(max-width:359px){#viewCalc .calc-tabs{gap:8px}#viewCalc .calc-tabs button{font-size:12px;padding:0 2px}}
 #viewCalc .lab-brief{padding:6px 0}
 #viewCalc .lab-brief h3{font-size:16px;margin:2px 0 4px}
 #viewCalc .lab-brief p{font-size:13.5px;margin:4px 0 8px}
@@ -2356,7 +2390,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.89.0';
+const APP_VERSION = 'v2.90.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -6864,10 +6898,37 @@ function screen(){
  <label class="mb-search">${medIcon('search')}<input type="search" id="mbQuery" aria-label="本棚の検索" placeholder="書名・薬剤・症状・タグ" value="${esc(search)}" oninput="if(!event.isComposing)Books.search(this.value)" oncompositionend="Books.search(this.value)"></label>
  <div id="mbTags" role="group" aria-label="本棚のジャンル"></div><div id="mbGrid"></div>`
 }
+// Project the active edition into shared shelf filters. Never rewrite book metadata.
+function shelfAreas(m){
+ const areas=new Set(),raw=m.field.normalize('NFKC').trim();
+ const add=x=>areas.add(x);
+ const names=new Map([
+  ['呼吸器内科','呼吸器・呼吸器科・呼吸器内科・呼吸器疾患'],
+  ['感染症','感染・感染症・感染症科・感染症内科'],
+  ['総合内科','内科・一般内科・総合・総合内科・総合診療・総合診療科・総合内科系・general medicine・internal medicine'],
+  ['救急・集中治療','救急・救急科・救急医学・集中治療・集中治療科・ICU・ER'],
+  ['腎臓・代謝','腎・腎臓・腎臓内科・代謝・内分泌・電解質'],
+  ['循環器','循環器・循環器内科'],['消化器','消化器・消化器内科'],
+  ['神経','神経・神経内科・脳神経内科'],['胸部腫瘍','胸部腫瘍・肺癌・肺がん']
+ ]);
+ const parts=raw.split(/[・\/,、&|+]+/).map(t=>t.trim()).filter(Boolean);
+ for(const part of parts){
+  const match=[...names].find(([,aliases])=>aliases.toLowerCase().split('・').includes(part.toLowerCase()));
+  if(match)add(match[0])
+ }
+ // Retain other specialties under their original label if they have no shared family.
+ if(!areas.size)add(raw);
+ if(areas.has('胸部腫瘍')||/結核|抗酸菌|肺炎|肺がん|肺癌|気管支|間質性肺|胸水|肺膿瘍/.test(m.title))add('呼吸器内科');
+ if(/結核|抗酸菌|肺膿瘍|ニューモシスチス|細菌性肺炎/.test(m.title))add('感染症');
+ return [...areas]
+}
 function renderList(){
  const grid=$('mbGrid');if(!grid)return;
  const list=groups(),terms=normalize(search).split(/\s+/);
- const areas=[...new Set(list.map(g=>g.active.book.field))];
+ const byArea=new Map(list.map(({active:{book:m}})=>[m,shelfAreas(m)]));
+ const order=['呼吸器内科','胸部腫瘍','感染症','救急・集中治療','総合内科'];
+ const all=[...new Set([...byArea.values()].flat())];
+ const areas=[...order.filter(t=>all.includes(t)),...all.filter(t=>!order.includes(t))];
  if(!areas.includes(filter))filter='';
  const tags=$('mbTags'),wasFocused=tags.contains(document.activeElement);
  const previous=tags.querySelector('[aria-pressed=true]')?.textContent;
@@ -6878,7 +6939,7 @@ function renderList(){
    const left=chosen.getBoundingClientRect().left-tags.getBoundingClientRect().left;
    if(left<0||left+chosen.offsetWidth>tags.clientWidth)tags.scrollLeft+=left-Math.max(0,(tags.clientWidth-chosen.offsetWidth)/2);
  }
- const show=list.filter(({active:{book:m}})=>(!filter||filter===m.field)&&matches([normTags(m),congressText(m),...m.contents.map(t=>t.label),...m.quick.map(qText)].join(' '),terms));
+ const show=list.filter(({active:{book:m}})=>(!filter||byArea.get(m).includes(filter))&&matches([normTags(m),...byArea.get(m),congressText(m),...m.contents.map(t=>t.label),...m.quick.map(qText)].join(' '),terms));
  grid.innerHTML=show.map(({active:r,pending})=>{
   const m=r.book;
   return `<button class="mb-tile" onclick="Books.openBook('${r.id}')"><span class="mb-cover" data-cover="${m.pdfSha256}"><span>${esc(m.title)}</span></span>
@@ -7878,12 +7939,637 @@ const infectionHistory=[
  ['背景・画像・病理',['結核患者との接触','寝汗・体重減少','肺の空洞影','粟粒影','組織壊死','壊死性肉芽腫','HLHを疑う']],
  ['いまの採血時点',['治療介入後','多臓器障害を伴う時期']]
 ];
+function clinicalTools(){
+ const list=[];
+ const n=(label,unit='',min=0,max=100000,int=false)=>({label,unit,min,max,int});
+ const pick=(label,s)=>({label,opts:s.split('|')});
+ const yes=label=>({label,yes:true}),asks=(...a)=>a.map(yes);
+ const age=n('年齢','歳',18,125,true),kg=n('体重','kg',1,500),sex=pick('性別','男性|女性');
+ const pct=label=>n(label,'%',0,100),bp=n('収縮期血圧','mmHg',1,400);
+ const sum=a=>a.reduce((x,y)=>x+Number(y),0);
+ const fmt=(x,d=2)=>x>0&&x<10**-d?'<'+10**-d:String(Number(x.toFixed(d)));
+ const points=(score,max)=>score+' / '+max+' 点';
+ const match=b=>b?'基準に該当':'基準を満たさず';
+ let cat='救急';
+ const add=(id,name,sub,fields,calc,note,refs)=>list.push({id,name,sub,cat,fields,calc,note,refs});
+ const direct=(id,name,sub,link,cat)=>list.push({id,name,sub,link,cat});
+ direct('cytokines','Cytokines','サイトカイン推論・炎症の起点','cyto-tool','免疫');
+ direct('ccr','Ccr','Cockcroft–Gault・クレアチニンクリアランス','cg-tool','腎・電解質');
+
+ const drugs=['フェンタニル 50 μg/mL','プロポフォール 1%（10 mg/mL）','ミダゾラム 5 mg/mL'];
+ const induction=[
+  ['フェンタニル','μg',50,5,'国内添文のバランス麻酔導入では1〜5 μg/kgを緩徐静注等。鎮痛薬。急速投与時の筋強直・呼吸抑制に注意。'],
+  ['プロポフォール','mg',10,2.5,'国内添文の全身麻酔導入では0.5 mg/kg/10秒で就眠まで調節。循環抑制に注意。表示量を一括投与しない。'],
+  ['ミダゾラム','mg',5,0.3,'国内添文の全身麻酔導入では0.15〜0.30 mg/kgを1分以上かけて緩徐静注。呼吸抑制・効果遷延に注意。']
+ ];
+ induction.forEach(([name,u,c,max,info],i)=>{
+  add(['fentanyl','propofol','midazolam'][i],'挿管時の'+name,drugs[i]+'・'+(i?'鎮静':'麻薬・鎮痛'),
+   [kg,n('選択した用量',u+'/kg',0.001,max),{...yes('手元の製剤規格　'+drugs[i]),pair:['未確認','一致']}],
+   (w,x,ok)=>ok?fmt(w*x,4)+' '+u+'　原液 '+fmt(w*x/c,4)+' mL\n'+w+' kg × '+x+' '+u+'/kg ÷ '+c+' '+u+'/mL。調製後の濃度には使えません。':'!規格を確認してください',
+   info+'\n救急挿管の推奨量を自動選択する機能ではありません。高齢・ショック・併用時は通常量でも過量になり得ます。気道管理・蘇生・監視体制下で用量を個別に決定。3剤を一律に併用しません。',['fent','prop','mid'][i])
+ });
+ add('gamma','γ計算','持続投与・μg/kg/min ⇄ mL/h',
+  [pick('換算方向','γ → mL/h|mL/h → γ'),kg,n('薬剤の総量','mg',0.0001,100000),n('希釈後の全量','mL',0.01),n('換算元の値','選んだ方向の左側',0.00001)],
+  (rev,w,mg,ml,x)=>{const c=1000*mg/ml;return (rev?fmt(x*c/(60*w),5)+' μg/kg/min':fmt(x*w*60/c,4)+' mL/h')+'\n濃度 '+fmt(c,4)+' μg/mL。流量＝γ × 体重 × 60 ÷ 濃度。'},
+  '薬剤量はmg、γはμg/kg/min。希釈液のみの容量と混同せず、指示量とポンプの設定単位を再確認。','gamma');
+ cat='腎・電解質';
+ add('hypona','低Na血症の補正','低ナトリウム・補正幅と輸液後の予測',
+  [n('24時間内の開始Na','mEq/L',60,160),n('現在のNa','mEq/L',60,160),n('推定総体水分量 TBW','L',2,180),n('輸液中のNa','mEq/L',0,1000),n('輸液中のK','mEq/L',0,100),n('予定輸液量','mL',1,10000)],
+  (start,now,t,s,k,m)=>{const v=m/1000,d=v*(s+k-now)/(t+v),rise=now+d-start;
+   return (Math.max(now-start,rise)>=8?'!補正幅に注意\n':'')+'予測Na '+fmt(now+d)+' mEq/L（今回 '+(d>0?'+':'')+fmt(d)+'）\n開始から現在 '+fmt(now-start)+'、輸液後まで '+fmt(rise)+' mEq/L。\nΔNa＝輸液量(L) × (輸液Na＋K−現在Na) ÷ (TBW＋輸液量)。'},
+  '成人の閉鎖系の概算。尿量急増などで実測は予測を超えます。重症有症状は救急対応を優先。現在と予定を同じ24時間枠で比較し、尿量とNaを頻回に再評価。ODS高リスクでは24時間8 mEq/Lを超えないよう注意。8は目標値ではありません。','na na2');
+ add('hypok','低K血症の補正','低カリウム・KCl希釈濃度と速度の照合',
+  [n('バッグ内の総K量','mEq',0.01,500),n('調製後の全量','mL',1,20000),n('投与時間','時間',0.01,24),n('当日の他の投与K量','mEq',0,1000)],
+  (k,v,h,other)=>{const c=k*1000/v,r=k/h,over=[c>40?'濃度':'',r>20?'速度':'',k+other>100?'1日量':''].filter(Boolean);
+   return (over.length?'!添文上限超過　'+over.join('・'):'調製内容の照合')+'\n'+fmt(c)+' mEq/L ｜ '+fmt(r)+' mEq/h ｜ 当日 '+fmt(k+other)+' mEq'+(over.length?'\n投与前に計画を再確認。':'\n輸液流量 '+fmt(v/h)+' mL/h。並行投与分の速度も確認。')},
+  'KCL注キット「テルモ」の成人補正用。静注原液・急速静注は禁止。必ず希釈混和。40 mEq/L以下、20 mEq/h以下、1日100 mEq以下。腎機能・尿量・心電図・再検K・Mgを確認。上限内でも安全を保証しません。','k');
+ add('hyperk','高K血症の初期対応','高カリウム・緊急度とGI療法後の再検',
+  [n('血清K','mEq/L',0.1,15),pick('高Kを疑う心電図変化','あり|なし|未確認'),n('治療前血糖','mg/dL',1,2500),n('使用するブドウ糖濃度','%',5,50)],
+  (k,e,g,c)=>{
+   const urgent=e===0||k>=6.5;
+   const msg=(urgent?'!緊急評価・連続心電図監視':k>=6?'!直ちに12誘導心電図・緊急評価':'採血条件と経過を再評価')+
+   (e===0?'\n心筋保護の静注Caを緊急検討。CaのみではKは下がりません。':e===2?'\n心電図は未確認。':'\n心電図変化がなくても危険な高Kは否定できません。');
+   if(k<6)return msg+'\n溶血、上昇速度、腎機能、原因薬を確認。';
+   if(g<70)return msg+'\n低血糖あり。直ちに対応し、GI療法の前に再評価。';
+   return msg+'\n英国指針の例（'+(k>=6.5?'推奨':'提案')+'）　レギュラーインスリン10単位＋糖25 gの静脈内投与。'+c+'%糖液なら糖25 gは '+fmt(2500/c)+' mL。'+(g<126?'\n開始前血糖7 mmol/L未満。追加の低血糖予防策を確認。':'')+'\n血糖確認（分）0・30・60・90・120・180・240・300・360。K再検（時間）1・2・4・6・24。再上昇と透析適応も評価。'},
+  '成人・英国UKKA参考。K ≥6.5または心電図異常は入力完了を待たず救急対応。国内の処方は院内手順で照合。インスリンの単位と低血糖対策をダブルチェック。','hyper');
+ add('fena','FENa','尿中Na排泄率・腎障害',
+  [n('尿Na','mEq/L'),n('血清Na','mEq/L',1,250),n('尿Cr','mg/dL',0.001),n('血清Cr','mg/dL',0.001,100)],
+  (a,b,c,d)=>fmt(100*a*d/(b*c),3)+' %','100 × 尿Na × 血清Cr ÷（血清Na × 尿Cr）。同時期の検体を使用。利尿薬やCKDで解釈に注意。単独で腎前性・腎性を決めません。','fena');
+ add('accr','ACCR','アミラーゼ・クレアチニンクリアランス比',
+  [n('尿アミラーゼ','U/L',0,1e7),n('血清アミラーゼ','U/L',0.01,1e7),n('尿Cr','mg/dL',0.001),n('血清Cr','mg/dL',0.001,100)],
+  (a,b,c,d)=>fmt(100*a*d/(b*c),3)+' %','100 × 尿AMY × 血清Cr ÷（血清AMY × 尿Cr）。血清と尿の単位をそろえます。','accr');
+
+ cat='呼吸器';
+ const co2=n('PaCO₂','mmHg',1,300),ph=n('動脈血pH','',6,8.5);
+ add('aa','A-aDO₂','肺胞気動脈血酸素分圧較差',
+  [n('FiO₂','%（室内気 21）',1,100),n('PaO₂','mmHg',1,1000),co2,pick('気圧','海面 760 mmHg|他の気圧は対象外')],
+  (f,o,c,p)=>p?'!気圧の異なる環境では使用不可':fmt((760-47)*f/100-c/0.8-o,1)+' mmHg\n推定PAO₂ '+fmt((760-47)*f/100-c/0.8,1)+' mmHg',
+  '海面・37℃・呼吸商0.8での簡略式。PAO₂＝FiO₂（分率）×713−PaCO₂/0.8。高濃度酸素やFiO₂不確実時は誤差に注意。','aa');
+ add('abg','動脈血液ガス分析','酸塩基・代償・アニオンギャップ',
+  [ph,co2,n('HCO₃⁻','mmol/L',0.1,100),n('Na','mEq/L',50,250),n('Cl','mEq/L',10,220)],
+  (p,c,h,s,cl)=>{
+   const pred=1.5*h+8,delta=Math.abs(c-40)/10;
+   const notes=[p<7.35?'アシデミア':p>7.45?'アルカレミア':'pHは基準域・混合性に注意','AG '+fmt(s-cl-h)+' mEq/L（K除外、Alb未補正）'];
+   if(Math.abs(p-(6.1+Math.log10(h/(0.03*c))))>0.06)notes.unshift('!pH・PaCO₂・HCO₃⁻の整合を確認');
+   if(h<22)notes.push('代謝性アシドーシスを仮定した予測PaCO₂ '+fmt(pred-2)+'〜'+fmt(pred+2)+' mmHg。'+(c>pred+2?'呼吸性アシドーシスの併存を検討。':c<pred-2?'呼吸性アルカローシスの併存を検討。':'代償域内。'));
+   if(h>26)notes.push('代謝性アルカローシスを仮定したPaCO₂目安 '+fmt(40+0.6*(h-24))+'〜'+fmt(40+0.75*(h-24))+' mmHg。');
+   if(c>45||c<35)notes.push('呼吸性'+(c>45?'アシドーシス':'アルカローシス')+'を仮定したHCO₃⁻目安　急性 '+fmt(24+delta*(c>45?1:-2))+'、慢性 '+fmt(24+delta*(c>45?3.5:-4.5))+' mmol/L。');
+   return notes.join('\n')
+  },'各一次性変化を仮定した目安です。慢性度、同時採血、低Alb、酸素化を別途確認してください。','gas gas2');
+ add('light','胸水のLight基準','滲出性・漏出性の鑑別',
+  [n('胸水蛋白','g/dL'),n('血清蛋白','g/dL',0.01),n('胸水LDH','U/L',0,1e7),n('血清LDH','U/L',1,1e7),n('血清LDH施設上限','U/L',1)],
+  (p,s,l,b,u)=>{const a=[p>0.5*s,5*l>3*b,3*l>2*u];return (a.some(Boolean)?'滲出性の基準に該当':'滲出性の基準に非該当')+'　'+sum(a)+'/3\n'+['蛋白比 '+fmt(p/s,4)+' > 0.5','LDH比 '+fmt(l/b,4)+' > 0.6','胸水LDH '+l+' > 上限の2/3（'+fmt(2*u/3)+'）'].map((v,i)=>(a[i]?'✓ ':'− ')+v).join('\n')},
+  '3項目のうち1つでも厳密に超えれば該当。表示の丸め前に判定します。利尿薬の影響も確認。','light');
+ add('rapid','RAPID','胸膜感染の3か月予後・膿胸',
+  [n('BUN','mg/dL'),age,pick('胸水','膿性|非膿性'),pick('感染場所','市中|院内'),n('血清Alb','g/dL',0,10)],
+  (b,a,p,h,l)=>{const r=(b<14?0:b<=23?1:2)+(a<50?0:a<=70?1:2)+p+h+(l<2.7);return points(r,7)+'　'+(r<=2?'低':r<=4?'中間':'高')+'リスク'},
+  '成人の胸膜感染が対象。非膿性が1点です。ドレナージの適応は別に評価します。','rapid');
+ const confusion=yes('新規の意識・見当識障害');
+ add('adrop','A-DROP','市中肺炎の重症度',
+  [age,sex,yes('脱水あり、またはBUN ≥21 mg/dL'),yes('SpO₂ ≤90% またはPaO₂ ≤60 mmHg'),confusion,bp],
+  (a,s,d,r,o,b)=>{const score=sum([a>=(s?75:70),d,r,o,b<=90]);return points(score,5)+'　'+['軽症','中等症','中等症','重症','超重症','超重症'][score]},
+  '年齢は男性70歳以上・女性75歳以上。収縮期血圧90以下で加点。ショック時は点数にかかわらず緊急対応。','drop');
+ add('curb65','CURB-65','市中肺炎のリスク',
+  [confusion,n('血中尿素','mmol/L（BUN mg/dLではない）'),n('呼吸数','回/分'),bp,n('拡張期血圧','mmHg',0,300),age],
+  (c,u,r,s,d,a)=>{const v=sum([c,u>7,r>=30,s<90||d<=60,a>=65]);return points(v,5)+'　'+(v<2?'低':v===2?'中間':'高')+'リスク'},
+  '尿素 >7 mmol/L、呼吸数 ≥30、収縮期 <90 または拡張期 ≤60、年齢 ≥65、新規の混乱が各1点。','curb');
+ const fev=n('気管支拡張後 %FEV₁','予測値比 %',0.1,250),grade=x=>x>=80?1:x>=50?2:x>=30?3:4;
+ add('gold','COPD 気流閉塞の病期','GOLD 1〜4・呼吸機能',
+  [pct('気管支拡張後 FEV₁/FVC'),fev],(r,f)=>r>=70?'閉塞基準（70%未満）を満たさず':'GOLD '+grade(f),
+  'COPDと診断された成人の気流閉塞を分類。症状・増悪に基づく群とは別です。','gold');
+ add('psl','COPD増悪時のPSL個別化','入院例の研究式・プレドニゾロン換算',
+  [kg,pick('Anthonisen分類','Ⅰ型|Ⅱ型|Ⅲ型'),n('CAT','点',0,40,true),n('前回増悪時のPSL相当量','mg/日',0,2000),n('CRP','mg/L',0,1000),pct('末梢血好酸球'),ph,co2],
+  (w,a,c,h,r,e,p,g)=>{const v=[-1,-0.5,0][a]+(c<10?0:c<=20?0.5:c<=30?1:1.5)+(h<40?0:h<=80?0.5:1)+0.5*sum([r>7,e>2,p<=7.35||g>45]);return '研究式の換算値 '+fmt(w*Math.min(2.5,0.5*(1+v)))+' mg/日\n合計 '+v+' 点。0.5 × kg × (1＋点数)、上限2.5 mg/kg/日。'},
+  '研究条件の再現専用。高用量や0が出ても処方推奨ではありません。CRPはmg/L。呼吸困難増強・痰量増加・膿性化の3つならⅠ、2つならⅡ、1つならⅢ。','psl psl2');
+
+ cat='循環器';
+ const stroke=yes('脳卒中・TIAの既往'),dm=yes('糖尿病');
+ add('chads2','CHADS₂','心房細動・脳卒中リスク',
+  [yes('心不全'),yes('高血圧'),age,dm,stroke],(c,h,a,d,s)=>points(c+h+(a>=75)+d+2*s,6),
+  '75歳以上で1点、脳卒中・TIA歴は2点。CHA₂DS₂-VAScと区別し、単独で抗凝固の適否を決めません。','af');
+ add('hasbled','HAS-BLED','心房細動・出血リスク',
+  [...asks('コントロール不良の高血圧（収縮期 >160）','透析・腎移植・Cr >2.26 mg/dL','肝硬変、またはビリルビン >2倍かつ肝酵素 >3倍（施設上限比）','脳卒中歴','出血歴・出血素因','不安定なINR（TTR <60%）'),age,...asks('抗血小板薬またはNSAIDs','過量飲酒（週8単位以上）')],
+  (...v)=>{v[6]=v[6]>=65;return points(sum(v),9)},'米国2023心房細動指針の定義（年齢65歳以上）。各項目1点。修正できるリスクを確認し、点数のみで抗凝固を中止しません。','has');
+ add('sgarbossa','修正Sgarbossa基準','左脚ブロック・心筋梗塞',
+  asks('QRSと同方向のST上昇 ≥1 mm','V1〜V3のいずれかで同方向のST低下 ≥1 mm','逆方向のST上昇 ≥1 mm かつ同誘導でST上昇がS波深さの25%以上'),
+  (...v)=>match(sum(v)>0),'左脚ブロック時。1項目以上で該当。陰性でも急性冠閉塞は除外できません。','sg');
+ add('addrs','ADD-RS','急性大動脈症候群・解離のリスク',
+  asks('高リスク背景が1つ以上','高リスクの痛みが1つ以上','高リスクの診察所見が1つ以上'),(...a)=>points(sum(a),3),
+  '背景　結合組織病・大動脈疾患家族歴・既知の大動脈弁疾患・最近の大動脈操作・胸部大動脈瘤。\n痛み　胸背腹部の突然、激烈、引き裂く痛み。\n診察　脈拍や血圧の左右差、痛みに伴う局所神経症状や新規AR雑音、低血圧・ショック。0点でも除外不可。','add');
+ cat='神経';
+ for(let i=0;i<3;i++){
+  const label=['ABCD²','ABCD³','ABCD³-I'][i],max=[7,9,13][i];
+  add(['abcd2','abcd3','abcd3i'][i],label,'TIA後の脳卒中リスク',
+   [age,bp,n('拡張期血圧','mmHg',0,300),pick('臨床症状','一側の脱力|脱力を伴わない言語障害|その他'),n('持続時間','分',0,1440),dm,...(i?asks('直近7日以内に今回を含めTIAが2回以上'):[]),...(i===2?asks('同側頸動脈狭窄 ≥50%','急性期DWI陽性'):[])],
+   (a,s,d,c,t,m,r=0,b=0,w=0)=>points(sum([a>=60,s>=140||d>=90,2-c,t>=60?2:t>=10?1:0,m,2*r,2*b,2*w]),max),
+   '症状が消失してもTIA疑いは緊急評価。点数を受診延期や除外に使用しません。未実施の画像所見は「なし」にせず、画像不要の版を選択。','tia tia2')
+ }
+ add('acd','ACDスコア','成人てんかん重積状態の長期予後',
+  [age,pick('入院時の意識','覚醒・傾眠|昏迷・昏睡'),n('重積診断から終了まで','時間',0,100000,true)],
+  (a,c,t)=>points(2*sum([a>40,a>60,a>80,c])+[1,3,7,20,55,150,400].filter(h=>t>=h).length,15),
+  '成人。1時間未満は0時間。長期予後の集団指標で、治療の制限に使用しません。','acd acdj');
+ add('nagase','重症熱性けいれん基準','小児・Nagase基準',
+  asks('薬剤抵抗性で1時間以上のけいれん性重積','初回発作後6時間までにGCS ≤14または片麻痺','発症6時間以内のAST ≥90 U/L'),(...v)=>match(sum(v)>0),
+  '小児の急性脳症リスク。1つ以上で該当。初期対応・専門評価を遅らせないでください。','nagase');
+ add('alsfrsr','ALSFRS-R','ALS機能評価・原票12項目の集計',
+  ['構音','唾液','嚥下','書字','食事動作（胃瘻の有無で原票を選択）','着衣・衛生','寝返り','歩行','階段','呼吸困難','起坐呼吸','呼吸補助'].map(t=>n(t,'原票の点数',0,4,true)),
+  (...a)=>sum(a)+' / 48 点\n球・上肢・粗大運動・呼吸の順　'+[0,3,6,9].map(i=>sum(a.slice(i,i+3))+'/12').join('　'),
+  '原票で採点済みの点を入力。項目5は該当する一方のみ。','als');
+ cat='消化器';
+ const pain=yes('右下腹部痛'),move=yes('右下腹部への痛みの移動'),tender=yes('右下腹部圧痛'),wbc=n('白血球','/μL',0,1e6),neut=pct('好中球比率');
+ add('alvarado','Alvarado','急性虫垂炎・MANTRELS',
+  [move,...asks('食欲不振','悪心・嘔吐'),tender,yes('反跳痛'),n('体温','℃',25,45),wbc,neut],
+  (m,a,v,t,r,h,w,l)=>points(sum([m,a,v,2*t,r,h>37.3,2*(w>10000),l>75]),10),'圧痛と白血球増多は2点。体温 >37.3℃、WBC >10,000、好中球 >75%で集計。','alv');
+ add('aas','成人虫垂炎スコア','AAS・急性虫垂炎',
+  [age,sex,pain,move,tender,pick('筋性防御','なし|軽度|中等度以上'),wbc,neut,pick('発症から採血まで','24時間未満|24時間超'),n('CRP','mg/L',0,1500)],
+  (a,s,p,m,t,g,w,f,l,c)=>{
+   const cp=l?(c<12?0:c<152?2:1):(c<4?0:c<11?2:c<25?3:c<83?5:1);
+   const v=2*p+2*m+t*(s&&a<=49?1:3)+2*g+sum([w>=7200,w>=10900,w>=14000])+(f<62?0:f<75?2:f<83?3:4)+cp;
+   return v+' 点　'+(v<11?'低':v<16?'中間':'高')+'リスク'
+  },'成人の右下腹部痛。CRPはmg/L。発症時刻が不明または24時間ちょうどなら時間区分を決めつけず保留。','aas');
+ add('abc','ABCスコア','消化管出血の早期死亡リスク',
+  [age,n('血中尿素','mmol/L'),n('血清Alb','g/L',0,100),n('血清Cr','μmol/L',1),...asks('意識変容','肝硬変','播種性悪性腫瘍'),pick('ASA-PS','Ⅰ〜Ⅱ|Ⅲ|Ⅳ以上')],
+  (a,u,l,c,m,h,d,s)=>sum([a>=60,a>=75,u>10,2*(l<30),c>=100,c>150,2*m,2*h,4*d,[0,1,3][s]])+' 点',
+  '尿素・Alb・Crは原著単位。初期蘇生を優先。','abc');
+ add('pancreatitis','急性膵炎の診断基準','厚労省研究班 2008',
+  asks('急性の上腹部痛と圧痛','血中または尿中の膵酵素上昇','画像で急性膵炎に合う所見','他の膵疾患・急性腹症を除外済み'),
+  (a,b,c,e)=>sum([a,b,c])+' / 3 項目　'+(e?match(a+b+c>=2):'鑑別を要確認'),'最初の3項目中2つ以上と他疾患の除外。','pan');
+
+ cat='腫瘍';
+ const stages=['IA1 IIA IIB IIIA IIIB','IA2 IIA IIB IIIA IIIB','IA3 IIA IIB IIIA IIIB','IB IIB IIIA IIIB IIIB','IIA IIB IIIA IIIB IIIB','IIB IIIA IIIA IIIB IIIC','IIIA IIIA IIIB IIIB IIIC'];
+ const oldStages=['IA1 IIB IIIA IIIB','IA2 IIB IIIA IIIB','IA3 IIB IIIA IIIB','IB IIB IIIA IIIB','IIA IIB IIIA IIIB','IIB IIIA IIIB IIIC','IIIA IIIA IIIB IIIC'];
+ add('tnm','肺癌 TNM臨床病期','第9版・第8版　非小細胞肺癌／小細胞肺癌',
+  [pick('T因子','T1a|T1b|T1c|T2a|T2b|T3|T4|Tis|T1mi'),pick('N因子','N0|N1|N2a（単一station）|N2b（複数station）|N3|N2（詳細不明）'),pick('M因子','M0|M1a|M1b|M1c1|M1c2|M1c（詳細不明）')],
+  (t,b,m)=>{
+   if(t>=7)return b||m?'!Tis・T1miと転移の組合せを再確認':t===7?'Stage 0':'Stage IA1';
+   if(m)return m>=3?'第9版・第8版　IVB':'第9版・第8版　IVA';
+   const row=stages[t].split(' '),old=oldStages[t].split(' ')[b===4?3:b===5||b===3?2:b];
+   return '第9版　'+(b===5?[...new Set(row.slice(2,4))].join(' または '):row[b])+'\n第8版　'+old+(b===5?'\n転移のあるN2ステーション数を確認。':'')
+  },'入力済みのcTNMを病期群へ変換。第9版はN2を区別。分類規約に沿った各因子の判定が必要です。','tn9 tn8');
+ add('calvert','カルボプラチン AUC','Calvert式・総投与量',
+  [n('目標AUC','mg・min/mL',0.1,20),n('絶対GFR','mL/min',0,300),{...yes('体表面積補正のないGFRを確認'),pair:['未確認','確認済']}],
+  (a,g,y)=>y?'計算値 '+fmt(a*(g+25))+' mg\n'+a+' × ('+g+' ＋ 25)。上限・減量補正なし。':'!GFRの単位を再確認',
+  '実測GFRを優先。Ccrや体表面積補正eGFRをそのまま代入しないでください。適用可否・上限・腎機能評価法はレジメンで照合。','calvert');
+ add('albi','ALBI / modified ALBI','肝予備能・肝細胞癌',
+  [n('総ビリルビン','μmol/L',0.01),n('血清Alb','g/L',0.1,100)],
+  (b,l)=>{const x=0.66*Math.log10(b)-0.085*l,grade=x<=-2.6?'1':x<=-2.27?'2a':x<=-1.39?'2b':'3';return 'ALBI '+fmt(x,4)+'　Grade '+grade[0]+'\nmALBI Grade '+grade},
+  '0.66 × log₁₀（総ビリルビン μmol/L）− 0.085 × Alb（g/L）。丸め前に判定。','albi albi2');
+ const loss=n('非意図的体重減少率','%',0,100),bmi=n('BMI','kg/m²',1,130);
+ add('epcrc','がん悪液質 EPCRC','Fearon基準・体重減少',
+  [loss,bmi,yes('サルコペニアに相当する筋量減少')],
+  (w,b,s)=>match(w>5||w>2&&(b<20||s)),
+  'がん患者の直近6か月。単純な飢餓を除外。5%超、または2%超と低BMI・筋量減少の組合せ。','fearon');
+ add('evans','悪液質 Evans基準','慢性疾患・体重と随伴所見',
+  [pick('前提（慢性疾患あり）','12か月以内に5%以上の体重減少|体重歴不明でBMI <20|いずれもなし'),...asks('筋力低下','疲労','食欲不振','除脂肪量指数低値','炎症反応上昇・貧血・低Albのいずれか')],
+  (f,...v)=>match(f<2&&sum(v)>=3)+'　随伴 '+sum(v)+'/5',
+  '浮腫を考慮。炎症（CRP >5 mg/L等）、Hb <12 g/dL、Alb <3.2 g/dLはまとめて1項目。','evans');
+ cat='薬剤';
+ const equivalent=(names,day=false)=>[pick('換算元',names),n('換算元の量',day?'mg/日':'mg',0.001),pick('換算先',names)];
+ function convert(names,base,day=false){
+  return (a,x,b)=>names.split('|')[b]+'　約 '+fmt(x*base[b]/base[a],4)+(day?' mg/日':' mg')+'\n目安の比率　'+base[a]+' → '+base[b]
+ }
+ const steroids='ヒドロコルチゾン|プレドニゾロン|プレドニゾン|メチルプレドニゾロン|デキサメタゾン',st=[20,5,5,4,0.75];
+ add('steroid','ステロイド力価換算','全身投与・抗炎症作用の概算',equivalent(steroids),convert(steroids,st),
+ '抗炎症作用の等価量。作用時間、鉱質作用、補充・減量計画は換算できません。','steroid');
+ const opioids='経口モルヒネ|経口オキシコドン|経口ヒドロモルフォン',op=[60,40,12];
+ add('opioid','オピオイド換算','経口3剤・経口モルヒネ60 mg/日基準',equivalent(opioids,true),convert(opioids,op,true),
+ '等鎮痛量の参考値に限定。切替開始量には使用不可。不完全交差耐性、腎肝機能、眠気・呼吸抑制、レスキューを別途評価。注射・貼付剤は対象外。','opioid op');
+ add('aabb','制限的赤血球輸血','AABB 2023・Hb閾値',
+  [pick('循環動態の安定した成人入院例','一般|心臓手術|整形外科手術・既存心血管疾患|血液・腫瘍疾患'),n('Hb','g/dL',0.1,30)],
+  (i,h)=>{const cut=[7,7.5,8,7][i];return '検討の目安　Hb '+cut+' g/dL未満\n'+(h<cut?'閾値未満':'閾値以上')+'。症状・併存疾患と統合。'},
+  'ショック・活動性出血・急性心筋梗塞等には適用しません。閾値は輸血指示や到達目標ではありません。','hb');
+
+ cat='免疫';
+ add('anaphylaxis','アナフィラキシーの診断基準','WAO 2020・急速な全身反応',
+  asks('急性の皮膚・粘膜症状','呼吸障害','血圧低下・臓器低灌流症状','重い腹痛・反復する嘔吐など（特に非食物）','既知または強く疑うアレルゲン曝露後に血圧低下、気管支攣縮または喉頭症状'),
+  (s,r,b,g,x)=>x||s&&(r||b||g)?'!WAOの臨床基準に該当':'入力上は非該当。進行中の反応は除外できません。',
+  '数分〜数時間での発症。疑えば入力完了を待たず救急対応。皮膚症状がない例もあります。吸入抗原による通常の喘息等を除外。','ana');
+ for(const other of [false,true]){
+  add(other?'abpm':'abpa',(other?'ABPM':'ABPA')+'・ISHAM 2024',other?'アレルギー性気管支真菌症':'アレルギー性気管支肺アスペルギルス症',
+   [yes('素因または整合する臨床・画像所見'),n('A. fumigatus 特異的IgE','kUA/L',0,1e6),...(other?asks('原因真菌への感作を確認'):[]),n('総IgE','IU/mL',0,1e7),yes('対象真菌の特異的IgG陽性'),n('末梢血好酸球（過去値可）','/μL',0,1e6),yes('基準に合うCT所見または一過性陰影'),yes('高吸収粘液栓（HAM）'),...(other?asks('原因真菌の培養陽性（喀痰2検体またはBAL 1検体）'):[])],
+   (base,af,...a)=>{
+    const sense=other?a.shift():af>=0.35;
+    const [ig,g,e,img,ham,culture=0]=a;
+    const extra=sum([g,e>=500,img||ham,culture]);
+    const ok=base&&sense&&ig>=500&&extra>=2&&(!other||af<0.35);
+    return (other&&af>=0.35?'ABPAの基準も確認':ok?'標準の組合せを満たす':'標準の組合せは未充足')+'\n追加項目 '+extra+' / '+(other?4:3)+(ham?'。HAMは例外的に特異性が高く、他の項目不足でも原典で判定。':'')+(ig<500?' 総IgE 500未満でも他要件が揃う例に注意。':'')+(other&&!culture?' 原因真菌の反復分離・同定を確認。':'')
+   },'標準経路の照合。'+(other?'A. fumigatus特異的IgE <0.35が前提。原因真菌の培養を重視。':'A. fumigatus特異的IgE ≥0.35を使用。')+' 総IgE ≥500と追加2項目以上。皮膚試験代替や例外は原表を確認。','isham')
+ }
+ add('asano','ABPM・本邦2020','浅野基準・10項目',
+  asks('喘息の現症または既往、喘息様症状','好酸球 ≥500/μL（ピーク）','総IgE ≥417 IU/mL（ピーク）','糸状菌特異的IgEまたは即時型皮膚反応陽性','糸状菌への沈降抗体または特異的IgG陽性','喀痰・気管支洗浄液で糸状菌を培養','粘液栓に菌糸を確認','中枢性気管支拡張','気管支内粘液栓','CTで高吸収粘液栓'),
+  (...v)=>sum(v)+' / 10 項目　'+(sum(v)>=6?'確定基準に該当':sum(v)===5?'疑い':'基準未満'),
+  '嚢胞性線維症のない例。感作・抗体・培養は同じ属でそろえ、別属を合算しません。','asano asano2');
+ add('act','ACT','喘息コントロールテスト・12歳以上',
+  Array.from({length:5},(_,i)=>n('原票 '+(i+1),'点',1,5,true)),
+  (...v)=>points(sum(v),25)+'　'+(sum(v)>=20?'良好域':'コントロール不十分'),
+  '正式な質問票の各回答点（1〜5）を入力してください。','act');
+ add('adct','ADCT','アトピー性皮膚炎のコントロール',
+  Array.from({length:6},(_,i)=>n('原票 '+(i+1),'点',0,4,true)),
+  (...v)=>points(sum(v),24)+'　'+(sum(v)>=7?'コントロール不十分':'7点未満'),
+  '正式な質問票の各回答点（0〜4）を入力してください。','adct');
+ cat='その他';
+ const p4='該当なし（0）|軽度（1）|中等度（2）|高度（4）';
+ add('pku','フェニルケトン尿症','指定難病240・診断と重症度',
+  [n('血中Phe（HPLC）','mg/dL'),yes('プテリジン・DHPR等を調べ指定の病型分類まで確認'),pick('Ⅰ 薬物治療','不要|対症療法継続|特異的治療を中断不可|急性期に呼吸管理・血液浄化'),pick('Ⅱ 食事療法','不要|軽度・一時的|中等度|厳格・経管栄養'),pick('Ⅲ 代謝検査の持続異常','なし|軽度|中等度|高度'),pick('Ⅳ 発達・神経・筋力',p4),pick('Ⅴ 臓器機能',p4),pick('Ⅵ 生活','自立|介助あり|多くで介助|生命維持医療')],
+  (p,c,...v)=>{const a=v.map((x,i)=>x===3&&i!==2?4:x),s=sum(a);return (p<2?'生化学基準未満':c?'Definiteの条件を照合':'生化学基準該当・病型確認が必要')+'\n重症度 '+s+' 点　'+(a.includes(4)||Math.max(...a)>=2&&s>=6?'重症':s>=3?'中等症':'軽症')},
+  '未治療時の診断根拠を用います。治療後値で否定しないでください。BH4反応性の確認条件・採点の詳細は指定難病の原表を参照。','pku');
+ add('alagille','アラジール症候群の診断','指定難病297・典型／非典型',
+  asks('小葉間胆管減少（病理）','胆汁うっ滞','心血管奇形','骨格奇形','眼異常','特徴的顔貌','腎・神経血管・膵の該当病変','常染色体優性と整合する家族歴','JAG1またはNOTCH2の病的変異'),
+  (duct,...v)=>{const main=sum(v.slice(0,5)),total=sum([duct||main||v[5],v[6],v[7]]);return duct&&main>=3?'典型例の基準に該当':total>=2?'非典型・不完全浸透例の基準に該当':'入力上は未充足'},
+  '症候、家族歴、遺伝学的所見を組み合わせます。類似疾患の除外と専門評価が必要です。','ala');
+ add('alagille-grade','アラジール症候群の重症度','指定難病297・臓器別照合',
+  ['肝疾患','心・血管病変','腎疾患','頭蓋内血管病変'].map((v,i)=>pick(v,i===2?'軽症|1|2':'軽症|1|2|3')),
+  (...v)=>{const a=['肝','心・血管','腎','頭蓋内血管'].filter((x,i)=>v[i]>=(i===2?1:2));return a.length?'対象の重症度に該当　'+a.join('・'):'入力上は基準未満'},
+  '公式の臓器別表で判定した段階を入力。肝・心血管・頭蓋内血管は2以上、腎は1以上のいずれかを照合。行政認定を代行しません。','ala');
+ const eras=['明治','大正','昭和','平成','令和'],start=[1868,1912,1926,1989,2019];
+ add('era','和暦 ⇄ 西暦','元年と改元年の早見',
+  [pick('年号','西暦|'+eras.join('|')),n('年（元年は1）','年',1,9999,true)],
+  (i,y)=>{const a=i?start[i-1]+y-1:y;if(a<1868||a>new Date().getFullYear()||i&&start[i]&&a>start[i])return '対象年を確認してください';
+   return a+'年　'+eras.map((e,j)=>a>=start[j]&&(!start[j+1]||a<=start[j+1])?e+(a===start[j]?'元':a-start[j]+1)+'年':'').filter(Boolean).join(' ／ ')},
+  '明治元年から今年までの年単位の対応。改元年は両方を表示。旧暦や月日の変換は含みません。','era');
+
+ cat='呼吸器';
+ add('aco','ACOの重症度とタイプ','喘息・COPDオーバーラップ　旧版と2023年版',
+  [pick('旧版の喘息重症度','軽症間欠型|軽症持続型|中等症持続型|重症持続型'),fev,pick('2023年版 表4で確認したタイプ','未確認|1A|1B|2A|2B|3|4')],
+  (a,f,t)=>'旧版　Grade '+Math.max(a+1,grade(f))+'\nCOPDの気流閉塞 '+grade(f)+'、喘息 '+(a+1)+'。\n2023年版　'+(['要原表確認','1A','1B','2A','2B','3','4'][t]),
+  '旧版は喘息とCOPDで高い段階を採用。2023年版は増悪と症状を用いる別分類。現行タイプは自動判定せず、原表で確認した区分を併記します。','aco gold');
+ cat='腫瘍';
+ add('eln22','AML 遺伝子リスク ELN 2022','強力療法・成人非APL　主要分岐',
+  [pick('中核所見','RUNX1::RUNX1T1 / CBFB::MYH11|CEBPA bZIP in-frame|NPM1変異|t(9;11) MLLT3::KMT2A|上記なし'),...asks('FLT3-ITD','ELN不良核型・不良融合遺伝子（原表確認）','TP53変異（VAF ≥10%）','骨髄異形成関連遺伝子変異（原表の9遺伝子）')],
+  (f,i,b,t,m)=>{
+   if((f<2||f===3)&&(t||b))return '複合所見のため専門照合';
+   if(t||b)return '不良群に整合';
+   if(f<2||f===2&&!i)return '良好群に整合';
+   return f===3?'中間群に整合':m?'不良群に整合':'中間群に整合'
+  },'非APL、分類に必要な所見確定後のみ。未検査は「なし」にしないでください。MDS関連はASXL1・BCOR・EZH2・RUNX1・SF3B1・SRSF2・STAG2・U2AF1・ZRSR2。まれな重複と脚注は原表で最終照合。','eln22');
+ add('eln24','AML 遺伝子リスク ELN 2024','低強度療法・成人非APL　主要分岐',
+  [pick('対象治療','HMA単剤・HMA＋VEN|AZA＋イボシデニブ（IDH1変異）|その他・未定'),...asks('TP53変異','DDX41変異','FLT3-ITD、NRAS変異、KRAS変異のいずれか')],
+  (r,p,d,x)=>r===2?'適用保留':d&&p?'重複のため原表確認':p?'不良群に整合':d||r===1?'良好群に整合':x?'中間群に整合':'良好群に整合',
+  '治療法を先に確認。遺伝子検査完了例のみ。DDX41の生殖細胞系列、既治療、複合所見、原表の例外を専門医と照合。データが限られる群を含みます。','eln24 elnref');
+ return list
+}
+function clinicalSources(){return {
+ "fent": [
+  "PMDA フェンタニル",
+  "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/430574_8219400A1063_2_01"
+ ],
+ "prop": [
+  "PMDA プロポフォール",
+  "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530169_1119402A1073_1_08"
+ ],
+ "mid": [
+  "PMDA ミダゾラム",
+  "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/730119_1124401A1052_2_07"
+ ],
+ "k": [
+  "PMDA KCL注キット",
+  "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/470034_3319402G3028_1_05"
+ ],
+ "na": [
+  "改良Adrogué–Madias式",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC8740981/"
+ ],
+ "na2": [
+  "低Na補正の限界",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC6297575/"
+ ],
+ "hyper": [
+  "UKKA 2026",
+  "https://guidelines.ukkidney.org/wp-content/uploads/2026/06/FINAL-VERSION-UKKA-CLINICAL-PRACTICE-GUIDELINE-MANAGEMENT-OF-HYPERKALAEMIA-IN-ADULTS-UPDATED-JULY-2026.pdf"
+ ],
+ "gamma": [
+  "γの計算式",
+  "https://www.sanreikai.com/calc_gamma/"
+ ],
+ "aa": [
+  "肺胞気式",
+  "https://www.ncbi.nlm.nih.gov/books/NBK482316/"
+ ],
+ "fena": [
+  "FENaの解釈",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC4685978/"
+ ],
+ "accr": [
+  "ACCR",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC10667079/"
+ ],
+ "gas": [
+  "酸塩基平衡",
+  "https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-regulation"
+ ],
+ "gas2": [
+  "代償の目安",
+  "https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders"
+ ],
+ "light": [
+  "BTS 胸膜疾患",
+  "https://www.brit-thoracic.org.uk/document-library/guidelines/pleural-disease/bts-guideline-for-pleural-disease#page=35"
+ ],
+ "drop": [
+  "A-DROP",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC3100737/"
+ ],
+ "curb": [
+  "NICE NG250",
+  "https://www.nice.org.uk/guidance/NG250/chapter/recommendations"
+ ],
+ "rapid": [
+  "RAPID",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC8286963/"
+ ],
+ "gold": [
+  "GOLD 2026",
+  "https://goldcopd.org/wp-content/uploads/2026/01/GOLD-Pocket-Guide-2026-v1.1-20Nov2025_WMV2.pdf#page=22"
+ ],
+ "psl": [
+  "試験原著",
+  "https://pubmed.ncbi.nlm.nih.gov/34023318/"
+ ],
+ "psl2": [
+  "研究の配点表",
+  "https://www.researchgate.net/publication/351849768_Personalised_Variable_vs_Fixed_Dose_Systemic_Corticosteroid_Therapy_in_Hospitalized_Patients_with_Acute_Exacerbations_of_Chronic_Obstructive_Pulmonary_Disease_A_Prospective_Multicentered_Randomised_Op"
+ ],
+ "af": [
+  "CHADS₂",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC3411093/"
+ ],
+ "has": [
+  "ACC / AHA 2023",
+  "https://www.heart.org/-/media/Files/Professional/Quality-Improvement/Get-With-The-Guidelines/Get-With-The-Guidelines-AFIB/AFib-Month/joglaretal20232023areportofaccahaaccphrsguidelineforthediagnosisandmanagementofatrialfibrillation.pdf?sc_lang%253Den=#page=39"
+ ],
+ "sg": [
+  "ACC 2022",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC10691881/"
+ ],
+ "add": [
+  "ADD-RS",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC11671881/"
+ ],
+ "tia": [
+  "TIAの評価",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC9595021/"
+ ],
+ "tia2": [
+  "ABCD³-I",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC5834555/"
+ ],
+ "acd": [
+  "JAMA Neurology",
+  "https://jamanetwork.com/journals/jamaneurology/fullarticle/2790734"
+ ],
+ "acdj": [
+  "配点の照合",
+  "https://codeblue.co.jp/calc/acd-score/"
+ ],
+ "nagase": [
+  "小児急性脳症指針",
+  "https://minds.jcqhc.or.jp/common/summary/pdf/c00757.pdf#page=118"
+ ],
+ "als": [
+  "ALSFRS-R",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC9804793/"
+ ],
+ "alv": [
+  "Alvarado",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC4214266/"
+ ],
+ "aas": [
+  "AAS原表",
+  "https://wjes.biomedcentral.com/counter/pdf/10.1186/s13017-017-0119-4.pdf#page=2"
+ ],
+ "abc": [
+  "ABC原著",
+  "https://findresearcher.sdu.dk/ws/portalfiles/portal/170345806/apt.15541.pdf#page=17"
+ ],
+ "pan": [
+  "厚労省",
+  "https://www.mhlw.go.jp/shingi/2008/06/dl/s0604-6b.pdf#page=1"
+ ],
+ "tn9": [
+  "日本肺癌学会 第9版",
+  "https://www.haigan.gr.jp/publication/guideline/examination/2025/1/0/250100000000.html"
+ ],
+ "tn8": [
+  "第8版",
+  "https://www.haigan.gr.jp/publication/guideline/examination/2023/1/0/230100000000.html"
+ ],
+ "calvert": [
+  "eviQ Calvert式",
+  "https://www.eviq.org.au/clinical-resources/eviq-calculators/4171-carboplatin-dose-calculator"
+ ],
+ "albi": [
+  "ALBI",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC13600880/"
+ ],
+ "albi2": [
+  "mALBI",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC6536012/"
+ ],
+ "fearon": [
+  "がん悪液質",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC5566652/"
+ ],
+ "evans": [
+  "Evans基準",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC7828214/"
+ ],
+ "steroid": [
+  "Endotext",
+  "https://www.ncbi.nlm.nih.gov/sites/books/NBK279156/"
+ ],
+ "opioid": [
+  "国立がん研究センター",
+  "https://www.ncc.go.jp/jp/ncch/clinic/palliative_care/opioid.pdf#page=1"
+ ],
+ "op": [
+  "日本緩和医療学会",
+  "https://www.jspm.ne.jp/files/guideline/pain_2020/02_04.pdf#page=7"
+ ],
+ "hb": [
+  "AABB 2023",
+  "https://pubmed.ncbi.nlm.nih.gov/37824153/"
+ ],
+ "ana": [
+  "WAO 2020",
+  "https://pmc.ncbi.nlm.nih.gov/articles/pmid/33204386/"
+ ],
+ "isham": [
+  "ISHAM 2024",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC10991853/"
+ ],
+ "asano": [
+  "AMED",
+  "https://www.amed.go.jp/news/release_20200915.html"
+ ],
+ "asano2": [
+  "浅野基準原著",
+  "https://www.aspergillosis.org/wp-content/uploads/2023/04/PIIS0091674920312409.pdf#page=3"
+ ],
+ "act": [
+  "ACT公式",
+  "https://www.asthmacontroltest.com/en-gb/quiz/results/"
+ ],
+ "adct": [
+  "ADCT",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC12833973/"
+ ],
+ "pku": [
+  "難病情報センター 240",
+  "https://www.nanbyou.or.jp/wp-content/uploads/upload_files/File/240-202404-kijyun.pdf"
+ ],
+ "ala": [
+  "難病情報センター 297",
+  "https://www.nanbyou.or.jp/wp-content/uploads/upload_files/File/297-202404-kijyun.pdf"
+ ],
+ "era": [
+  "e-Gov",
+  "https://developer.e-gov.go.jp/sites/default/files/filebrowser/e-gov/doc/specification/shinsei-api/shinseisyodata.pdf#page=37"
+ ],
+ "aco": [
+  "日本呼吸器学会 2023",
+  "https://www.sciencedirect.com/science/article/pii/S2212534525002151"
+ ],
+ "eln22": [
+  "ELN 2022",
+  "https://ashpublications.org/blood/article/140/12/1345/485817/Diagnosis-and-management-of-AML-in-adults-2022"
+ ],
+ "eln24": [
+  "ELN 2024",
+  "https://ashpublications.org/blood/article/144/21/2169/517356/Genetic-risk-classification-for-adults-with-AML"
+ ],
+ "elnref": [
+  "リスク分類表",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC11592437/"
+ ]
+}}
+function mountKit(host){
+ const tools=clinicalTools(),sources=clinicalSources();
+ const favKey='med-calc-favorites-v1';
+ let favorites=new Set();
+ try{favorites=new Set(JSON.parse(localStorage.getItem(favKey)||'[]'))}catch{}
+ let group='すべて',scroll=0;
+ host.innerHTML='<div id="kit-index"><input type="search" id="kit-search" autocomplete="off" aria-label="計算・基準を検索" placeholder="計算・基準を検索"><div class="kit-filters"></div><div id="kit-list"></div></div><div id="kit-page" hidden></div>';
+ const index=$('kit-index'),page=$('kit-page'),list=$('kit-list'),query=$('kit-search');
+ const make=(root,tag,cls='',label='')=>{
+  const el=document.createElement(tag);el.className=cls;el.textContent=label;root.append(el);return el
+ };
+ const button=(root,label,action,cls='')=>{
+  const b=make(root,'button',cls,label);b.type='button';b.onclick=action;return b
+ };
+ const filters=host.querySelector('.kit-filters');
+ for(const name of ['すべて','★',...new Set(tools.map(t=>t.cat))]){
+  const b=button(filters,name,()=>{group=name;showList();b.scrollIntoView({block:'nearest',inline:'nearest'})});
+  if(name==='★')b.setAttribute('aria-label','お気に入り')
+ }
+ function star(root,t){
+  const picked=favorites.has(t.id);
+  const b=button(root,picked?'★':'☆',()=>{
+   if(picked)favorites.delete(t.id);else favorites.add(t.id);
+   try{localStorage.setItem(favKey,JSON.stringify([...favorites]))}catch{}
+   showList()
+  },'kit-star');
+  b.setAttribute('aria-label',t.name+' お気に入り');b.setAttribute('aria-pressed',String(picked))
+ }
+ function showList(){
+  list.replaceChildren();
+  for(const b of filters.children)b.setAttribute('aria-pressed',String(b.textContent===group));
+  const words=normalize(query.value).split(/\s+/);
+  const view=tools.filter(t=>(group==='すべて'||(group==='★'?favorites.has(t.id):group===t.cat))&&words.every(w=>normalize([t.name,t.sub,t.id,t.cat].join(' ')).includes(w)));
+  make(list,'div','kit-count',view.length+' 件');
+  if(!view.length)make(list,'p','hint',group==='★'&&!favorites.size?'一覧の☆で、よく使う計算を登録できます。':'検索語または分野を変えてください。');
+  for(const t of view){
+   const row=make(list,'div','kit-line');
+   const b=button(row,t.name,()=>open(t),'kit-go');b.dataset.calc=t.id;
+   make(b,'small','',t.sub);star(row,t)
+  }
+ }
+ query.oninput=showList;showList();
+ function open(t){
+  if(t.link){host.parentNode.querySelector('[aria-controls="'+t.link+'"]').click();return}
+  scroll=window.scrollY;index.hidden=true;page.hidden=false;page.replaceChildren();window.scrollTo(0,0);
+  const bar=make(page,'div','kit-line');
+  button(bar,'‹ 一覧',()=>{page.replaceChildren();index.hidden=false;page.hidden=true;window.scrollTo(0,scroll)});
+  if(t.fields.length)button(bar,'クリア',()=>{const y=scroll;open(t);scroll=y});
+  make(page,'h2','',t.name);
+  make(page,'p','kit-note',t.note);
+  const controls=t.fields.map((f,i)=>{
+   const row=make(page,'div','kit-field');
+   const title=make(row,'label','',f.label);title.id='kit-label-'+i;
+   if(f.unit)make(title,'small','',f.unit);
+   let input;
+   if(f.yes){
+    input=make(row,'div','kit-pair');input.setAttribute('role','group');input.setAttribute('aria-labelledby',title.id);
+    (f.pair||['なし','あり']).forEach((v,j)=>{
+     const btn=button(input,v,()=>{
+      input.dataset.value=input.dataset.value===String(j)?'':String(j);
+      [...input.children].forEach((x,h)=>x.setAttribute('aria-pressed',String(input.dataset.value===String(h))));
+      run()
+     });btn.setAttribute('aria-pressed','false')
+    })
+   }else{
+    input=make(row,f.opts?'select':'input');input.id='kit-f-'+i;title.htmlFor=input.id;
+    if(f.opts){
+     if(f.opts.some(x=>x.length>7))row.classList.add('kit-wide');
+     input.add(new Option('選択',''));f.opts.forEach((x,j)=>input.add(new Option(x,String(j))));
+     input.onchange=()=>{
+      // A different direction or formulation invalidates the old numeric quantity.
+      if(i===0&&['gamma','steroid','opioid'].includes(t.id)){
+       const pos=t.id==='gamma'?4:1;
+       controls[pos].value='';
+       if(t.id==='gamma')$('kit-label-4').querySelector('small').textContent=['選んだ方向の左側','μg/kg/min','mL/h'][input.selectedIndex]
+      }
+      run()
+     }
+    }else{
+     input.type='text';input.inputMode=f.int?'numeric':'decimal';input.autocomplete='off';
+     input.oninput=run;input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();input.blur()}}
+    }
+   }
+   return input
+  });
+  const out=make(page,'output','kit-answer');out.setAttribute('aria-live','polite');
+  function run(){
+   out.replaceChildren();out.removeAttribute('data-warning');
+   let error='',pending=0;
+   const values=controls.map((el,i)=>{
+    const f=t.fields[i],raw=(f.yes?el.dataset.value||'':el.value).normalize('NFKC').trim();
+    el.removeAttribute('aria-invalid');
+    if(!raw){pending++;return null}
+    const x=Number(raw);
+    if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)||!Number.isFinite(x)||f.int&&!Number.isInteger(x)||x<f.min||x>f.max){
+     el.setAttribute('aria-invalid','true');error||=f.label+' の入力を確認'+(f.int?'（整数）':'')+'　'+f.min+'〜'+f.max+' '+(f.unit||'');return null
+    }
+    return x
+   });
+   if(error){out.textContent=error;return}
+   if(pending){
+    if(t.id==='hyperk'&&(values[0]>=6||values[1]===0)){
+     out.dataset.warning='';make(out,'b','','入力を待たず緊急評価・心電図確認')
+    }
+    out.append('未入力 '+pending+' 項目');return
+   }
+   const msg=t.calc(...values);
+   if(!msg)return;
+   const [head,...rest]=msg.split('\n');
+   if(head.startsWith('!'))out.dataset.warning='';
+   make(out,'b','',head.replace(/^!/,''));out.append(rest.join('\n'))
+  }
+  run();
+  const foot=make(page,'div','hint');make(foot,'small','','参照資料　2026-12-25 照合');
+  t.refs.split(' ').filter(Boolean).forEach(k=>{
+   const [name,url]=sources[k],a=make(foot,'a','',name+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+  });
+ }
+}
 function mountCalcTools(host){
  host.innerHTML=`
   <div class="calc-tabs" role="group" aria-label="計算ツール">
-   <button type="button" aria-controls="cyto-tool" aria-pressed="true">サイトカイン</button>
-   <button type="button" aria-controls="cg-tool" aria-pressed="false">Ccr 計算</button>
+   <button type="button" aria-controls="cyto-tool" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="10" r="3"/><circle cx="15" cy="5" r="2.5"/><circle cx="15" cy="15" r="2.5"/><path d="M8 9l5-3m-5 5 5 3"/></svg>Cytokines</button>
+   <button type="button" aria-controls="cg-tool" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6m-5 0v6L3 16q-1 2 2 2h10q3 0 2-2l-5-8V2M6 12h8"/></svg>Ccr</button>
+   <button type="button" aria-controls="kit-tool" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z"/></svg>Tools</button>
   </div>
+  <div id="kit-tool" hidden></div>
   <div id="cyto-tool"></div>
   <div id="cg-tool" hidden>
    <div class="calc-heading"><h2>Cockcroft–Gault 式</h2><button id="cg-clear" type="button">クリア</button></div>
@@ -7907,6 +8593,7 @@ function mountCalcTools(host){
    </details>
    <p class="hint">入力内容は保存・同期されません。Calcを離れると消えます。</p>
   </div>`;
+ mountKit($('kit-tool'));
  const tabs=host.querySelectorAll('.calc-tabs button');
  for(const tab of tabs)tab.onclick=()=>{
   for(const t of tabs){
@@ -7973,7 +8660,7 @@ function mountCalc(){
  if(host.dataset.edition===key&&host.firstChild)return;
  host.replaceChildren();host.dataset.edition=key;
  if(entry&&findings(entry,-1,host))return;
- host.innerHTML='<h2>サイトカイン推論</h2><p class="hint" role="status">対応する教材がまだ見つかりません。オンラインで本棚を同期すると、ここから直接入力できます。</p>';
+ host.innerHTML='<h2>Cytokines</h2><p class="hint" role="status">対応する教材がまだ見つかりません。オンラインで本棚を同期すると、ここから直接入力できます。</p>';
  if(appTabPrefs.visible().includes('books')){
   const open=document.createElement('button');open.className='btn';open.textContent='Books を開く';
   open.onclick=()=>{switchTab('books');window.scrollTo(0,0)};host.append(open)
@@ -8001,7 +8688,7 @@ function findings(r,index=-1,inline=null){
  if(!rules.length)return;
  const root=inline||$('detailBody');root.scrollTop=0;
  const heading=inline?
-  '<div class="calc-heading"><h2>サイトカイン推論</h2>'+badge(r)+'</div><p class="hint">普段の採血と診察で、炎症の起点と主役の候補を分けて考えます。未検証の学習用で診断・治療には使えません。入力はタブを離れると消えます。</p>':
+  '<div class="calc-heading"><h2>Cytokines</h2>'+badge(r)+'</div><p class="hint">普段の採血と診察で、炎症の起点と主役の候補を分けて考えます。未検証の学習用で診断・治療には使えません。入力はタブを離れると消えます。</p>':
   '<p class="hint">'+esc(m.title)+' ／ '+num(r)+'　'+badge(r)+'</p><button type="button" class="btn" id="mb-find-back">← 戻る</button><h2>所見から考える</h2><p class="hint">学習用の仮説整理。診断・確率推定・治療選択には使えません。未選択は不明として扱い、入力は記録しません。</p>';
  root.innerHTML='<div class="mb-detail mb-find">'+heading+'<div class="mb-find-actions"><button class="btn" id="mb-example">例で試す</button><button class="btn" id="mb-clear">クリア</button><button class="btn" id="mb-go">解説へ</button></div><div id="mb-picks"></div><div id="mb-matches" aria-live="polite"></div><div id="mbFileStatus" role="status"></div></div>';
  if(!inline)$('mb-find-back').onclick=()=>detail(r.id,index);
