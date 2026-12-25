@@ -1247,6 +1247,83 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 #mb-loading input{display:block;max-width:100%;margin-top:12px}
 body:has(#mb-viewer[open]){overflow:hidden}
 @media(max-width:800px){#mb-sheet .page{margin:6px auto}}
+#kit-tool .na-root{font-size:13px;line-height:1.62;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#kit-tool .na-root [hidden]{display:none!important}
+#kit-tool .na-rail{display:grid;grid-template-columns:1fr 1.3fr 1.55fr 1fr;border-bottom:1px solid var(--line)}
+#kit-tool .na-rail button{padding:0 2px;font-size:13px;min-width:0;border:none;border-radius:0;border-bottom:2px solid transparent;background:transparent;color:var(--ink-soft);height:44px}
+#kit-tool .na-rail button[aria-pressed=true]{border-color:var(--pine);color:var(--pine);font-weight:700}
+#kit-tool .na-caption{margin:7px 0;font-size:12px;color:var(--ink-soft)}
+#kit-tool .na-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;margin:12px 0}
+#kit-tool .na-grid label{min-width:0;display:block;font-size:12px;color:var(--ink-soft)}
+#kit-tool .na-grid small{margin-left:4px;font-size:11px}
+#kit-tool .na-wide{grid-column:1/-1}
+#kit-tool .na-grid :is(input,select){display:block;max-width:100%;height:41px;margin:3px 0 0;padding:4px 6px;text-overflow:ellipsis}
+#kit-tool .na-grid select{font-size:14px}
+#kit-tool .na-text,#kit-tool .na-root .kit-alert{white-space:pre-line;margin:9px 0}
+#kit-tool .na-root .kit-answer{border-top:1px solid var(--line);padding-top:9px}
+#kit-tool .na-root .kit-answer::first-line{font-weight:bold;color:var(--pine)}
+#kit-tool .na-rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+#kit-tool .na-rates span{border-top:1px solid var(--line);padding:3px 5px}
+#kit-tool .na-rates span:nth-child(-n+3){color:var(--pine);font-weight:600}
+/* The bar height is measured by ResizeObserver including the device inset. */
+.primary-nav{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+.primary-nav button{box-sizing:border-box;gap:2px;padding:5px 0 3px;line-height:15px}
+.primary-nav button span{display:block;overflow:visible;line-height:15px}
+.primary-nav button svg{width:23px;height:23px}
+button.fab{width:46px;height:46px;min-height:46px;padding:0;background:transparent;display:grid;place-items:center;box-shadow:none;font-size:0;right:14px;bottom:calc(var(--primary-nav-height) + 10px)}
+button.fab::before{content:"";width:36px;height:36px;background:var(--pine);border-radius:50%;box-shadow:0 2px 6px #0002}
+button.fab::after{content:"";position:absolute;width:16px;height:16px;background:linear-gradient(currentColor,currentColor) center/2px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}
+main input[type=search],#viewBooks #mbQuery,#kit-tool #kit-search,#viewLearning #learningSearch,#quickSearch,#quickDomainSearch{
+ border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
+ margin:0;min-height:40px;height:40px;font-size:16px;padding:0 4px;width:100%;-webkit-appearance:none;appearance:none}
+main input[type=search]::placeholder{font-size:13px}
+main input[type=search]:focus{outline:1px solid var(--pine);outline-offset:1px}
+#viewBooks #mbQuery{padding-left:25px}
+.mb-search{margin-bottom:0}
+.mb-search svg{left:0;width:16px;height:16px}
+#viewBooks #mbTags{gap:17px;scrollbar-width:none}
+#viewBooks #mbTags button{font-size:12.5px;min-width:max-content}
+#viewBooks .mb-tile small{font-size:11px}
+#viewBooks .mb-tile [data-local-pdf]{display:inline;margin-top:0}
+#viewLearning .learning-search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#viewLearning .learning-page-head{margin:0}
+#viewLearning .learning-page-head .btn{background:none;border:0;color:var(--nav-accent);font-size:13px;padding:0 3px;box-shadow:none}
+#viewLearning .learning-entry-grid{display:flex;gap:24px;margin:2px 0 16px;border-bottom:1px solid var(--line)}
+#viewLearning .learning-entry-grid button{border:none;background:none;padding:0 2px;min-height:44px}
+#viewLearning .learning-entry-grid strong{font-size:13px;font-weight:550}
+#viewLearning .learning-short-list{border:0;border-radius:0;margin-top:0;background:none}
+#viewLearning .learning-short-row{padding:9px 1px;border-bottom:1px solid var(--line)}
+#viewLearning .learning-short-row small{margin:0}
+#viewCalc .calc-tabs{gap:6px;min-width:0}
+#viewCalc .calc-strip{display:flex;gap:11px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;flex:1;min-width:0}
+#viewCalc .calc-strip::-webkit-scrollbar{display:none}
+#viewCalc .calc-tabs button{white-space:nowrap;flex:none;font-size:12.5px;padding:0 3px}
+#viewCalc .calc-tabs .calc-strip button{margin:0}
+#viewCalc .calc-tabs [aria-controls=kit-tool]{padding-left:9px;box-shadow:-6px 0 8px -8px var(--ink-soft)}
+#kit-tool .kit-filters button,#kit-tool .kit-modes button,#kit-tool .kit-peers button{background:none;border:0;border-radius:0;border-bottom:2px solid transparent}
+#kit-tool .kit-filters button[aria-pressed=true],#kit-tool .kit-modes button[aria-current],#kit-tool .kit-peers button[aria-current]{background:none;color:var(--pine);border-bottom-color:var(--pine)}
+#kit-tool .na-grid :is(input,select),#kit-tool .kit-field :is(input,select){border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+#kit-tool :is(.na-grid,.kit-field) :is(input,select):focus{border-color:var(--pine)}
+#kit-tool :is(.na-grid,.kit-field) input[aria-invalid=true]{border-color:#c7783e}
+#kit-tool select option{background:var(--surface);color:var(--ink)}
+#kit-tool .na-grid label small{display:inline;font-size:11px;margin-left:4px}
+#kit-tool .na-grid label :is(select,input){height:39px;margin-top:0;font-size:16px;padding-left:2px}
+#kit-tool .na-grid label select{font-size:14px}
+#kit-tool :is(.na-grid,.kit-field) :is(input,select):focus{outline:0;box-shadow:inset 0 -1px var(--pine)}
+#kit-tool .kit-rx-section{background:transparent;border-bottom:1px solid var(--line);padding-left:0}
+#kit-tool .kit-modes[hidden]{display:none}
+#kit-tool .kit-rx-title span{font-size:12px}
+#kit-tool .kit-line .kit-star{font-size:18px}
+#kit-tool .kit-rx-title strong{font-size:15px}
+#kit-tool .kit-peers{margin:6px 0}
+#kit-tool .kit-peers button{min-height:41px}
+header .header-actions .icon-btn{background:transparent;border:0;border-radius:0;color:var(--ink-soft)}
+header .header-actions .icon-btn:is(:focus-visible,:active){color:var(--pine);background:var(--pine-soft)}
+main .today-todo{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0 12px}
+main .today-todo input[type=text]{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0}
+#kit-tool button.na-jump:not([hidden]){display:block;padding:0 3px;margin:0 auto;color:var(--pine);border:0;min-height:36px;font-size:13px;background:transparent}
+
+#kit-tool .na-jump[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1287,7 +1364,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
 <nav id="primaryNav" class="primary-nav" aria-label="Main navigation"></nav>
 
 <main>
-  <section id="viewQuick" style="display:none" aria-label="Quick clinical search"><h2 class="quick-heading">Quick Search</h2><p class="hint">治療・薬剤・救急対応・患者記録と、本棚のQuickを検索します。</p><div class="quick-search-box"><input type="search" id="quickSearch" autocomplete="off" aria-label="Search treatments or patient records" placeholder="薬剤・症状・病名・患者ID" oninput="if(!event.isComposing)renderQuickSearch()" oncompositionend="renderQuickSearch()"><button type="button" class="btn" onclick="clearQuickSearch()">Clear</button></div><div id="quickScopes" class="quick-scopes" aria-label="Search scope"></div><div id="quickResults" aria-live="polite"></div></section>
+  <section id="viewQuick" style="display:none" aria-label="Quick clinical search"><h2 class="quick-heading">Quick Search</h2><p class="hint">治療・薬剤・救急対応・患者記録と、本棚のQuickを検索します。</p><div class="quick-search-box"><input type="search" id="quickSearch" autocomplete="off" aria-label="Search treatments or patient records" placeholder="Search treatments or cases" oninput="if(!event.isComposing)renderQuickSearch()" oncompositionend="renderQuickSearch()"><button type="button" class="btn" onclick="clearQuickSearch()">Clear</button></div><div id="quickScopes" class="quick-scopes" aria-label="Search scope"></div><div id="quickResults" aria-live="polite"></div></section>
   <section id="viewQuickDomain" style="display:none"></section>
   <section id="viewCalc" style="display:none" aria-label="Calc"></section>
   <section id="viewBooks" style="display:none" aria-label="Books"></section>
@@ -1358,7 +1435,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
   <!-- ===== cases ===== -->
   <section id="viewCases" style="display:none">
     <div class="filter-bar">
-      <input type="search" id="caseSearch" aria-label="症例検索" placeholder="病名・薬剤・経過・IDなど" oninput="if(!event.isComposing)renderCases()" oncompositionend="renderCases()">
+      <input type="search" id="caseSearch" aria-label="症例検索" placeholder="Diagnosis, medication, ID" oninput="if(!event.isComposing)renderCases()" oncompositionend="renderCases()">
       <select id="caseSort" aria-label="症例の並び順" onchange="renderCases()">
         <option value="updated">更新順</option>
         <option value="encounter">出会った日付順</option>
@@ -1390,7 +1467,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
   <!-- ===== notes ===== -->
   <section id="viewNotes" style="display:none">
     <div class="filter-bar">
-      <input type="search" id="noteSearch" placeholder="ノートを検索" oninput="renderNotes()">
+      <input type="search" id="noteSearch" placeholder="Search notes" oninput="renderNotes()">
       <button class="icon-btn" id="noteViewToggle" onclick="toggleView('note')">⊞ 表</button>
     </div>
     <details class="note-filters" id="noteFilters">
@@ -1411,7 +1488,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
       <button class="clear" onclick="clearGlobalWeight()">クリア</button>
     </div>
     <div class="filter-bar">
-      <input type="search" id="txSearch" placeholder="治療・投薬を検索" oninput="renderTx()">
+      <input type="search" id="txSearch" placeholder="Search treatments" oninput="renderTx()">
       <button class="icon-btn" id="txViewToggle" onclick="toggleView('tx')">⊞ 表</button>
     </div>
     <div id="txSpecialty"></div>
@@ -1427,7 +1504,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
   <!-- ===== ddx (主訴からの鑑別) ===== -->
   <section id="viewDdx" style="display:none">
     <div class="filter-bar">
-      <input type="search" id="ddxSearch" placeholder="主訴・鑑別を検索(失神, 腹痛 …)" oninput="renderDdx()">
+      <input type="search" id="ddxSearch" placeholder="Search symptoms or diagnoses" oninput="renderDdx()">
       <button class="icon-btn" id="ddxViewToggle" onclick="toggleView('ddx')">⊞ 表</button>
     </div>
     <div id="ddxSpecialty"></div>
@@ -1443,7 +1520,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
   <!-- ===== papers (論文読破メモ) ===== -->
   <section id="viewPapers" style="display:none">
     <div class="filter-bar">
-      <input type="search" id="paperSearch" placeholder="論文を検索(タイトル・結論・タグ)" oninput="renderPapers()">
+      <input type="search" id="paperSearch" placeholder="Title, findings, tags" oninput="renderPapers()">
       <button class="icon-btn" id="paperViewToggle" onclick="toggleView('paper')">⊞ 表</button>
     </div>
     <details class="resource-filters" id="paperFilters">
@@ -1466,7 +1543,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
   <!-- ===== gallery (画像症例集: 研修医に見せる典型例) ===== -->
   <section id="viewGallery" style="display:none">
     <div class="filter-bar">
-      <input type="search" id="gallerySearch" placeholder="画像症例集を検索(所見・診断・タグ)" oninput="renderGallery()">
+      <input type="search" id="gallerySearch" placeholder="Title, findings, diagnosis" oninput="renderGallery()">
       <button class="icon-btn" id="galleryViewToggle" onclick="toggleView('gallery')">⊞ 表</button>
     </div>
     <details class="resource-filters" id="galleryFilters">
@@ -1485,7 +1562,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
   <!-- ===== study (画像症例集: 自分の勉強用) ===== -->
   <section id="viewStudy" style="display:none">
     <div class="filter-bar">
-      <input type="search" id="studySearch" placeholder="勉強用の画像を検索(所見・診断・タグ)" oninput="renderStudy()">
+      <input type="search" id="studySearch" placeholder="Title, findings, diagnosis" oninput="renderStudy()">
       <button class="icon-btn" id="studyViewToggle" onclick="toggleView('study')">⊞ 表</button>
     </div>
     <details class="resource-filters" id="studyFilters">
@@ -1504,7 +1581,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
   <!-- ===== img (画像: 自分用の読影・鑑別の思考) ===== -->
   <section id="viewImg" style="display:none">
     <div class="filter-bar">
-      <input type="search" id="imgSearch" placeholder="自分の読影記録を検索(所見・診断・タグ)" oninput="renderImg()">
+      <input type="search" id="imgSearch" placeholder="Findings or diagnosis" oninput="renderImg()">
       <select id="imgModalityFilter" onchange="renderImg()"><option value="">全モダリティ</option></select>
       <button class="icon-btn" id="imgViewToggle" onclick="toggleView('img')">⊞ 表</button>
     </div>
@@ -1518,7 +1595,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
   <!-- ===== safety (医療安全記録) ===== -->
   <section id="viewSafety" style="display:none">
     <div class="filter-bar">
-      <input type="search" id="safetySearch" placeholder="医療安全の記録を検索" oninput="renderSafety()">
+      <input type="search" id="safetySearch" placeholder="Search safety records" oninput="renderSafety()">
       <select id="safetySeverityFilter" onchange="renderSafety()">
         <option value="">全レベル</option>
         <option value="0">レベル0(ヒヤリ)</option>
@@ -1563,7 +1640,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
       <label class="ward-showdis"><input type="checkbox" id="wardShowDischarged" onchange="renderWard()"> 退院も表示</label>
     </div>
     <div class="filter-bar">
-      <input type="search" id="wardSearch" placeholder="患者を検索(ID・病名・メモ)" oninput="renderWard()">
+      <input type="search" id="wardSearch" placeholder="ID, diagnosis, memo" oninput="renderWard()">
       <button class="icon-btn" id="wardViewToggle" onclick="toggleWardView()">≡ カード</button>
     </div>
     <div id="wardTable"></div>
@@ -2444,7 +2521,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.93.1';
+const APP_VERSION = 'v2.94.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -5500,10 +5577,10 @@ function learningShortMaterials(list){
   return '<div class="learning-short-list">'+list.map(({kind,record:r,congresses,pending})=>{
     if(kind==='book'){
       const m=r.book;
-      return `<button class="learning-short-row" onclick="Books.detail('${jsAttr(r.id)}')"><strong>${esc(m.title)}</strong><small>PDF · 第${m.revision}版 · ${r.accepted?'確認済み':'未確認・学習用'}${pending?' · 新版あり':''}${congresses.map(c=>' · '+esc(c.label)).join('')}</small></button>`;
+      return `<button class="learning-short-row" onclick="Books.detail('${jsAttr(r.id)}')"><strong>${esc(m.title)}</strong><small>PDF · Rev. ${m.revision}${pending?' · 新版あり':''}${congresses.map(c=>' · '+esc(c.label)).join('')}</small></button>`;
     }
     const type=kind==='note'?'Note · '+(LEARNING_MATERIALS[learningMaterial(r.learning)]||'ノート'):kind==='paper'?'Papers':'Plan';
-    return `<button class="learning-short-row" onclick="learningOpenResource('${kind}','${jsAttr(r.id)}')"><strong>${esc(kind==='plan'?r.theme:r.title)}</strong><small>${esc(type)} · ${learningVerified(r)?'出典確認済み':'未確認・下書き'}${r.learning.congress?' · '+esc(learningCongressLabel(r.learning.congress)):''}</small></button>`;
+    return `<button class="learning-short-row" onclick="learningOpenResource('${kind}','${jsAttr(r.id)}')"><strong>${esc(kind==='plan'?r.theme:r.title)}</strong><small>${esc(type)}${r.learning.congress?' · '+esc(learningCongressLabel(r.learning.congress)):''}</small></button>`;
   }).join('')+'</div>';
 }
 function learningGo(page='home',congress=''){
@@ -5530,7 +5607,7 @@ function learningCatalog(records){
   return items.concat(learningBookResources()).sort((a,b)=>(b.record.updatedAt||b.record.createdAt||'').localeCompare(a.record.updatedAt||a.record.createdAt||''));
 }
 function learningSearchInput(){
-  return `<label class="learning-search-label" for="learningSearch">Search</label><input id="learningSearch" type="search" placeholder="PDF・学習ノート・論文・学会・講演" value="${esc(learningQuery)}" oninput="if(!learningComposing&&!event.isComposing)learningSearch(this.value)">`;
+  return `<label class="learning-search-label" for="learningSearch">Search</label><input id="learningSearch" type="search" placeholder="Books, notes, papers, congresses" value="${esc(learningQuery)}" oninput="if(!learningComposing&&!event.isComposing)learningSearch(this.value)">`;
 }
 function learningCatalogMatch(x){return learningMatches(x.kind==='book'?x.search:learningSearchText(x));}
 function learningMaterialsHtml(records){
@@ -5560,8 +5637,8 @@ function learningHomeHtml(records,area){
     const sessions=learningSessionIndex(records).filter(s=>learningMatches([learningSessionLabel(s.id),learningSessionTitle(s),...s.materials.map(learningSearchText),...s.plans.map(learningSearchText)].join(' ')));
     return search+`<h3>検索に一致する教材（${matches.length}件）</h3>`+learningShortMaterials(matches)+`<h3>講演（${sessions.length}件）</h3><div class="learning-short-list">${sessions.map(learningSessionCard).join('')}</div>`;
   }
-  return search+`<div class="learning-entry-grid"><button onclick="learningGo('congresses')"><strong>Congresses →</strong><small>学会・講演から探す</small></button><button onclick="learningGo('topics')"><strong>Topics →</strong><small>テーマから探す</small></button></div>`+
-    `<section><div class="learning-page-head"><h3>Recent · 最近の教材</h3><button class="btn" onclick="learningGo('materials')">All materials</button></div>${learningShortMaterials(recent.slice(0,3))}</section>`;
+  return search+`<div class="learning-entry-grid"><button onclick="learningGo('congresses')"><strong>Congresses →</strong></button><button onclick="learningGo('topics')"><strong>Topics →</strong></button></div>`+
+    `<section><div class="learning-page-head"><h3>Recent</h3><button class="btn" onclick="learningGo('materials')">All materials</button></div>${learningShortMaterials(recent.slice(0,3))}</section>`;
 }
 function learningShowAllMaterials(){
   learningGo('materials');
@@ -5710,7 +5787,7 @@ function renderLearning(){
   const area=learningAreaDef(learningArea)||LEARNING_AREAS[0];learningArea=area.id;
   const records=learningRecords(),topic=area.topics.find(t=>t.id===learningTopic);
   const header=`<div class="learning-page-head"><${learningPage==='home'&&!learningSession?'h2':'button class="btn" onclick="learningGo()"'}>${learningPage==='home'&&!learningSession?'Learning':'← Learning'}</${learningPage==='home'&&!learningSession?'h2':'button'}><button class="btn" onclick="openImport()">Import</button></div>`;
-  const help=`<details class="learning-options"><summary>Importの書式・使い方</summary><p class="hint">患者識別情報を含まない学習資料専用です。未確認のAI出力は下書きとして扱います。出典確認済みは治療推奨や国内承認の保証ではありません。</p><button class="btn" onclick="openLearningGuide()">Importの書式を開く</button></details>`;
+  const help=`<details class="learning-options"><summary>Import guide</summary><p class="hint">患者識別情報を含まない学習資料専用です。未確認のAI出力は下書きとして扱います。出典確認済みは治療推奨や国内承認の保証ではありません。</p><button class="btn" onclick="openLearningGuide()">Importの書式を開く</button></details>`;
   if(learningSession){host.innerHTML=header+learningSessionDetailHtml();return;}
   if(!topic){
     let body='';
@@ -6819,7 +6896,7 @@ function offlineStatus(){
  $('mbKeepAuto').checked=autoKeep;
  for(const tag of document.querySelectorAll('#mbGrid [data-local-pdf]')){
   const h=tag.dataset.localPdf;
-  tag.textContent=available.has(h)?'保存済み':obtaining.has(h)?'取得中':absent.has(h)?'未保存':'確認中'
+  tag.textContent=available.has(h)?'Offline':obtaining.has(h)?'Downloading':absent.has(h)?'Online only':'Checking'
  }
 }
 async function prepareShell(){
@@ -6950,7 +7027,7 @@ function screen(){
  <p class="hint">同名の .pdf と .json を1組ずつ保存。例：sample-v1.pdf と sample-v1.json。サブフォルダは対象外。患者情報・院内機密は禁止。PDF送信は教材を追加するPCだけでオンにしてください。閲覧専用の端末は設定不要です。</p>
  <p class="hint">初回は以下をChatGPTのカスタム指示に設定してください。JSONは medos.book.v1 形式です。</p>${btn('copyPrompt()','ChatGPT用の作成指示をコピー')}</details>
  <button class="btn" type="button" style="margin-top:12px" onclick="Books.options(false);$('mbSettings').focus()">設定を閉じる</button></section>
- <label class="mb-search">${medIcon('search')}<input type="search" id="mbQuery" aria-label="本棚の検索" placeholder="書名・薬剤・症状・タグ" value="${esc(search)}" oninput="if(!event.isComposing)Books.search(this.value)" oncompositionend="Books.search(this.value)"></label>
+ <label class="mb-search">${medIcon('search')}<input type="search" id="mbQuery" aria-label="本棚の検索" placeholder="Title, drug, symptom, tag" value="${esc(search)}" oninput="if(!event.isComposing)Books.search(this.value)" oncompositionend="Books.search(this.value)"></label>
  <div id="mbTags" role="group" aria-label="本棚のジャンル"></div><div id="mbGrid"></div>`
 }
 // Project the active edition into shared shelf filters. Never rewrite book metadata.
@@ -6987,7 +7064,8 @@ function renderList(){
  if(!areas.includes(filter))filter='';
  const tags=$('mbTags'),wasFocused=tags.contains(document.activeElement);
  const previous=tags.querySelector('[aria-pressed=true]')?.textContent;
- tags.innerHTML=['',...areas].map(t=>`<button type="button" aria-pressed="${t===filter}" onclick="Books.area('${jsAttr(t)}')">${esc(t||'すべて')}</button>`).join('');
+ const english={'呼吸器内科':'Pulmonary','胸部腫瘍':'Thoracic Oncology','感染症':'Infections','救急・集中治療':'ER & ICU','総合内科':'General','血液・免疫':'Hematology & Immunology','腎臓・代謝':'Renal & Metabolic','循環器':'Cardiology','消化器':'GI','神経':'Neurology','医療安全':'Safety','血液・腫瘍':'Heme & Oncology','免疫':'Immunology','血液':'Hematology','膠原病':'Rheumatology','皮膚':'Dermatology'};
+ tags.innerHTML=['',...areas].map(t=>`<button type="button" aria-pressed="${t===filter}" onclick="Books.area('${jsAttr(t)}')">${esc(t?(Object.hasOwn(english,t)?english[t]:t):'All')}</button>`).join('');
  const chosen=tags.querySelector('[aria-pressed=true]');
  if(wasFocused)chosen.focus({preventScroll:true});
  if(previous!==chosen.textContent){
@@ -6998,7 +7076,7 @@ function renderList(){
  grid.innerHTML=show.map(({active:r,pending})=>{
   const m=r.book;
   return `<button class="mb-tile" onclick="Books.openBook('${r.id}')"><span class="mb-cover" data-cover="${m.pdfSha256}"><span>${esc(m.title)}</span></span>
-   <strong>${esc(m.title)}</strong><small>${num(r)} · ${m.pages}ページ · Quick ${m.quick.length}</small><small data-local-pdf="${m.pdfSha256}"></small>${badge(r)}${pending?`<small>新版あり · ${num(pending)}を確認</small>`:''}</button>`
+   <strong>${esc(m.title)}</strong><small>Rev. ${m.revision} · ${m.pages} pp. · Quick ${m.quick.length}</small><small data-local-pdf="${m.pdfSha256}"></small>${pending?`<small>Review revision ${pending.book.revision}</small>`:''}</button>`
  }).join('')||`<p class="hint" style="grid-column:1/-1">${list.length?'該当する本がありません。':'右上の「＋」でPDFとJSONを一緒に追加できます。OneDriveの自動取り込みは歯車から設定できます。'}</p>`;
  offlineStatus();
  for(const el of grid.querySelectorAll('[data-cover]')){
@@ -8048,6 +8126,7 @@ function clinicalTools(){
     if(x>max||x<=0||id==='fentanyl'&&x<1)return '!換算範囲外';
     const amount=w*x,ml=amount/c;
     return (x<doses[0]?'!通常の参照量未満　単位と選択量を再確認\n':'')+fmt(amount,4)+' '+u+'　原液 '+fmt(ml,4)+' mL\n'+name+'　'+w+' kg × '+x+' '+unit+' ÷ '+strength+
+     (id==='midazolam'?'\n10 mg/2 mL ＋ 生食8 mL（1 mg/mL）なら '+fmt(amount,4)+' mL。'+(amount>10?'1管での調製量を超過。':'')+'原液とは二重に投与しない。':'')+
      (id==='propofol'?'\n通常速度の換算 '+fmt(w*0.05)+' mL/10秒。ASA III/IV・衰弱では例として半速 '+fmt(w*0.025,4)+' mL/10秒。':'')+
      (id==='rocuronium'?'\n50 mg/5 mL製剤なら '+fmt(ml/5,4)+' 本相当。全量に丸めない。'+(x>0.6?' 通常量を超過。作用遷延に注意。':''):'')+
      '\n'+how
@@ -8071,7 +8150,7 @@ function clinicalTools(){
   ['proppump','プロポフォール','mg',[0.3,1,2,3],['1% 原液'],[10],
    '国内・人工呼吸中の鎮静　0.3 mg/kg/hから持続静注、通常0.3〜3 mg/kg/hで調節。急速投与しない。','血圧低下・徐脈、長期投与時の代謝性アシドーシス・横紋筋融解等に注意。',
    '鎮痛作用は期待できない。循環動態・鎮静深度・脂質を確認。無菌管理、交換間隔は採用製剤の添文に従う。','prop'],
-  ['midpump','ミダゾラム','mg',[0.03,0.06,0.1,0.18],midMix,midConc,
+  ['midpump','ミダゾラム','mg',[0.03,0.06,0.1,0.18],[...midMix,'10 mg/2 mL × 5管＋生食40 mL → 全50 mL'],[...midConc,1],
    '国内・人工呼吸中の維持鎮静　0.03〜0.06 mg/kg/hで開始、推奨範囲0.03〜0.18 mg/kg/h。',mWarn,
    'ICUで新たに鎮静導入が必要な場合の添文は初回0.03 mg/kgを1分以上、追加0.03 mg/kgは5分以上あけ、導入総量は0.30 mg/kgまで。挿管導入薬が残る場合に自動で追加しない。','mid'],
   ['dexpump','デクスメデトミジン','μg',[0.2,0.4,0.7],['200 μg/50 mL シリンジ'],[4],
@@ -8088,7 +8167,7 @@ function clinicalTools(){
     const c=conc[i],dose=rev?x*c/w:x,rate=rev?x:w*x/c;
     const outside=dose<lo-1e-9||dose>hi+1e-9;
     if(outside&&!rev)return '!参照範囲外　単位・濃度と指示を再確認\n設定流量は表示しません。';
-    return (outside?'!参照範囲外　ポンプ設定を至急確認\n':'')+(rev?fmt(dose,5)+' '+unit:fmt(rate,4)+' mL/h')+
+    return (outside&&id==='fentpump'?'!海外例の1〜2 μg/kg/h外。指示・施設基準を照合。逆算値のみ表示。\n':outside?'!参照範囲外　ポンプ設定を至急確認\n':'')+(rev?fmt(dose,5)+' '+unit:fmt(rate,4)+' mL/h')+
      '\n'+name+'　'+fmt(rate,4)+' mL/h × '+c+' '+u+'/mL ＝ '+fmt(rate*c,4)+' '+u+'/h\n'+w+' kg で '+fmt(dose,5)+' '+unit+'。'+
      (id==='midpump'&&dose>0.06000001?'通常の開始範囲を超えています。':'')+'ポンプの刻みと投与経路を別に照合。'
    },guide+'\n'+warn+(forms.length>1?' 希釈は院内の配合・安定性を確認。':''),refs+' sedGuide');
@@ -8106,7 +8185,7 @@ function clinicalTools(){
  const bolus='欧州指針の初回例　3%食塩水150 mLを20分で静注（450 mL/h、予定量150 mLで停止）。体格が著しく異なる場合は2 mL/kgを検討。';
  const naVal=label=>n(label,'mEq/L',60,160);
  add('hypona','低Na血症の補正','低ナトリウム・3%食塩水・再検と中止',
-  [pick('低Naに起因する症状','重症（痙攣・昏睡・嘔吐等）|中等症（頭痛・悪心・混乱等）|軽症・なし|原因が不明'),
+  [pick('低Naに起因する症状','重症（痙攣・昏睡・嘔吐・呼吸障害等）|中等症（頭痛・悪心・混乱等）|軽症・なし|原因が不明'),
    pick('経過','治療前|初回後も症状持続|2回後も症状持続|3回以上・持続投与中|症状が改善'),
    naVal('今回の治療開始Na'),naVal('現在のNa'),naVal('直近24hの最低Na（開始時含む）'),
    pick('ODSリスク','高い・不明|高くない')],
@@ -8124,11 +8203,11 @@ function clinicalTools(){
    if(sev===0){
     const first=bodyKg?'欧州指針・著しく異なる体格での初回代替例　3%食塩水 '+fmt(2*bodyKg)+' mL（2 mL/kg）を20分で静注。'+fmt(6*bodyKg)+' mL/h、予定量 '+fmt(2*bodyKg)+' mL で停止。固定量との併用不可。':bolus;
     if(delta>=5||stage>=3)return '!反復ボーラスを終了し集中監視\n'+label+'。症状が続けば他原因を検索。＋5後も未改善なら専門医と持続の適否を判断。上の「改善しない場合」を参照。'+watch;
-    return '!重症　救急対応・集中監視\n'+label+'\n'+(stage?'20分ごとに実測Naと症状を確認。未改善かつ＋5未満なら同じ量の反復を検討（初回を含め計3回まで）。':'初期目安は1時間で＋5。20分でNa再検し、症状と合わせて反復を判断（初回を含め計3回まで）。')+ '\n'+(stage?'初回の参照量　':'')+first+watch
+    return '!重症　救急対応・集中監視\n'+label+'\n'+(stage?'20分ごとに実測Naと症状を確認。改善または＋5で反復終了。未改善かつ＋5未満なら同じ量の反復を検討（初回を含め計3回まで）。':'初期目安は1時間で＋5。改善または＋5で反復終了。20分でNa再検し、症状と合わせて反復を判断（初回を含め計3回まで）。')+ '\n'+(stage?'初回と同じ調製・用量を照合。':first)+watch
    }
    if(sev===1)return '中等症　速やかに原因評価\n'+label+'\n'+(stage?'単回後の自動追加なし。増悪・Na低下なら重症対応を再評価。':bolus+' 単回。')+'開始1・6・12時間後にNa測定。'+watch;
-   return '原因・体液量で輸液を選択\n'+label+'。慢性で軽症なら数値だけで3%を開始しない。急性の急低下は専門医へ。循環が安定した細胞外液量減少では生食等0.5〜1 mL/kg/hが欧州の例。'+(bodyKg?'\nオーダー例　0.9%生食 '+fmt(0.5*bodyKg)+'〜'+fmt(bodyKg)+' mL/hで点滴静注。循環・尿量・Na推移で調整。SIADHや容量過剰に流用しない。':'')+watch
-  },'成人・初期24時間の低張性低Na。痙攣・昏睡・呼吸障害は入力を待たず救急対応。症状の原因と時間軸を確認。','euna ods na2');
+   return '原因・体液量で輸液を選択\n'+label+'。慢性で軽症なら数値だけで3%を開始しない。急性の急低下は専門医へ。体液量・原因に応じて治療。'+(bodyKg?'\n循環が安定した体液量減少での例　0.9%生食 '+fmt(0.5*bodyKg)+'〜'+fmt(bodyKg)+' mL/hで点滴静注。循環・尿量・Na推移で調整。SIADHや容量過剰に流用しない。':'')+watch
+  },'成人・初期24時間の低張性低Na。痙攣・昏睡・呼吸障害は入力を待たず救急対応。症状の原因と時間軸を確認。','euna ods na2 nstd efwc urineLim na nerr ten sal');
  Object.assign(list.at(-1),{phase:'na',short:'初動・再検',extra:[
   ['3%をいつ止めるか',bolus+' 重症は20分ごとに症状・Naを確認。症状改善または＋5で反復を止める。中等症は単回を検討。'+naLimit],
   ['改善しない場合','＋5後も重症症状が続けば他原因を並行検索。欧州指針では厳密な監視下で3%持続によりさらに毎時＋1を目安、症状改善・計＋10・Na 130の最も早い時点で終了。高リスクの低い上限を優先。持続中は少なくとも4時間ごとにNa測定。'],
@@ -8140,7 +8219,7 @@ function clinicalTools(){
    return (Math.abs(p-3)>1e-8?'!3%とは異なる濃度\n':'')+fmt(p,5)+'%　全 '+fmt(total)+' mL ／ Na 約'+fmt(c,1)+' mEq/L\n'+
     (v>total?'! 全量が不足。予定量を投与できません。':fmt(v)+' mL中のNa 約'+fmt(c*v/1000,2)+' mEq。')+' 調製全量を投与量と混同しない。'
   },'薬剤部の調製済み製剤を優先。院内で承認された無菌調製とダブルチェックが前提。10%は原液投与不可。生食と10%を体積比10対3で混ぜると計算上3%。','sal ten euna');
- Object.assign(list.at(-1),{phase:'na',short:'3%調製',templates:[['3%の組成例',[200,60,150]],['置換の検算',[80,20,100]]],extra:[['濃度の落とし穴','生食100 mLから20 mL抜き10%を20 mL足すと2.72%。生食100 mLに10%を30 mL加えた場合は3%でも全130 mL。150 mLには不足。実充填量と容器容量も確認。']]});
+ Object.assign(list.at(-1),{phase:'na',short:'3%調製',templates:[['3%の組成例',[200,60,150]],['3%・全520 mL',[400,120,150]],['単純添加',[100,20,100]],['置換の検算',[80,20,100]]],extra:[['濃度の落とし穴','生食100 mLから20 mL抜き10%を20 mL足すと2.72%。生食100 mLに10%を30 mL加えた場合は3%でも全130 mL。150 mLには不足。実充填量と容器容量も確認。']]});
  add('naforecast','輸液後のNa予測','低Na・TBW・補正幅の試算',
   [naVal('24時間内の開始Na'),naVal('現在のNa'),n('推定総体水分量 TBW','L',2,180),choices(n('輸液中のNa','mEq/L',0,1000),[154,513]),n('輸液中のK','mEq/L',0,100),n('予定輸液量','mL',1,10000)],
   (start,now,t,s,k,m)=>{const v=m/1000,d=v*(s+k-now)/(t+v),rise=now+d-start;
@@ -8418,6 +8497,10 @@ function clinicalSources(){return {
  dex:["PMDA プレセデックス","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/672212_1129400A1054_2_03"],
  pad:["SCCM 2025","https://sccm.org/clinical-resources/guidelines/guidelines/focused-update-padis-guideline"],
  sedGuide:["SCCM PADIS","https://sccm.org/clinical-resources/guidelines/guidelines/guidelines-for-the-prevention-and-management-of-pa"],
+ nstd:["3%の持続法 2024","https://academic.oup.com/ndt/article/39/10/1583/7713921"],
+ efwc:["電解質自由水","https://pmc.ncbi.nlm.nih.gov/articles/PMC8784663/"],
+ urineLim:["尿比の限界","https://pmc.ncbi.nlm.nih.gov/articles/PMC12708400/"],
+ nerr:["Na予測誤差","https://pubmed.ncbi.nlm.nih.gov/17913972/"],
  euna:["欧州・低Na §7","https://academic.oup.com/ejendo/article/170/3/G1/6668028"],
  ods:["補正上限とODS","https://pmc.ncbi.nlm.nih.gov/articles/PMC10843202/"],
  ten:["PMDA 食塩液10%","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/470034_3319403G1038_1_06"],
@@ -8711,24 +8794,153 @@ function kitDrugOrder(t,value){
   rocuronium:['筋弛緩・麻酔導入下','50 mg/5 mL','十分な麻酔下で静注。鎮痛・鎮静作用なし。自発呼吸回復まで調節呼吸。筋弛緩監視と拮抗の準備。'],
   fentpump:['持続鎮痛','0.1 mg/2 mL × 10管（計1,000 μg・20 mL）＋生食30 mL → 全50 mL','痛みと残効を評価。筋弛緩中は鎮静を別途確保。国内添文にICU持続鎮痛の用量規定なし。',1],
   proppump:['持続鎮静の候補','1% 200 mg/20 mL 原液','急速投与不可。目標鎮静深度と循環を見て調整。鎮痛は別に評価。'],
-  midpump:['持続鎮静の候補','10 mg/2 mL × 1管＋生食8 mL → 全10 mL','挿管薬の残効を確認。鎮静導入の追加静注を自動で行わない。覚醒遅延を監視。',1],
+  midpump:['持続鎮静の候補','10 mg/2 mL × 5管（計50 mg・10 mL）＋生食40 mL → 全50 mL','挿管薬の残効を確認。鎮静導入の追加静注を自動で行わない。覚醒遅延を監視。',4],
   dexpump:['持続鎮静の候補','200 μg/50 mL 調製済みシリンジ','初期負荷なしで維持量から始める例。濃縮バイアル不可。深い鎮静が必要な場合は再評価。']
  }[id];
  if(!schema)return null;
  const [role,prep,action,form=0]=schema;
  const c=concentrations[form],prop=id==='propofol';
+ if(id==='fentanyl'){
+  const upper=w*2;
+  return {id,name,role,basis:'海外・必要時のみ',example:'鎮痛補助',formula:w+' kg × 1〜2 μg/kg',form,c,dose:1,mass:w,volume:w/c,
+   strength:prep+' ｜ '+c+' μg/mL',line:fmt(w)+'〜'+fmt(upper)+' μg ＝ 原液 '+fmt(w/c)+'〜'+fmt(upper/c)+' mL',action,warn,
+   ref:'海外の補助投与範囲の一部を換算。国内の全身麻酔用法とは区別。'}
+ }
+ if(id==='midazolam'){
+  const x=5/w;
+  return {id,name,role,basis:'希釈後の換算のみ',example:'5 mL の照合',formula:'固定量・導入量の指定なし',form:1,c:1,dose:x,mass:5,volume:5,
+   strength:prep+' ＋ 生食8 mL → 全10 mL ｜ 1 mg/mL',
+   line:'希釈液 5 mL ＝ 5 mg（'+fmt(x)+' mg/kg）',
+   action:'原液5 mLは25 mg。取り違え注意。国内の全身麻酔導入は0.15〜0.30 mg/kg（'+fmt(w*0.15)+'〜'+fmt(w*0.30)+' mg）。'+(x<0.15||x>0.30?'この5 mgは範囲外。':'')+action,warn,
+   ref:'鎮痛薬併用時は呼吸・循環抑制が増強。下の個別計算は原液換算。'}
+ }
+ if(id==='midpump'||id==='fentpump'){
+  const mid=id==='midpump',rate=2,total=rate*c,x=total/w;
+  const range=mid?[0.03,0.06]:[1,2];
+  const flag=mid?(x<0.03||x>0.06?'国内の通常開始範囲外。':''):(x<1||x>2?'海外の例示範囲外。':'');
+  return {id,name,role,basis:'流量からの逆算',example:'固定流量の照合',formula:'開始指示ではありません',form,c,dose:x,mass:total,volume:rate,
+   strength:prep+' ｜ '+c+' '+u+'/mL',
+   line:rate+' mL/h ＝ '+total+' '+u+'/h（'+fmt(x)+' '+u+'/kg/h）',
+   action:(mid?'国内の通常開始':'海外の鎮痛例')+' '+range.join('〜')+' '+u+'/kg/h → '+range.map(a=>fmt(w*a/c)).join('〜')+' mL/h。'+action,
+   warn:flag+warn,ref:'体重を変えても流量は固定。実際の設定は指示量と製剤の照合後に決定。',
+   rates:(mid?[1.5,2,3,5]:[1,2,3,4]).map(r=>[r,fmt(c*r),fmt(c*r/w)])}
+ }
  const dose=prop?0.5:doses[0],mass=w*dose,volume=mass/c;
- const foreign=id==='fentanyl'||id==='fentpump';
- const basis=foreign?'海外文献例':pump?'国内・人工呼吸中':id==='rocuronium'?'国内・挿管用量':'国内・全身麻酔';
+
+ const basis=pump?'国内・人工呼吸中':id==='rocuronium'?'国内・挿管用量':'国内・全身麻酔';
  const example=prop?'速度':id==='rocuronium'?'通常量':id==='proppump'?'開始量':'範囲下端の例';
  const unit=pump?'/h':prop?'/10秒':'';
  const amount=fmt(mass)+' '+u+unit,liquid=fmt(volume)+' mL'+unit;
  const ref=prop?'通常の就眠時総量 '+fmt(w*doses[0])+'〜'+fmt(w*doses.at(-1))+' mg（'+fmt(w*doses[0]/c)+'〜'+fmt(w*doses.at(-1)/c)+' mL）。目標量にしない。':
-  id==='rocuronium'?'国内上限 '+fmt(w*doses.at(-1))+' mg。1本全量に丸めない。':
-  id==='midazolam'?'別調製なら、10 mg/2 mL＋生食8 mLで全10 mL（1 mg/mL）。同じ '+amount+' は '+fmt(mass)+' mL。原液量との重複に注意。':'';
+  id==='rocuronium'?'国内上限 '+fmt(w*doses.at(-1))+' mg。1本全量に丸めない。':'';
+
  const line=pump?'持続静注　'+liquid+'（'+amount+'）':prop?'導入速度　'+liquid+'（'+amount+'）':'静注　'+amount+' ＝ 原液 '+liquid;
- return {id,name,role,basis,example,form,c,dose,mass,volume,line,action,warn,ref,
+ return {id,name,role,basis,example,form,c,dose,mass,volume,line,action:prop?action+" 1%の5 mL＝50 mg（"+fmt(50/w)+" mg/kg）の換算のみ。急速フラッシュ不可。":action,warn,ref,
   strength:prep+' ｜ '+c+' '+u+'/mL',formula:w+' kg × '+dose+' '+u+'/kg'+unit}
+}
+// Adult hypotonic hyponatremia, first 24 h. Blank is unknown, including urine output.
+function kitNaReview(t,v){
+ const {sev,stage,now,low,peak,kg,osm,glu,k,un,uk,uo,flow,vol,prev,hours}=v;
+ const fmt=(x,p=2)=>String(Number(x.toFixed(p))),sg=x=>(x>0?'+':'')+fmt(x,3);
+ const base=stage===0?now:v.base;
+ const emerg=sev===0&&stage!==4?'重症症状は入力を待たず救急対応。呼吸・循環を確保し集中監視。':'';
+ const alerts=[],ur=[],dx=[],trend=[],check=[];
+ if(emerg)alerts.push(emerg);
+ const shock=vol===3;
+ if(shock)alerts.push('循環不安定。蘇生を優先し、Naと尿量を厳密に監視。');
+ const sudden=v.surge===1;
+ if(sudden)alerts.push('水利尿に注意。急に尿量が100 mL/hを超えた場合は安定までNaを2時間ごと、必要時さらに頻回に。');
+ else if(flow>100)alerts.push('尿量が100 mL/h超。急増なら安定までNaを2時間ごとに確認。');
+ if(k!=null&&k<3.5)alerts.push('低KはODSリスク。K補正もNa上昇に寄与します。');
+ if(flow===0)alerts.push('無尿・閉塞や測定状況を至急確認。尿比で水排泄を判断できません。');
+ const corrected=glu>100&&now!=null?now+2.4*(glu-100)/100:null;
+ if(corrected!=null)dx.push('血糖補正Na 約'+fmt(corrected)+' mEq/L（欧州式・100 mg/dL超の100ごとに＋2.4）。補正経過・尿比には実測Naを使用。');
+ if(osm!=null)dx.push(osm<275?'実測血清浸透圧 <275。低張性を支持。':'実測 ≥275。血糖・マンニトール・尿素と有効浸透圧、高脂血症・高蛋白血症による偽性低Naを確認。');
+ const nonLow=osm>=275||corrected>=135||v.tonic===2;
+ const confirmed=!nonLow&&(osm!=null&&osm<275||v.tonic===1);
+ if(now!=null&&now<=105)alerts.push('Na ≤105。ODS高リスク。直ちに専門医と厳密な監視を計画。');
+ if(nonLow)alerts.push('低張性の再確認が必要です。非低張性・混合病態を評価。');
+ if(!confirmed)dx.push('低張性を確認してから尿所見による鑑別へ。採血ラインへの輸液混入も確認。');
+ if(confirmed&&uo!=null){
+  if(uo<=100)dx.push('尿浸透圧 ≤100。希釈尿。多飲や低溶質摂取を確認。摂取中断・溶質補給後の急上昇に注意。');
+  else if(un==null)dx.push('尿浸透圧 >100。十分に希釈されていません。同時尿Naを確認。');
+  else if(un<=30)dx.push('尿浸透圧 >100、尿Na ≤30。有効循環血漿量低下を示唆。消化管喪失、心不全・肝硬変などを区別。');
+  else dx.push('尿浸透圧 >100、尿Na >30。利尿薬、腎障害、副腎不全、重い甲状腺機能低下を除外。体液量が正常ならSIADHも候補。');
+ }else if(confirmed)dx.push('可能なら治療前の血清と同時に尿浸透圧・尿Na・Kを測定。');
+ if(v.conf===1)dx.push('利尿薬や腎障害では尿Na・浸透圧の解釈に限界。');
+ if(v.conf===2)dx.push('ステロイド中断・副腎不全を確認。治療後の急な水利尿に注意。');
+ if(vol===0)dx.push('体液量減少の原因を確認。循環回復時の水利尿を監視。');
+ if(vol===1)dx.push('体液量正常。SIADHでは生食でさらに低下する場合があります。');
+ if(vol===2)dx.push('体液量過剰。心・肝・腎疾患を評価。漫然と生食を追加しない。');
+ if(un!=null&&uk!=null&&now!=null&&flow!==0){
+  const sum=un+uk,r=sum/now,sign=Math.abs(sum-now)<1e-7?0:Math.sign(now-sum);
+  ur.push('尿Na＋K ＝ '+fmt(sum)+'　／　血清Na '+now+'　比 '+fmt(r,4));
+  ur.push(sign>0?'比 <1　自由水を排泄し、尿の影響はNa上昇側。':sign<0?'比 >1　自由水を保持する方向で、尿の影響はNa低下側。':'比 ＝1　尿による電解質自由水の出入りはほぼゼロ。');
+  ur.push(flow==null?'毎時尿量で排泄の大きさを確認。':'電解質自由水クリアランス '+sg(flow*(1-r))+' mL/h（尿量 × (1−比)）。');
+ }else ur.push('同時点の血清Na・尿Na・尿Kと尿流の確認が必要です。');
+ ur.push('輸液・飲水・尿量変化は別。尿比だけではNaの推移も3%の適否も決まりません。');
+ const measured=[now,base,prev].filter(x=>x!=null);
+ const max=Math.max(...measured,peak??-Infinity),min=Math.min(...measured,low??Infinity);
+ const gap=max-min,high=v.risk!==1||min<=105||k!=null&&k<3.5;
+ const conflict=low!=null&&low>Math.min(...measured)||peak!=null&&peak<Math.max(...measured)||peak!=null&&low!=null&&peak<low;
+ if(conflict)alerts.push('24hの最低・最高と採血時点を確認してください。');
+ if(now!=null&&base!=null)trend.push('開始から '+sg(now-base)+' mEq/L');
+ if(now!=null&&low!=null&&!conflict)trend.push('24h最低から '+sg(now-low)+' mEq/L');
+ if(now!=null&&prev!=null&&hours>0)trend.push('前回比 '+sg(now-prev)+' ／ '+hours+' h（平均 '+sg((now-prev)/hours)+' mEq/L/h）。直線外挿は不可。');
+ if(peak!=null&&low!=null&&!conflict)trend.push('24h最高−最低 '+fmt(gap)+' mEq/L。順序は実測時刻で確認。');
+ if(v.onset===0)trend.push('急性。48時間未満と確認できた場合。急激な低下は症状が乏しくても専門医へ。');
+ else trend.push('慢性・期間不明ではODS予防を重視。');
+ if(gap>=8)alerts.push('24h内の値に8以上の差。上昇か低下か、ピークと時刻を至急照合。上昇なら追加補正を止め専門医へ。');
+ else if(gap>=6)alerts.push('24h内の差が6以上。上昇なら上限に近い可能性。追加前に至急再評価。');
+ if(now>=130||base>=130)alerts.push('Na 130以上の値あり。高張液の継続と症状の原因を再評価。');
+ const missing=[];
+ if(sev==null)missing.push('症状');
+ if(stage==null)missing.push('経過');
+ if(now==null)missing.push('現在Na');
+ if(stage>0&&base==null)missing.push('開始Na');
+ if(low==null)missing.push('24h最低Na');
+ if(!confirmed)missing.push('低張性の確認');
+ const can=!v.invalid&&!shock&&!conflict&&gap<6&&!nonLow&&now<130&&base<130&&flow!==0&&!missing.length;
+ const fixed=stage===0&&sev===0&&v.method===1;
+ const drip=stage===0&&sev===0&&v.method===2;
+ let plan='';
+ if(stage===4)plan='症状改善　3%を中止して原因治療へ。過補正を監視。';
+ else if(sev===3)plan='低Na以外の原因も緊急評価。症状だけで追加しない。';
+ else if(stage>0&&sev===0&&(stage>=3||now!=null&&base!=null&&now-base>=5))plan='反復ボーラスを終了。症状持続なら他原因を並行検索し集中管理。専門医と持続の適否を判断。';
+ else if(!can)plan=missing.length?'確認待ち　'+missing.join('・'):'投与例を保留。原因・補正の推移を至急確認。';
+ else if(fixed||drip){
+  if(!kg)plan='成人の投与計算用体重を入力。';
+  else if(drip)plan='3%持続の換算例　'+fmt(kg*0.5)+' mL/h（0.5 mL/kg/h）。\n専門医管理下で持続法を選ぶ場合の参考。ボーラスと併用・自動移行しない。毎時のNaを実測し症状改善・初期上昇4〜6で中断し再評価。';
+ }
+ if(!plan){
+  const w=fixed||sev===2&&vol===0?kg:null;
+  plan=t.calc(sev,stage,base,now,low,high?0:1,w).replace(/^!/,'');
+ }
+ if(can&&sev===0&&stage===0&&!drip&&(kg||!fixed))plan=plan.replace('重症　救急対応・集中監視','重症　初回ボーラスの参照例');
+ if(gap>=8)plan+='\n過補正なら入出量とNaを厳密に監視し、専門医と5%糖液・デスモプレシンによる再低下を検討。';
+ trend.push(high?'ODS高リスク扱い　目標＋4〜6、どの24hも＋8以内。':'欧州上限　初日＋10、以後各24h＋8。＋8で保守的に警告。');
+ const timed=(label,when,mins)=>{
+  const parts=when?when.split(':').map(Number):null;
+  const times=mins.map(m=>{
+   const offset=m<60?m+'分':m/60+'h';
+   if(!parts)return offset;
+   const at=parts[0]*60+parts[1]+m;
+   return (at>=1440?'翌日 ':'')+String(Math.floor(at/60)%24).padStart(2,'0')+':'+String(at%60).padStart(2,'0')+'（＋'+offset+'）'
+  });
+  check.push(label+'から '+times.join('・'));
+ };
+ if(conflict||gap>=6||shock||v.invalid||flow===0)check.push('経過・入力を直ちに確認。補正中は至急Naを再検。');
+ else if(stage===4&&sev!==1)timed('改善時',v.clock,[360,720]);
+ else if(sev===1)timed('初回開始',v.clock,[60,360,720]);
+ else if(sev===0){
+  if(stage==null)check.push('緊急評価。経過を選ぶと再検の目安を表示。');
+  else if(drip||stage===3)timed('直近採血',v.clock,[60]);
+  else if(stage===0||stage<3&&now!=null&&base!=null&&now-base<5)timed('各ボーラス開始',v.clock,[20]);
+  else check.push('直ちに再評価。持続中は少なくとも4時間ごと、変動時はさらに頻回。');
+ }else check.push('経過と重症度で再検を設定。慢性の中等度〜高度低Naでは安定まで6時間ごとが欧州の目安。');
+ if(sudden||flow>100)check.push('水利尿で急増なら安定まで少なくとも2時間ごと。短い間隔を優先。');
+ check.push('悪化時・過補正疑いは予定を待たず再検。時刻は目安で通知なし。');
+ return {alerts:alerts.join('\n'),plan,dx:dx.join('\n'),ur:ur.join('\n'),trend:trend.join('\n'),check:check.join('\n')}
 }
 function mountKit(host){
  const tools=clinicalTools(),sources=clinicalSources();
@@ -8736,7 +8948,7 @@ function mountKit(host){
  let favorites=new Set();
  try{favorites=new Set(JSON.parse(localStorage.getItem(favKey)||'[]'))}catch{}
  let group='すべて',scroll=0;
- host.innerHTML='<div id="kit-index"><input type="search" id="kit-search" autocomplete="off" aria-label="計算・基準を検索" placeholder="計算・基準を検索"><div class="kit-filters"></div><div id="kit-list"></div></div><div id="kit-page" hidden></div>';
+ host.innerHTML='<div id="kit-index"><input type="search" id="kit-search" autocomplete="off" aria-label="計算・基準を検索" placeholder="Search calculators and criteria"><div class="kit-filters"></div><div id="kit-list"></div></div><div id="kit-page" hidden></div>';
  const index=$('kit-index'),page=$('kit-page'),list=$('kit-list'),query=$('kit-search');
  const make=(root,tag,cls='',label='')=>{
   const el=document.createElement(tag);el.className=cls;el.textContent=label;root.append(el);return el
@@ -8763,6 +8975,12 @@ function mountKit(host){
   make(item,'b','kit-rx-dose',o.line);
   make(item,'div','',o.action);
   make(item,'div','kit-rx-warn',o.warn);
+  if(o.rates&&detail){
+   const box=make(item,'details','kit-more');
+   make(box,'summary','','流量別に逆算 ｜ 参考値');
+   const rows=make(box,'div','na-rates'),u=t.order.u;
+   for(const value of ['mL/h',u+'/h',u+'/kg/h',...o.rates.flat()])make(rows,'span','',value)
+  }
   if(detail){
    const tail=make(item,'div','kit-rx-tail');
    const more=make(tail,'details','kit-more');
@@ -8774,8 +8992,8 @@ function mountKit(host){
  }
  function orderOverview(t){
   const phase=t.phase,icu=phase==='icu';
-  tabs(page,phase);
-  const heading=make(page,'h2','',icu?'挿管後の持続オーダー例':'挿管時のオーダー例');
+
+  const heading=make(page,'h2','',icu?'Post-intubation':'Intubation');
   heading.id='kit-order-title';
   const row=make(page,'div','kit-field');
   make(row,'label','','成人・投与計算用の体重（kg）').htmlFor='kit-f-0';
@@ -8807,8 +9025,8 @@ function mountKit(host){
    }
    status.textContent=w+' kg の比較例。各薬は別の例です。一括投与せず適応・禁忌・規格を照合。';
    const sections=icu?
-    [['鎮痛',['fentpump']],['鎮静 ｜ 選択肢を比較',['proppump','dexpump','midpump']]]:
-    [['鎮痛補助 ｜ 必要時のみ',['fentanyl']],['導入薬 ｜ 選択肢を比較',['propofol','ketamine','midazolam']],['筋弛緩 ｜ 麻酔導入下',['rocuronium']]];
+    [['鎮痛',['fentpump']],['鎮静 ｜ 選択肢を比較',['midpump','proppump','dexpump']]]:
+    [['鎮痛補助 ｜ 必要時のみ',['fentanyl']],['導入薬 ｜ 選択肢を比較',['midazolam','propofol','ketamine']],['筋弛緩 ｜ 麻酔導入下',['rocuronium']]];
    for(const [label,ids] of sections){
     make(cards,'h3','kit-rx-section',label);
     for(const id of ids)orderCard(cards,tools.find(a=>a.id===id),w,true)
@@ -8848,7 +9066,7 @@ function mountKit(host){
   if(w){const el=$('kit-f-0');el.value=w;el.oninput()}
  }
  function phaseNav(t){
-  tabs(page,t.phase);
+
   const peers=tools.filter(item=>item.phase===t.phase);
   if(peers.length>1){
    const row=make(page,'div','kit-peers');
@@ -8863,9 +9081,9 @@ function mountKit(host){
    make(d,'summary','',t.phase==='ind'?'成人 ｜ 投与順・循環が不安定なとき':'成人 ｜ 鎮痛・鎮静の引き継ぎ');
    make(d,'p','',t.phase==='ind'?'監視・前酸素化、換気困難時の救済策、昇圧・蘇生の準備 → 必要時のみ鎮痛補助 → 病態に応じた導入薬 → 麻酔下で筋弛緩 → 波形CO₂で位置確認 → 挿管後の鎮痛・鎮静へ。低血圧・高齢・併用時に通常量を一律適用しない。添文の全身麻酔用法と救急RSIは区別する。':'挿管前の投与量・時刻と残効を確認。痛みを評価・治療し、目標鎮静深度を設定。筋弛緩中は体動やRASSで覚醒を除外できない。効果が切れる前に必要な鎮痛・鎮静を確保。解除後はCPOT・RASS等と血圧、換気を再評価し調節。')
   }
-  if(['hypona','hypok','hyperk'].includes(t.id)){
+  if(['hypok','hyperk'].includes(t.id)){
    const refs=make(page,'details','kit-more');
-   make(refs,'summary','',({hypona:'初回量・中止の目安を先に見る',hypok:'内服・点滴の調製例を先に見る',hyperk:'心筋保護・GI・除去の手順を先に見る'})[t.id]);
+   make(refs,'summary','',({hypok:'内服・点滴の調製例を先に見る',hyperk:'心筋保護・GI・除去の手順を先に見る'})[t.id]);
    for(const [title,body] of t.extra){
     make(refs,'b','',title);make(refs,'p','',body)
    }
@@ -8886,19 +9104,62 @@ function mountKit(host){
    const time=make(page,'p','kit-clock');
    clock.oninput=()=>{time.textContent=kitSchedule(clock.value)}
   }
-  if(['hypona','hypok','hyperk'].includes(t.id))return;
+  if(['hypok','hyperk'].includes(t.id))return;
   for(const [title,body] of t.extra||[]){
    const d=make(page,'details','kit-more');make(d,'summary','',title);make(d,'p','',body)
   }
  }
  tabs(index);
  index.insertBefore(index.lastChild,list);
+ const strip=host.parentNode.querySelector('.calc-strip');
+ const kitTab=host.parentNode.querySelector('[aria-controls=kit-tool]');
+ const defaults={ind:'Airway',icu:'Post-ETI',na:'Low Na',k:'Low K',high:'High K'};
+ function markShortcut(id){
+  const items=strip.querySelectorAll('[data-shortcut]');
+  let found=false;
+  for(const b of items){
+   const current=b.dataset.shortcut===id;
+   b.setAttribute('aria-pressed',String(current));found||=current;
+   if(current&&b.offsetWidth){
+    const delta=b.getBoundingClientRect().left-strip.getBoundingClientRect().left;
+    if(delta<0||delta+b.offsetWidth>strip.clientWidth)strip.scrollLeft+=delta-(strip.clientWidth-b.offsetWidth)/2
+   }
+  }
+  kitTab.setAttribute('aria-pressed',String(!found))
+ }
+ function shortcuts(){
+  strip.querySelectorAll('[data-shortcut]').forEach(b=>b.remove());strip.scrollLeft=0;
+  function add(id,name,title,target){
+   const b=button(strip,name,()=>{
+    const same=page.dataset.active===target.id&&!page.hidden;
+    kitTab.dataset.fromShortcut='1';kitTab.click();delete kitTab.dataset.fromShortcut;
+    if(!same)go(target);
+    markShortcut(id);
+    b.scrollIntoView({block:'nearest',inline:'nearest'})
+   });
+   b.title=title;b.dataset.shortcut=id;b.setAttribute('aria-pressed','false')
+  }
+  const pinned=new Set();
+  function groupLink(key){
+   if(pinned.has(key))return;
+   const t=key==='ind'||key==='icu'?orderPage(key):tools.find(t=>t.phase===key);
+   add(key,defaults[key],modes[key],t);
+   pinned.add(key)
+  }
+  for(const id of [...favorites].reverse()){
+   const t=tools.find(t=>t.id===id);
+   if(['hypona','hypok','hyperk'].includes(id))groupLink(t.phase);
+   else if(t&&!t.link)add(id,t.name,t.name,t)
+  }
+  for(const key of Object.keys(defaults))groupLink(key)
+ }
+ shortcuts();
  function star(root,t){
   const picked=favorites.has(t.id);
   const b=button(root,picked?'★':'☆',()=>{
    if(picked)favorites.delete(t.id);else favorites.add(t.id);
    try{localStorage.setItem(favKey,JSON.stringify([...favorites]))}catch{}
-   showList()
+   shortcuts();showList()
   },'kit-star');
   b.setAttribute('aria-label',t.name+' お気に入り');b.setAttribute('aria-pressed',String(picked))
  }
@@ -8921,10 +9182,12 @@ function mountKit(host){
   if(t.link){host.parentNode.querySelector('[aria-controls="'+t.link+'"]').click();return}
   scroll=window.scrollY;index.hidden=true;page.hidden=false;page.replaceChildren();window.scrollTo(0,0);
   const bar=make(page,'div','kit-line');
-  button(bar,'‹ 一覧',()=>{individualRisk=false;page.replaceChildren();index.hidden=false;page.hidden=true;window.scrollTo(0,scroll)});
-  if(t.fields.length)button(bar,'クリア',()=>{const y=scroll;open(t);scroll=y});
+  button(bar,'‹ Tools',()=>{markShortcut(null);individualRisk=false;page.replaceChildren();index.hidden=false;page.hidden=true;window.scrollTo(0,scroll)});
+  if(t.fields.length)button(bar,'Clear',()=>{const y=scroll;open(t);scroll=y});
   page.dataset.active=t.id;
+  markShortcut(strip.querySelector('[data-shortcut="'+t.id+'"]')?t.id:t.phase);
   if(t.overview){orderOverview(t);return}
+  if(t.id==='hypona'){sodiumPage(t);return}
   if(t.phase)phaseNav(t);
   make(page,'h2','',t.name);
   make(page,'p','kit-note',t.note);
@@ -8985,14 +9248,14 @@ function mountKit(host){
    }
    return input
   });
-  let naKg,naLabel;
-  if(t.id==='hypona'){
-   const row=make(page,'div','kit-field');
-   naLabel=make(row,'label');naLabel.htmlFor='kit-na-kg';
-   naKg=make(row,'input');naKg.id=naLabel.htmlFor;naKg.inputMode='decimal';naKg.autocomplete='off';
-   naKg.placeholder='kg・任意';naKg.oninput=run;
-   for(const select of controls.slice(0,2))select.onchange=()=>{naKg.value='';run()}
-  }
+
+
+
+
+
+
+
+
   const out=make(page,'output','kit-answer');out.setAttribute('aria-live','polite');
   function run(){
    out.replaceChildren();out.removeAttribute('data-warning');
@@ -9007,15 +9270,15 @@ function mountKit(host){
     }
     return x
    });
-   if(naKg){
-    const show=values[1]===0&&(values[0]===0||values[0]===2);
-    naKg.parentNode.hidden=!show;
-    naLabel.textContent=values[0]===0?'体格が著しく異なり初回量を体重換算する場合のみ':'循環安定・細胞外液量減少を確認した場合のみ';
-    const invalid=show&&!!naKg.value.trim()&&kitOrderWeight(naKg.value)===null;
-    naKg.setAttribute('aria-invalid',String(invalid));
-    if(invalid)error||='成人の体重を20〜250 kgで確認。';
-    values.push(show?naKg.value:null)
-   }
+
+
+
+
+
+
+
+
+
    if(preview){
     preview.replaceChildren();
     if(individualRisk)make(preview,'small','','個別調整あり。定型例を非表示にしています。');
@@ -9039,12 +9302,146 @@ function mountKit(host){
   if(t.phase)afterAnswer(t);
   sourceLinks(page,t)
  }
+ function sodiumPage(t){
+  const root=make(page,'div','na-root');
+  const heads=['初動','血清・尿','調製・予測','再検'];
+  const rail=make(root,'div','na-rail'),panels=[],fields={},buttons=[];
+  make(root,'div','na-caption','成人の低張性低Na ｜ 初期24時間。痙攣・昏睡・呼吸障害は入力を待たず救急対応。');
+  const jump=button(page.querySelector('.kit-line'),'初動の結果へ ↓',()=>result.scrollIntoView({block:'center'}),'na-jump');
+  jump.parentNode.insertBefore(jump,jump.previousElementSibling);
+  const alarm=make(root,'div','kit-alert');alarm.setAttribute('role','alert');
+  let active=0;
+  const tabs=i=>{
+   active=i;
+   panels.forEach((p,j)=>{p.hidden=i!==j;buttons[j].setAttribute('aria-pressed',String(i===j))});
+   render()
+  };
+  for(const [i,title] of heads.entries()){
+   const b=button(rail,title,()=>tabs(i));b.dataset.naTab=i;buttons.push(b);
+   panels.push(make(root,'section','na-pane'))
+  }
+  const grid=(p)=>make(panels[p],'div','na-grid');
+  const num=(label,min,max,unit='')=>({label,min,max,unit});
+  const sel=(label,opts)=>({label,opts:opts.split('|')});
+  function field(row,key,def,wide=false){
+   const label=make(row,'label',wide?'na-wide':'',def.label);
+   if(def.unit)make(label,'small','',def.unit);
+   const el=make(label,def.opts?'select':'input');
+   const index=['sev','stage','base','now','low','risk'].indexOf(key);
+   el.id=index>=0?'kit-f-'+index:'kit-na-'+key;
+   el.autocomplete='off';
+   if(def.opts){
+    make(el,'option','','未選択').value='';
+    def.opts.forEach((x,i)=>make(el,'option','',x).value=i);
+   }else if(key==='clock')el.type='time';
+   else{el.inputMode='decimal';el.placeholder=def.unit||'—'}
+   fields[key]={def,el,label};
+   el.onchange=el.oninput=()=>{
+    if(['sev','stage','method'].includes(key))fields.clock.el.value='';
+    render()
+   };
+   return el
+  }
+  const out=(p,title)=>{
+   make(panels[p],'h3','kit-rx-section',title);
+   const el=make(panels[p],'div','na-text');el.setAttribute('aria-live','polite');return el
+  };
+  const a=grid(0);
+  field(a,'sev',t.fields[0],true);
+  field(a,'stage',t.fields[1],true);
+  field(a,'now',num('現在Na',60,160,'mEq/L'));
+  field(a,'low',num('24h最低Na',60,160,'mEq/L'));
+  field(a,'base',num('治療開始Na',60,160,'mEq/L'));
+  field(a,'kg',num('体重',20,250,'kg'));
+  field(a,'risk',t.fields[5]);
+  field(a,'onset',sel('発症から','急性 <48h|48h以上|不明'));
+  field(a,'tonic',sel('低張性','未確認|確認済|疑わしい'));
+  field(a,'vol',sel('体液量・循環','減少・安定|正常|過剰|循環不安定'));
+  field(a,'method',sel('重症初回の参照法','欧州・固定量|著しい体格差・2 mL/kg|専門管理下・持続法の換算'),true);
+  fields.method.el.options[0].text='欧州・固定量（既定）';
+  fields.method.el.remove(1);
+  make(panels[0],'div','na-caption','治療前は現在Naを開始値に使用。最低値は現在を含む。ODS未選択は高リスク扱い。低K・低栄養・アルコール使用障害・進行肝疾患などを確認。');
+  const result=make(panels[0],'output','kit-answer');result.setAttribute('aria-live','polite');
+  const info=make(panels[0],'details','kit-more');
+  make(info,'summary','','初回量・中止と過補正時の対応');
+  for(const [title,body] of t.extra){make(info,'b','',title);make(info,'p','',body)}
+  const b=grid(1);
+  field(b,'osm',num('血清浸透圧',100,600,'mOsm/kg'));
+  field(b,'glu',num('血糖',1,3000,'mg/dL'));
+  field(b,'k',num('血清K',0.1,15,'mEq/L'));
+  field(b,'uo',num('尿浸透圧',1,2500,'mOsm/kg'));
+  field(b,'un',num('尿Na',0,600,'mEq/L'));
+  field(b,'uk',num('尿K',0,600,'mEq/L'));
+  field(b,'flow',num('尿量',0,5000,'mL/h'));
+  field(b,'surge',sel('尿量の急増','なし|あり >100 mL/h|不明'));
+  field(b,'conf',sel('解釈上の注意','なし・不明|利尿薬・腎障害|ステロイド中断・副腎不全'),true);
+  const urine=out(1,'尿がNaに与える方向'),dx=out(1,'低張性と原因の手掛かり');
+  make(panels[2],'h3','kit-rx-section','3%食塩水 ｜ 調製後の全量 520 mL');
+  make(panels[2],'div','na-text','生食500 mLから100 mLを抜き、残り400 mLに10% NaCl 20 mL × 6管（120 mL）を加える。計算上15.6 g / 520 mL、Na 約513 mEq/L。\n薬剤部調製を優先。実容量・容器の余裕・無菌操作・濃度を二者照合。10%の原液投与不可。');
+  make(panels[2],'div','kit-alert','520 mLは調製量。投与予定量で停止。生食100＋10% 20 mLは約2.42%、生食80＋10% 20 mLは2.72%。どちらも3%として使えません。');
+  const c=grid(2);
+  field(c,'factor',sel('TBW概算係数','成人男性 0.6|成人女性・高齢男性 0.5|高齢女性 0.45'),true);
+  field(c,'ml',num('3%予定量',0.1,520,'mL'));
+  const forecast=out(2,'入力した量の照合 ｜ 投与指示なし');
+  make(panels[2],'div','na-caption','ΔNa ≈ V × (513 − 現在Na) ÷ (TBW ＋ V)。VはL。水利尿・K補正・他の輸液を含まない閉鎖系の試算。実測値を優先。');
+  const e=grid(3);
+  field(e,'prev',num('前回Na',60,160,'mEq/L'));
+  field(e,'hours',num('前回から',0.01,24,'h'));
+  field(e,'peak',num('24h最高Na',60,160,'mEq/L'));
+  field(e,'clock',{label:'起点時刻'});
+  const change=out(3,'実測の変化'),check=out(3,'再採血の目安');
+  const summary=make(root,'div','na-caption');
+  const links=make(root,'div','kit-peers');
+  for(const other of tools.filter(x=>x.phase==='na'&&x!==t)){
+   button(links,other.short+'の詳細 ↗',()=>go(other)).dataset.peer=other.id
+  }
+  make(root,'div','na-caption','詳細計算へ移ると、この画面の入力は消去されます。');
+  sourceLinks(root,t);
+  function render(){
+   const v={},errors=[];
+   const showMethod=fields.sev.el.value==='0'&&fields.stage.el.value==='0';
+   fields.method.label.hidden=!showMethod;
+   fields.base.label.hidden=fields.stage.el.value==='0';
+   for(const [key,{def,el,label}] of Object.entries(fields)){
+    el.removeAttribute('aria-invalid');
+    if(label.hidden){el.value='';v[key]=null;continue}
+    const raw=el.value.normalize('NFKC').trim();
+    if(key==='clock'){v[key]=raw;continue}
+    v[key]=null;
+    if(!raw)continue;
+    const x=Number(raw);
+    if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)||!Number.isFinite(x)||x<def.min||x>def.max||key==='kg'&&kitOrderWeight(raw)===null){
+     el.setAttribute('aria-invalid','true');errors.push(def.label+' '+def.min+'〜'+def.max+(key==='kg'?'（小数2桁まで）':''));continue
+    }
+    v[key]=x
+   }
+   v.invalid=errors.length>0;
+   const r=kitNaReview(t,v);
+   jump.hidden=active!==0;
+   root.querySelector('.na-caption').hidden=active!==0||v.sev===0;
+   alarm.textContent=[errors.length?'入力を確認　'+errors.join('、'):'',r.alerts].filter(Boolean).join('\n');
+   result.textContent=r.plan;urine.textContent=r.ur;dx.textContent=r.dx;
+   change.textContent=r.trend;check.textContent=r.check;
+   summary.textContent=active===0?r.trend.split('\n').slice(0,2).join(' ／ '):'初動の入力　Na '+(v.now??'—')+' mEq/L　体重 '+(v.kg??'—')+' kg';
+   const lines=[];
+   if(v.ml&&!v.invalid)lines.push(v.ml+' mL中のNa 約'+Number((v.ml*0.513).toFixed(2))+' mEq。');
+   if(!v.invalid&&v.factor!=null&&v.kg&&v.now!=null&&v.ml){
+    const tbw=v.kg*[0.6,0.5,0.45][v.factor],delta=v.ml*(513-v.now)/(1000*tbw+v.ml);
+    lines.push('TBW 約'+Number(tbw.toFixed(2))+' L。ΔNa ＋'+delta.toFixed(2)+' → 試算Na '+(v.now+delta).toFixed(2)+' mEq/L。');
+    if(v.low!=null&&v.now+delta-v.low>=6)lines.push('最低値から＋6以上の試算。投与前に経過・上限を至急再評価。');
+   }else lines.push('初動の体重・現在Naと、係数・予定量で変化幅を試算。');
+   forecast.textContent=lines.join('\n')
+  }
+  tabs(0)
+ }
 }
 function mountCalcTools(host){
  host.innerHTML=`
   <div class="calc-tabs" role="group" aria-label="計算ツール">
+   <div class="calc-strip">
    <button type="button" aria-controls="cg-tool" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6m-5 0v6L3 16q-1 2 2 2h10q3 0 2-2l-5-8V2M6 12h8"/></svg>Ccr</button>
    <button type="button" aria-controls="cyto-tool" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="10" r="3"/><circle cx="15" cy="5" r="2.5"/><circle cx="15" cy="15" r="2.5"/><path d="M8 9l5-3m-5 5 5 3"/></svg>Cytokines</button>
+   </div>
    <button type="button" aria-controls="kit-tool" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z"/></svg>Tools</button>
   </div>
   <div id="kit-tool" hidden></div>
@@ -9077,8 +9474,13 @@ function mountCalcTools(host){
    <p class="cg-privacy"><svg viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.4" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 1 1 6 0v2"/></svg>入力は保存・同期されず、Calcを離れると消えます。</p>
   </div>`;
  mountKit($('kit-tool'));
- const tabs=host.querySelectorAll('.calc-tabs button');
+ const tabs=host.querySelectorAll('.calc-tabs button[aria-controls]');
  for(const tab of tabs)tab.onclick=()=>{
+  if(!tab.dataset.fromShortcut){
+   if(tab.getAttribute('aria-controls')!=='kit-tool')host.querySelector('.calc-strip').scrollLeft=0;
+   host.querySelectorAll('[data-shortcut]').forEach(b=>b.setAttribute('aria-pressed','false'));
+   if(tab.getAttribute('aria-controls')==='kit-tool'&&!$('kit-page').hidden)$('kit-page').querySelector('.kit-line button')?.click()
+  }
   for(const t of tabs){
    $(t.getAttribute('aria-controls')).hidden=t!==tab;
    t.setAttribute('aria-pressed',String(t===tab))
