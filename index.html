@@ -1039,14 +1039,15 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 #viewCalc .snap-line>div{gap:0}
 #viewCalc .snap-line .band-values button{font-family:system-ui,sans-serif;letter-spacing:-.02em}
 #viewCalc #snap-sil .band-values{grid-template-columns:.86fr 1.14fr 1.14fr .86fr}
-#viewCalc .snap-line button:focus-visible{outline:2px solid var(--pine);outline-offset:-2px}
+#viewCalc .snap-line button:focus-visible,#kit-tool :is(.kit-peers,.kit-modes,.kit-options,.kit-pair) button:focus-visible{outline:2px solid var(--pine);outline-offset:-2px}
 #viewCalc .lab-brief .lab-next{padding-left:8px}
 #viewCalc .lab-brief .hint{font-size:12px}
-#viewCalc .snap-line button{
+#viewCalc .snap-line button,#kit-tool :is(.kit-peers,.kit-modes,.kit-options,.kit-pair) button{
  border:solid transparent;border-width:4px 1px;min-height:40px;min-width:0;
  border-radius:0;padding:1px 0;box-shadow:none;background:var(--surface);background-clip:padding-box;
  font-size:12px;letter-spacing:0;line-height:1.25;font-weight:500;font-variant-numeric:tabular-nums}
-#viewCalc .snap-line button[aria-pressed=true]{color:white;background-color:#16685c;font-weight:650;box-shadow:inset 0 -2px #87d8c6}
+#viewCalc .snap-line button[aria-pressed=true],
+#kit-tool :is(.kit-peers,.kit-modes,.kit-options,.kit-pair) button:is([aria-current=true],[aria-pressed=true],:active){color:white;background-color:#16685c;font-weight:650;box-shadow:inset 0 -2px #87d8c6}
 #viewCalc .has-bands>.band-status button,#viewCalc .dd-mode button{color:var(--ink-soft);min-width:44px;font-size:11.5px;background-color:transparent}
 #viewCalc .has-bands>.band-status button[aria-pressed=true],#viewCalc .dd-mode button[aria-pressed=true]{background-color:var(--pine-soft);color:var(--pine);box-shadow:inset 0 -2px var(--pine)}
 #viewCalc .has-bands>.band-values.four,#viewCalc #snap-fer>div{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1133,14 +1134,17 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 #kit-tool .kit-line{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 #kit-tool .kit-go{text-align:left;flex:1;font-size:14px;font-weight:550;line-height:1.45;padding:10px 4px}
 #kit-tool .kit-star{font-size:19px;color:var(--muted);width:44px;flex:none}
-#kit-tool .kit-modes,#kit-tool .kit-peers,#kit-tool .kit-options{display:grid;gap:4px;margin:7px 0;grid-template-columns:repeat(5,minmax(0,1fr))}
+#kit-tool .kit-modes,#kit-tool .kit-peers,#kit-tool .kit-options{display:grid;gap:0 1px;margin:7px 0;grid-template-columns:repeat(5,minmax(0,1fr))}
 #kit-tool .kit-modes[hidden],#kit-tool .kit-options[hidden]{display:none}
 #kit-tool .kit-peers{grid-template-columns:repeat(auto-fit,minmax(min(98px,100%),1fr))}
+@media(max-width:440px){
+ #kit-tool .kit-peers:has(>button:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #kit-tool .kit-peers:has(>button:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 #kit-tool .kit-options{grid-template-columns:repeat(auto-fit,minmax(48px,1fr));grid-column:1/-1;margin:2px 0}
-#kit-tool :is(.kit-modes,.kit-peers,.kit-options) button{white-space:normal;min-width:0;line-height:1.4;min-height:42px;padding:4px 1px;font-size:12px;letter-spacing:0;border:1px solid var(--line);border-radius:2px;overflow-wrap:anywhere}
-#kit-tool .kit-modes button{color:var(--pine);font-weight:700;border:0;border-bottom:2px solid var(--line)}
-#kit-tool :is(.kit-modes,.kit-peers) button[aria-current=true]{border-color:var(--pine);color:var(--pine);background:var(--pine-soft);font-weight:700}
-#kit-tool .kit-options button{font-size:13px;color:var(--pine)}
+#kit-tool :is(.kit-modes,.kit-peers,.kit-options) button{white-space:normal;min-height:44px;padding:2px;overflow-wrap:anywhere}
+#kit-tool .kit-modes button{color:var(--pine);font-weight:650}
+#kit-tool .kit-options button{font-variant-numeric:tabular-nums}
 #kit-tool .kit-more{border-bottom:1px solid var(--line);margin:0}
 #kit-tool .kit-more summary{color:var(--pine);font-size:13px;padding:12px 0;cursor:pointer}
 #kit-tool .kit-clock{font-variant-numeric:tabular-nums;line-height:1.9}
@@ -1177,8 +1181,7 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 #kit-tool .kit-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,45%);align-items:center;font-size:13px;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
 #kit-tool .kit-wide{grid-template-columns:1fr;gap:3px}
 #kit-tool .kit-pair{display:flex;gap:3px}
-#kit-tool .kit-pair button{flex:1;border:1px solid var(--line);border-radius:2px;min-height:40px}
-#kit-tool .kit-pair [aria-pressed=true]{color:var(--pine);background:var(--pine-soft);border-color:var(--pine)}
+#kit-tool .kit-pair button{flex:1}
 #kit-tool input[aria-invalid=true]{border-color:#c7783e}
 #kit-tool .kit-answer{margin:14px 0 8px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere;display:block;font-size:14px;font-variant-numeric:tabular-nums}
 #kit-tool .kit-answer b{display:block;color:var(--pine);font-size:18px;margin-bottom:4px}
@@ -1301,14 +1304,14 @@ main input[type=search]:focus{outline:1px solid var(--pine);outline-offset:1px}
 #viewCalc .calc-tabs button{white-space:nowrap;flex:none;font-size:12.5px;padding:0 3px}
 #viewCalc .calc-tabs .calc-strip button{margin:0}
 #viewCalc .calc-tabs [aria-controls=kit-tool]{padding-left:9px;box-shadow:-6px 0 8px -8px var(--ink-soft)}
-#kit-tool .kit-filters button,#kit-tool .kit-modes button,#kit-tool .kit-peers button{background:none;border:0;border-radius:0;border-bottom:2px solid transparent}
-#kit-tool .kit-filters button[aria-pressed=true],#kit-tool .kit-modes button[aria-current],#kit-tool .kit-peers button[aria-current]{background:none;color:var(--pine);border-bottom-color:var(--pine)}
-#kit-tool .na-grid :is(input,select),#kit-tool .kit-field :is(input,select){border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+#kit-tool .kit-filters button{background:none;border:0;border-radius:0;border-bottom:2px solid transparent}
+#kit-tool .kit-filters button[aria-pressed=true]{background:none;color:var(--pine);border-bottom-color:var(--pine)}
+#kit-tool .na-grid :is(input,select),#kit-tool .kit-field :is(input,select){border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--surface)}
 #kit-tool :is(.na-grid,.kit-field) :is(input,select):focus{border-color:var(--pine)}
 #kit-tool :is(.na-grid,.kit-field) input[aria-invalid=true]{border-color:#c7783e}
 #kit-tool select option{background:var(--surface);color:var(--ink)}
 #kit-tool .na-grid label small{display:inline;font-size:11px;margin-left:4px}
-#kit-tool .na-grid label :is(select,input){height:39px;margin-top:0;font-size:16px;padding-left:2px}
+#kit-tool .na-grid label :is(select,input){height:39px;margin-top:0;font-size:16px}
 #kit-tool .na-grid label select{font-size:14px}
 #kit-tool :is(.na-grid,.kit-field) :is(input,select):focus{outline:0;box-shadow:inset 0 -1px var(--pine)}
 #kit-tool .kit-rx-section{background:transparent;border-bottom:1px solid var(--line);padding-left:0}
@@ -1317,7 +1320,6 @@ main input[type=search]:focus{outline:1px solid var(--pine);outline-offset:1px}
 #kit-tool .kit-line .kit-star{font-size:18px}
 #kit-tool .kit-rx-title strong{font-size:15px}
 #kit-tool .kit-peers{margin:6px 0}
-#kit-tool .kit-peers button{min-height:41px}
 header .header-actions .icon-btn{background:transparent;border:0;border-radius:0;color:var(--ink-soft)}
 header .header-actions .icon-btn:is(:focus-visible,:active){color:var(--pine);background:var(--pine-soft)}
 main .today-todo{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0 12px}
@@ -1333,7 +1335,6 @@ main .today-todo input[type=text]{background:transparent;border:0;border-bottom:
 #kit-tool .k-root .kit-rx-link{min-height:44px}
 #kit-tool .k-root .kit-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #kit-tool .k-root .kit-options button{font-size:12px;min-height:44px;padding:0 2px;white-space:normal}
-#kit-tool .k-root [data-gi][aria-pressed=true]{color:var(--pine);border-color:var(--pine);background:var(--pine-soft)}
 #kit-tool .k-track{display:grid;grid-template-columns:repeat(auto-fit,minmax(73px,1fr));gap:6px 10px;margin:3px 0 9px}
 #kit-tool .k-track b{grid-column:1/-1;font-size:13px;color:var(--ink)}
 #kit-tool .k-track span{white-space:nowrap;line-height:1.45;font-weight:600}
@@ -2537,7 +2538,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.95.0';
+const APP_VERSION = 'v2.95.1';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
