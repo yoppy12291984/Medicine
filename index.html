@@ -2390,7 +2390,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.90.0';
+const APP_VERSION = 'v2.90.1';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -7958,7 +7958,7 @@ function clinicalTools(){
 
  const drugs=['フェンタニル 50 μg/mL','プロポフォール 1%（10 mg/mL）','ミダゾラム 5 mg/mL'];
  const induction=[
-  ['フェンタニル','μg',50,5,'国内添文のバランス麻酔導入では1〜5 μg/kgを緩徐静注等。鎮痛薬。急速投与時の筋強直・呼吸抑制に注意。'],
+  ['フェンタニル','μg',50,5,'旧版で成人用と記した数値は小児欄の誤引用です。使用しないでください。成人の用量は添文の該当欄で確認。鎮痛薬。急速投与時の筋強直・呼吸抑制に注意。'],
   ['プロポフォール','mg',10,2.5,'国内添文の全身麻酔導入では0.5 mg/kg/10秒で就眠まで調節。循環抑制に注意。表示量を一括投与しない。'],
   ['ミダゾラム','mg',5,0.3,'国内添文の全身麻酔導入では0.15〜0.30 mg/kgを1分以上かけて緩徐静注。呼吸抑制・効果遷延に注意。']
  ];
