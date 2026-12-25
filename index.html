@@ -1070,6 +1070,35 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 @media(max-width:359px){
  #viewCalc .has-bands>.band-values.four button,#viewCalc #snap-fer button{font-size:11px}
 }
+/* Calc: tools share a screen, never their inputs. */
+#viewCalc [hidden]{display:none!important}
+#viewCalc .calc-tabs,#cg-tool .cg-sex{display:flex;gap:4px}
+#viewCalc .calc-tabs{margin:6px 0 10px}
+#viewCalc .calc-tabs button,#cg-tool button{border:1px solid var(--line);border-radius:2px;min-height:42px;color:var(--ink-soft);font:inherit;font-size:13px;background:transparent;cursor:pointer}
+#viewCalc .calc-tabs button,#cg-tool .cg-sex button{flex:1;padding:4px 2px}
+#viewCalc .calc-tabs button[aria-pressed=true],#cg-tool button[aria-pressed=true]{font-weight:650;color:var(--pine);background:var(--pine-soft);border-color:var(--pine)}
+#cg-tool{max-width:520px;margin:0 auto 24px}
+#cg-tool .calc-heading{justify-content:space-between}
+#cg-tool .calc-heading button{padding:4px 12px}
+#cg-tool .cg-row{display:grid;grid-template-columns:minmax(100px,40%) 1fr;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+#cg-tool .cg-row small{font-size:12px;color:var(--ink-soft)}
+#cg-tool input{min-width:0;width:100%;box-sizing:border-box;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:8px 12px;min-height:44px;font-size:16px;font-variant-numeric:tabular-nums;scroll-margin-top:calc(var(--calc-top) + 12px)}
+#cg-tool input[aria-invalid=true]{border-color:var(--rust,#c57347)}
+#cg-tool .cg-answer{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:10px 0;border-bottom:2px solid var(--pine);font-size:14px}
+#cg-tool output{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--pine)}
+#cg-tool #cg-detail{min-height:20px;margin-top:6px;font-size:13px;overflow-wrap:anywhere}
+#cg-tool .hint{font-size:12.5px;margin:6px 0;line-height:1.6}
+#viewCalc .snap-line .snap-unknown{color:var(--ink-soft);background-color:transparent;font-size:11.5px}
+#viewCalc .snap-line .snap-unknown[aria-pressed=true]{color:var(--ink);background-color:var(--line);box-shadow:inset 0 -2px var(--ink-soft)}
+#viewCalc #snap-fer{grid-template-columns:1fr 48px;padding-top:0}
+#viewCalc #snap-fer>div{grid-row:2;grid-column:1/-1}
+#viewCalc #snap-fer .snap-unknown{grid-row:1;grid-column:2}
+#viewCalc .has-bands>.band-status{grid-auto-columns:minmax(40px,auto)}
+#viewCalc .has-bands>.band-status button{min-width:40px}
+@media(min-width:360px){
+ #viewCalc .has-bands:not(:has(.band-values.four)){grid-template-columns:minmax(72px,21%) minmax(0,1fr) 128px}
+ #viewCalc .has-bands:not(:has(.band-values.four)) .band-status{grid-template-columns:40px 48px 40px}
+}
 #viewCalc .lab-brief{padding:6px 0}
 #viewCalc .lab-brief h3{font-size:16px;margin:2px 0 4px}
 #viewCalc .lab-brief p{font-size:13.5px;margin:4px 0 8px}
@@ -2327,7 +2356,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.88.0';
+const APP_VERSION = 'v2.89.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -7070,7 +7099,7 @@ function labExercise(picks,labels,refresh,record,selected){
   ]:[])
  ];
  const tagFor=k=>k==='bp'?'血圧低下':defs.find(x=>x[0]===k)?.[5];
- snap.innerHTML='<p class="hint">表示単位でタップ・再タップで解除。実測値を優先。</p>';
+ snap.innerHTML='<p class="hint">再タップで解除。実測値を優先。不明は判定から除外。</p>';
  for(const row of layouts){
   if(typeof row==='string'){const h=document.createElement('h4');h.className='snap-group';h.textContent=row;snap.append(h);continue}
   const [key,title,basic,rowUnit]=row;
@@ -7106,7 +7135,7 @@ function labExercise(picks,labels,refresh,record,selected){
       if(remove)labFlags.delete(key);else labFlags.set(key,i===0);
       refresh();return
      }
-     if(range&&prior<basic.length)labFlags.set(key,prior===0);
+     if(range&&prior>=0&&prior<basic.length)labFlags.set(key,prior===0);
      if(remove)labFlags.delete(key)
     }
     if(remove)bands.delete(key);else bands.set(key,i);
@@ -7114,6 +7143,19 @@ function labExercise(picks,labels,refresh,record,selected){
    };
    (range?values:controls).append(btn);return btn
   });
+  // Keep unknown distinct from a negative finding and from an untouched row.
+  const unknown=document.createElement('button');
+  unknown.type='button';unknown.className='snap-unknown';unknown.textContent='不明';
+  unknown.setAttribute('aria-label',title+(key.endsWith('Trend')?'の推移':'')+' 不明');
+  unknown.onclick=()=>{
+   const tag=tagFor(key);
+   if(tag)selected.delete(tag);
+   if(key==='ast'||key==='alt')selected.delete('AST・ALT上昇');
+   labFlags.delete(key);
+   if(bands.get(key)===-1)bands.delete(key);else bands.set(key,-1);
+   refresh()
+  };
+  (key==='fer'&&simple?el:controls).append(unknown);
   if(key==='dd'){
    const mode=document.createElement('div');mode.className='dd-mode';mode.id='snap-dd-unit';
    mode.innerHTML='<span></span>';
@@ -7128,7 +7170,7 @@ function labExercise(picks,labels,refresh,record,selected){
    el.append(mode)
   }
   if(key==='cx'&&simple)snap.append(extra);else if(key==='isg'&&!extra.parentNode)snap.append(extra);
-  (extra.parentNode?extra:snap).append(el);choices.set(key,{title,options,el,unit,buttons,ranges,offset:basic.length})
+  (extra.parentNode?extra:snap).append(el);choices.set(key,{title,options,el,unit,buttons,unknown,ranges,offset:basic.length})
  }
  snap.insertAdjacentHTML('beforeend','<p class="hint">Dダイマーの範囲は報告値のまま記録。FEUとDDUを換算しません。高低は検査票で確認。TGは食事の影響も確認してください。</p>');
  function switchMode(tap){
@@ -7142,12 +7184,14 @@ function labExercise(picks,labels,refresh,record,selected){
   const scheme=$('lab-dd-kind').selectedIndex,mode=$('snap-dd-unit');
   mode.firstElementChild.textContent=scheme?'報告系・換算なし':'報告系は任意';
   mode.querySelectorAll('button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(scheme===i+1)));
-  for(const [key,{el,buttons,offset}] of choices){
+  for(const [key,{el,buttons,offset,unknown}] of choices){
    const trend=key.endsWith('Trend'),id=trend?key.slice(0,-5):key;
    const current=$('lab-'+id),hasNumber=!!current?.value.trim()&&(!trend||!!$('lab-'+id+'-prev').value.trim());
    const tag=tagFor(key);
    if(hasNumber)bands.delete(key);
    const index=bands.get(key)??(tag&&use.has(tag)?0:-1);
+   unknown.disabled=hasNumber;
+   unknown.setAttribute('aria-pressed',String(bands.get(key)===-1));
    const annotate=canAnnotate(key)&&index>=offset;
    if(!annotate)labFlags.delete(key);
    el.querySelector('small:last-child').textContent=hasNumber?'数値を使用':annotate?(key==='pt'?'延長も選択可':'高低も選択可'):'';
@@ -7163,6 +7207,10 @@ function labExercise(picks,labels,refresh,record,selected){
  function classify(use,data,summary,locked){
   for(const [key,i] of bands){
    const {title,options,unit,ranges,offset}=choices.get(key),tag=tagFor(key);
+   if(i===-1){
+    if(tag){locked.add(tag);use.delete(tag)}
+    continue
+   }
    const picked=ranges[i-offset];
    const result=picked?assessBand(key,picked):{flag:i===0||key==='fer'&&i>=2};
    const positive=result.flag;
@@ -7754,7 +7802,12 @@ function labExercise(picks,labels,refresh,record,selected){
    locked.add('AST・ALT上昇');use.delete('AST・ALT上昇');
    if(data.ast?.flag||data.alt?.flag)use.add('AST・ALT上昇')
   }
-  if(!summary.length&&(!use.size||!patternQuestion))return {locked,shown:false};
+  const unknowns=[...bands].filter(([,i])=>i===-1).map(([key])=>choices.get(key).title+(key.endsWith('Trend')?'の推移':''));
+  const unknownNote=unknowns.length?'<p class="lab-note lab-unknown"><b>不明（判定外）</b>　'+esc(unknowns.join('、'))+'</p>':'';
+  if(!summary.length&&(!use.size||!patternQuestion)){
+   report.innerHTML=unknownNote;
+   return {locked,shown:!!unknownNote}
+  }
   const {fer:f,crp:c,ldh:l,plt:p}=data;
   const high=use.has('フェリチン高値'),crp=use.has('CRP高値'),cx=use.has('CXCL9高値'),blocked=use.has('IL-6受容体阻害中');
   const counts=p?.flag||data.hb?.flag||data.wbc?.flag||use.has('血球減少傾向'),fever=use.has('持続熱');
@@ -7776,7 +7829,7 @@ function labExercise(picks,labels,refresh,record,selected){
   if(ranges.length)html+='<div class="snap-ranges" role="group" aria-label="選んだ範囲">'+ranges.map(x=>'<span><b>'+esc(x.n)+'</b> '+esc(x.label)+'</span>').join('')+'</div>';
   const missing=Object.values(data).filter(x=>x.uncertain);
   if(missing.length)html+='<p class="lab-note"><b>数値判定を保留</b>　'+missing.map(x=>x.n+'（'+x.uncertain+(x.tag&&use.has(x.tag)?'・手動所見を使用':'')+(x.n==='Dダイマー'&&!$('lab-dd-kind').selectedIndex?'・報告系未指定':'')+'）').join('、')+'</p>';
-  html+=patternPanel(use,data,concern);
+  html+=unknownNote+patternPanel(use,data,concern);
   if(patternQuestion)html+='<details class="lab-breakdown"><summary>入力した検査と解釈</summary>';
   if(summary.length)html+='<h3>検査ごとの根拠</h3><div class="mb-first">'+lead.join('')+'</div><div class="lab-measure">'+summary.join('')+'</div>';
   const why=(title,body,...links)=>{html+='<div class="lab-why"><strong>'+title+'</strong><p>'+body+'</p>'+cite(...links)+'</div>'};
@@ -7825,14 +7878,99 @@ const infectionHistory=[
  ['背景・画像・病理',['結核患者との接触','寝汗・体重減少','肺の空洞影','粟粒影','組織壊死','壊死性肉芽腫','HLHを疑う']],
  ['いまの採血時点',['治療介入後','多臓器障害を伴う時期']]
 ];
+function mountCalcTools(host){
+ host.innerHTML=`
+  <div class="calc-tabs" role="group" aria-label="計算ツール">
+   <button type="button" aria-controls="cyto-tool" aria-pressed="true">サイトカイン</button>
+   <button type="button" aria-controls="cg-tool" aria-pressed="false">Ccr 計算</button>
+  </div>
+  <div id="cyto-tool"></div>
+  <div id="cg-tool" hidden>
+   <div class="calc-heading"><h2>Cockcroft–Gault 式</h2><button id="cg-clear" type="button">クリア</button></div>
+   <p class="hint">成人の推算クレアチニンクリアランス。血清Crが安定している時に使用します。</p>
+   <div class="cg-row"><span id="cg-sex-label">性別</span><div class="cg-sex" role="group" aria-labelledby="cg-sex-label">
+    <button type="button" value="male" aria-pressed="false">男性</button><button type="button" value="female" aria-pressed="false">女性</button>
+   </div></div>
+   <label class="cg-row"><span>年齢 <small>歳</small></span><input id="cg-age" type="text" inputmode="numeric" autocomplete="off" placeholder="歳" enterkeyhint="next"></label>
+   <label class="cg-row"><span>体重 <small>kg</small></span><input id="cg-kg" type="text" inputmode="decimal" autocomplete="off" placeholder="計算に使う体重" enterkeyhint="next"></label>
+   <label class="cg-row"><span>血清Cr <small>mg/dL</small></span><input id="cg-cr" type="text" inputmode="decimal" autocomplete="off" placeholder="血清クレアチニン" enterkeyhint="done"></label>
+   <div aria-live="polite" aria-atomic="true">
+    <div class="cg-answer"><b>推算Ccr</b><span><output id="cg-result" for="cg-age cg-kg cg-cr">—</output> mL/min</span></div>
+    <p id="cg-detail"></p>
+   </div>
+   <p class="hint">体重・Crの自動補正なし。AKIなどでCrが変動中は推算が不正確です。極端な体格や筋肉量では体重の選択と結果の解釈に注意してください。</p>
+   <details class="calc-guide"><summary>計算式と注意点</summary>
+    <p>（140 − 年齢）× 体重（kg）÷（72 × 血清Cr（mg/dL））。女性はさらに0.85倍。表示は小数第1位まで。</p>
+    <p>体表面積補正のない推算Ccrです。薬剤ごとに電子添文で腎機能の指標・単位と体重の扱いを確認してください。</p>
+    <a href="https://www.fda.gov/media/71114/download#page=14" target="_blank" rel="noopener noreferrer">FDA 計算式 ↗</a>
+    <a href="https://www.sps.nhs.uk/articles/calculating-kidney-function/" target="_blank" rel="noopener noreferrer">NHS SPS 推算の限界 ↗</a>
+   </details>
+   <p class="hint">入力内容は保存・同期されません。Calcを離れると消えます。</p>
+  </div>`;
+ const tabs=host.querySelectorAll('.calc-tabs button');
+ for(const tab of tabs)tab.onclick=()=>{
+  for(const t of tabs){
+   $(t.getAttribute('aria-controls')).hidden=t!==tab;
+   t.setAttribute('aria-pressed',String(t===tab))
+  }
+  window.scrollTo(0,0)
+ };
+ const sexButtons=host.querySelectorAll('.cg-sex button');
+ const fields=['cg-age','cg-kg','cg-cr'].map(id=>$(id));
+ const result=$('cg-result'),detail=$('cg-detail');
+ let sex='';
+ function update(){
+  result.textContent='—';
+  let problem='';
+  const [age,kg,cr]=fields.map((input,i)=>{
+   input.removeAttribute('aria-invalid');
+   const raw=input.value.normalize('NFKC').trim();
+   if(!raw)return null;
+   const valid=i===0?/^\d+$/.test(raw):/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw);
+   const n=Number(raw);
+   if(!valid||!Number.isFinite(n)||n<=0||i===0&&(n<18||n>=140)){
+    input.setAttribute('aria-invalid','true');
+    problem||=['年齢は成人の満年齢を整数で入力してください。','体重は正の数値をkgで入力してください。','血清Crは正の数値をmg/dLで入力してください。'][i];
+    return null
+   }
+   return n
+  });
+  if(problem||!sex||age===null||kg===null||cr===null){
+   detail.textContent=problem||'性別・年齢・体重・血清Crを入力すると自動計算します。';return
+  }
+  const female=sex==='female';
+  const ccr=(140-age)*kg/(72*cr)*(female?0.85:1);
+  if(!Number.isFinite(ccr)||ccr<=0||ccr>=1000){
+   detail.textContent='入力値と単位を確認してください。表示範囲は1,000 mL/min未満です。';return
+  }
+  result.textContent=ccr<0.1?'<0.1':ccr.toFixed(1);
+  detail.textContent='(140 − '+age+') × '+kg+' ÷ (72 × '+cr+')'+(female?' × 0.85':'')
+ }
+ function setSex(value){
+  sex=value;
+  sexButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.value===sex)));update()
+ }
+ sexButtons.forEach(b=>b.onclick=()=>setSex(b.value));
+ fields.forEach((input,i)=>{
+  input.oninput=update;
+  input.onkeydown=e=>{
+   if(e.key!=='Enter'||e.isComposing)return;
+   e.preventDefault();if(fields[i+1])fields[i+1].focus();else input.blur()
+  }
+ });
+ $('cg-clear').onclick=()=>{fields.forEach(input=>input.value='');setSex('')};
+ update()
+}
 function mountCalc(){
  if(activeTab!=='calc')return;
- const host=$('viewCalc');
+ const root=$('viewCalc');
+ if(!root.querySelector('#cg-tool'))mountCalcTools(root);
+ const host=$('cyto-tool');
  const entry=groups().map(g=>g.active).find(({book:m})=>m.tags.includes('findings:v1')&&
   ['CRP高値','フェリチン高値','CXCL9高値'].every(label=>m.tags.some(t=>t.startsWith('所見:')&&t.endsWith('/'+label)))&&
   m.quick.some(q=>q.tags.includes('PAMP')&&q.tags.includes('DAMP')));
  const key=entry?entry.id+'@'+entry.book.pdfSha256:'';
- if(entry&&host.dataset.edition===key&&host.querySelector('.mb-find'))return;
+ if(host.dataset.edition===key&&host.firstChild)return;
  host.replaceChildren();host.dataset.edition=key;
  if(entry&&findings(entry,-1,host))return;
  host.innerHTML='<h2>サイトカイン推論</h2><p class="hint" role="status">対応する教材がまだ見つかりません。オンラインで本棚を同期すると、ここから直接入力できます。</p>';
