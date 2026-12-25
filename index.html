@@ -1267,6 +1267,7 @@ body:has(#mb-viewer[open]){overflow:hidden}
 #kit-tool .na-rates span:nth-child(-n+3){color:var(--pine);font-weight:600}
 /* The bar height is measured by ResizeObserver including the device inset. */
 .primary-nav{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+@media(max-width:767px){.primary-nav{padding-bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 8px))}}
 .primary-nav button{box-sizing:border-box;gap:2px;padding:5px 0 3px;line-height:15px}
 .primary-nav button span{display:block;overflow:visible;line-height:15px}
 .primary-nav button svg{width:23px;height:23px}
@@ -2521,7 +2522,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.94.0';
+const APP_VERSION = 'v2.94.1';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
