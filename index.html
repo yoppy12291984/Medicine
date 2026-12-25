@@ -144,6 +144,9 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px 90px;overflow-x:hidden}
 .tt-item:last-of-type{border-bottom:none}
 .tt-item input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:var(--pine);cursor:pointer}
 .tt-item .tt-text{flex:1;font-size:14px;line-height:1.35;letter-spacing:.01em}
+.tt-item .tt-text{min-width:0;overflow-wrap:anywhere}
+.tt-item .tt-carry{font-size:11px;font-weight:550;color:var(--pine);white-space:nowrap}
+.tt-item.done .tt-carry{color:var(--ink-soft)}
 .tt-item.done .tt-text{text-decoration:line-through;color:var(--ink-soft)}
 .tt-item .tt-del{background:none;border:none;color:var(--ink-soft);font-size:16px;cursor:pointer;padding:4px 6px;flex-shrink:0;opacity:.85}
 .tt-item .tt-del:hover{opacity:1}
@@ -2577,7 +2580,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.96.0';
+const APP_VERSION = 'v2.96.1';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -3503,8 +3506,38 @@ function togglePlanDone(id){
 }
 /* ---------- 今日のやりたいこと(デイリーToDo) ---------- */
 let todoDate = todayStr();
+// Show overdue items without copying records or rewriting dates on each device.
+let todoLocalDay=todoDate;
+function refreshTodoDay(){
+  const day=todayStr();
+  if(day===todoLocalDay)return false;
+  if(todoDate===todoLocalDay)todoDate=day;
+  todoLocalDay=day;
+  return true;
+}
+function checkTodoDay(){
+  if(!document.hidden&&refreshTodoDay())renderTodos();
+}
+function validTodoDay(value){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const d=new Date(value+'T00:00:00Z');
+  return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
+}
 function liveTodos(){ return (state.todos||[]).filter(t=>!t.deleted); }
-function todosOf(date){ return liveTodos().filter(t=>t.date===date).sort((a,b)=>(a.createdAt||'')<(b.createdAt||'')?-1:1); }
+function todosOf(date){
+  const today=todayStr(),current=date===today;
+  const start=new Date(today+'T00:00:00'),end=new Date(start);
+  end.setDate(end.getDate()+1);
+  return liveTodos().filter(t=>{
+    if(t.date===date)return true;
+    if(!current||!validTodoDay(t.date)||t.date>=today)return false;
+    if(!t.done)return true;
+    // Keep today's check mark reversible until midnight, including after a reload.
+    const completed=Date.parse(t.updatedAt);
+    return completed>=start&&completed<end;
+  }).sort((a,b)=>Number(a.date!==date)-Number(b.date!==date)||
+     a.date.localeCompare(b.date)||String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+}
 function fmtTodoDate(d){
   const dt=new Date(d+'T00:00:00');
   const wd=['日','月','火','水','木','金','土'][dt.getDay()];
@@ -3518,11 +3551,13 @@ function fmtTodoDate(d){
   return `${dt.getMonth()+1}/${dt.getDate()}(${wd})${rel?' '+rel:''}`;
 }
 function renderTodos(){
+  refreshTodoDay();
   const list=todosOf(todoDate);
   const rowsHtml = list.length ? list.map(t=>`
     <div class="tt-item ${t.done?'done':''}">
       <input type="checkbox" ${t.done?'checked':''} onclick="toggleTodo('${jsAttr(t.id)}')">
       <span class="tt-text">${esc(t.text)}</span>
+      ${t.date!==todoDate?'<span class="tt-carry">'+t.date.slice(5).replace('-','/')+' 持越</span>':''}
       <button class="tt-del" onclick="deleteTodo('${jsAttr(t.id)}')" title="削除">🗑</button>
     </div>`).join('') : '<div class="tt-empty">この日のやることはまだありません。下に入力してEnter。</div>';
   const lbl=$('todoDateLabel'); if(lbl) lbl.textContent=fmtTodoDate(todoDate);
@@ -3532,12 +3567,14 @@ function renderTodos(){
   const hostW=$('todoListW'); if(hostW) hostW.innerHTML=rowsHtml;
 }
 function addTodo(){
+  refreshTodoDay();
   const el=$('todoInput'); if(!el) return;
   const text=el.value.trim(); if(!text) return;
   state.todos.push({id:uid(), date:todoDate, text, done:false, createdAt:now(), updatedAt:now(), deleted:false});
   el.value=''; saveState(); renderTodos();
 }
 function addTodoW(){
+  refreshTodoDay();
   const el=$('todoInputW'); if(!el) return;
   const text=el.value.trim(); if(!text) return;
   state.todos.push({id:uid(), date:todoDate, text, done:false, createdAt:now(), updatedAt:now(), deleted:false});
@@ -3562,7 +3599,8 @@ function removeTodoRoutine(text){
 }
 // ルーチンを今日(todoDate)のやることに追加
 function applyRoutine(text){
-  if((state.todos||[]).some(t=>!t.deleted && t.date===todoDate && t.text===text)) { toast('すでにあります'); return; }
+  refreshTodoDay();
+  if(todosOf(todoDate).some(t=>t.text===text&&(t.date===todoDate||!t.done))) { toast('すでにあります'); return; }
   state.todos.push({id:uid(), date:todoDate, text, done:false, createdAt:now(), updatedAt:now(), deleted:false});
   saveState(); renderTodos(); renderRoutineModal(); toast('追加しました');
 }
@@ -3617,6 +3655,7 @@ function restoreTodo(id){
   toast('戻しました');
 }
 function todoDateMove(n){
+  refreshTodoDay();
   let base=/^\d{4}-\d{2}-\d{2}$/.test(todoDate)?todoDate:todayStr();
   const d=new Date(base+'T00:00:00'); d.setDate(d.getDate()+n);
   todoDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -10526,13 +10565,16 @@ installMobileInputLayout();
 // 起動時に他端末の変更を取り込む
 autoPull();
 // 画面に戻ってきたとき(別端末で編集した後など)に取り込む
+document.addEventListener('visibilitychange',checkTodoDay);
+window.addEventListener('focus',checkTodoDay);
+window.addEventListener('pageshow',checkTodoDay);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) autoPull(); });
 window.addEventListener('focus', autoPull);
 window.addEventListener('online',()=>{_retryAt=0;_retryCount=0;autoPull();});
 window.addEventListener('offline',updateSyncStatus);
 window.addEventListener('pageshow',autoPull);
 document.addEventListener('focusout',()=>setTimeout(flushSyncRender,0));
-setInterval(()=>{flushSyncRender();if(_retryAt)updateSyncStatus();},1000);
+setInterval(()=>{checkTodoDay();flushSyncRender();if(_retryAt)updateSyncStatus();},1000);
 // 定期的に取り込む
 setInterval(autoPull, AUTO_PULL_INTERVAL);
 // 離脱時の未送信内容は端末に保持し、次回の認証済み同期で送信する。
