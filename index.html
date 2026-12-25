@@ -687,6 +687,7 @@ header .header-actions .icon-btn{width:44px;height:44px;padding:0;border-radius:
 .learning-filter button[aria-pressed=true]{border-color:var(--nav-accent);box-shadow:inset 0 -2px var(--nav-accent);font-weight:700}
 .primary-nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;gap:0;z-index:55;padding:6px max(4px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--paper)}
 .primary-nav button{flex:1;max-width:180px;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:var(--ink-soft);font:500 11px/1.2 system-ui,sans-serif}
+.primary-nav button{padding-inline:0;white-space:nowrap}
 .primary-nav svg{width:22px;height:22px;display:block}
 .primary-nav button.active{color:var(--nav-accent)}
 .primary-nav button:focus-visible,.workspace-row button:focus-visible{outline:2px solid var(--nav-accent);outline-offset:-3px}
@@ -717,7 +718,7 @@ html.mobile-input-open .record-editor,html.mobile-input-open #stickyCaptureOverl
 #stickyCaptureOverlay .modal-actions button{min-height:48px;min-width:100px}
 #stickyDiscardConfirm{padding:12px;border:1px solid var(--amber);border-radius:6px;margin-top:12px}
 @media(max-width:700px){header{grid-template-columns:minmax(74px,1fr) auto;gap:4px;padding:8px}header .header-actions{grid-column:2;grid-row:1;gap:4px}header .sync-status{grid-column:1/-1;grid-row:2}.workspace-tabs{padding:0 8px}}
-@media(max-width:355px){header{grid-template-columns:1fr auto}header .app-title{grid-column:1;grid-row:1}header .sync-status{grid-column:2;grid-row:1}header .header-actions{grid-column:1/-1;grid-row:2;justify-content:flex-end;gap:8px}.primary-nav button{font-size:10.5px}}
+@media(max-width:355px){header{grid-template-columns:1fr auto}header .app-title{grid-column:1;grid-row:1}header .sync-status{grid-column:2;grid-row:1}header .header-actions{grid-column:1/-1;grid-row:2;justify-content:flex-end;gap:8px}.primary-nav button{font-size:10px}}
 @media(max-width:700px){.primary-nav{padding-bottom:max(30px,calc(env(safe-area-inset-bottom) + 12px))}}
 /* Learning: short lists at the entrance; metadata and content live in details. */
 .learning-short-list{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:10px 0 18px;background:var(--surface)}
@@ -1099,7 +1100,7 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
  #viewCalc .has-bands:not(:has(.band-values.four)){grid-template-columns:minmax(72px,21%) minmax(0,1fr) 128px}
  #viewCalc .has-bands:not(:has(.band-values.four)) .band-status{grid-template-columns:40px 48px 40px}
 }
-/* Quick / Calc */
+/* Calc */
 #viewCalc .calc-tabs{gap:16px;border-bottom:1px solid var(--line);margin:2px 0 10px}
 #viewCalc .calc-tabs button{flex:0 auto;display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:0;min-height:44px;padding:0 4px;border-bottom:2px solid transparent;font-weight:550;font-size:13px}
 #viewCalc .calc-tabs button[aria-pressed=true]{background:transparent;border-color:var(--pine);color:var(--pine)}
@@ -2425,7 +2426,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.92.0';
+const APP_VERSION = 'v2.93.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -2979,14 +2980,15 @@ function renderViewPreferences(){
 const MED_NAV_GROUPS=[
   {id:'clinical',label:'Clinical',tabs:['ward','plans','quickmemo','memo'],icon:'clinical'},
   {id:'library',label:'Archive',tabs:['cases','gallery','study','img','safety'],icon:'archive'},
-  {id:'quick',label:'Quick',tabs:['quick','calc','tx','ddx'],icon:'search'},
+  {id:'calc',label:'Calc',tabs:['calc'],icon:'calculator'},
+  {id:'quick',label:'Quick',tabs:['quick','tx','ddx'],icon:'search'},
   {id:'books',label:'Books',tabs:['books'],icon:'library'},
   {id:'learning',label:'Learning',tabs:['learning','notes','papers','studyplan'],icon:'learning'}
 ];
 const MED_IMAGE_TABS=['gallery','study','img'];
 const medNavMemory={};
 function medIcon(name){
-  const paths={archive:'<path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/>',clinical:'<path d="M3 10h18v10H3zM7 10V5h10v5M10 5V2h4v3M8 14h8M12 10v8"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',library:'<path d="M4 3h4v18H4zM11 3h4v18h-4zM18 4l3 16M4 7h4M11 7h4"/>',learning:'<path d="m2 8 10-5 10 5-10 5zM6 10v7q6 5 12 0v-7M22 8v9"/>',memo:'<path d="M5 3h14v18H5zM9 7h6M9 11h6M9 15h4"/>',sticky:'<path d="M4 3h16v12l-5 6H4zM15 21v-6h5M8 8h8M12 5v6"/>',import:'<path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/>',settings:'<path d="m10 3-.7 2.2-2 .9-2.1-.6-2 3.4 1.5 1.7v2.8l-1.5 1.7 2 3.4 2.1-.6 2 .9L10 22h4l.7-2.2 2-.9 2.1.6 2-3.4-1.5-1.7v-2.8l1.5-1.7-2-3.4-2.1.6-2-.9L14 3z"/><circle cx="12" cy="12.5" r="3"/>'};
+  const paths={calculator:'<rect x="5" y="2.5" width="14" height="19" rx="1.5"/><path d="M8 6h8M8 10.5h.5m3.25 0h.5m3.25 0h.5M8 14h.5m3.25 0h.5m3.25 0h.5M8 17.5h.5m3.25 0h.5m3.25 0h.5"/>',archive:'<path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/>',clinical:'<path d="M3 10h18v10H3zM7 10V5h10v5M10 5V2h4v3M8 14h8M12 10v8"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',library:'<path d="M4 3h4v18H4zM11 3h4v18h-4zM18 4l3 16M4 7h4M11 7h4"/>',learning:'<path d="m2 8 10-5 10 5-10 5zM6 10v7q6 5 12 0v-7M22 8v9"/>',memo:'<path d="M5 3h14v18H5zM9 7h6M9 11h6M9 15h4"/>',sticky:'<path d="M4 3h16v12l-5 6H4zM15 21v-6h5M8 8h8M12 5v6"/>',import:'<path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/>',settings:'<path d="m10 3-.7 2.2-2 .9-2.1-.6-2 3.4 1.5 1.7v2.8l-1.5 1.7 2 3.4 2.1-.6 2 .9L10 22h4l.7-2.2 2-.9 2.1.6 2-3.4-1.5-1.7v-2.8l1.5-1.7-2-3.4-2.1.6-2-.9L14 3z"/><circle cx="12" cy="12.5" r="3"/>'};
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.memo}</svg>`;
 }
 function medGroupFor(tab){return MED_NAV_GROUPS.find(g=>g.tabs.includes(tab))?.id||'clinical';}
@@ -3057,7 +3059,7 @@ function renderMedNavigation(){
   }
   const tabs=medGroupTabs(group);let imageAdded=false;
   top.hidden=tabs.length<2;
-  if(group==='books'){top.innerHTML='';return;}
+  if(group==='books'||group==='calc'){top.innerHTML='';return;}
   const button=(t)=>`<button type="button" data-nav-tab="${t}" class="${activeTab===t?'active':''}" aria-current="${activeTab===t?'page':'false'}" onclick="switchTab('${t}');window.scrollTo(0,0)">${esc(tabLabel(t))}</button>`;
   const first=tabs.map(t=>{
     if(group==='library'&&MED_IMAGE_TABS.includes(t)){
@@ -3069,7 +3071,7 @@ function renderMedNavigation(){
   top.innerHTML=`<div class="workspace-row">${first}</div>`+(group==='library'&&MED_IMAGE_TABS.includes(activeTab)?`<div class="workspace-row image-row">${tabs.filter(t=>MED_IMAGE_TABS.includes(t)).map(button).join('')}</div>`:'');
   if(group==='quick'&&tabs.includes('quick')){
     top.hidden=false;
-    top.innerHTML='<div class="workspace-row quick-tabs">'+`<button data-nav-tab="quick" class="${activeTab==='quick'&&!quickDomain?'active':''}" onclick="switchTab('quick');window.scrollTo(0,0)">Search</button>`+(tabs.includes('calc')?button('calc'):'')+(tabs.includes('tx')?button('tx'):'')+['er','icu'].map(d=>`<button data-quick-domain="${d}" class="${activeTab==='quick'&&quickDomain===d?'active':''}" onclick="switchTab('quick','${d}')">${d.toUpperCase()}</button>`).join('')+(tabs.includes('ddx')?button('ddx'):'')+'</div>';
+    top.innerHTML='<div class="workspace-row quick-tabs">'+`<button data-nav-tab="quick" class="${activeTab==='quick'&&!quickDomain?'active':''}" onclick="switchTab('quick');window.scrollTo(0,0)">Search</button>`+(tabs.includes('tx')?button('tx'):'')+['er','icu'].map(d=>`<button data-quick-domain="${d}" class="${activeTab==='quick'&&quickDomain===d?'active':''}" onclick="switchTab('quick','${d}')">${d.toUpperCase()}</button>`).join('')+(tabs.includes('ddx')?button('ddx'):'')+'</div>';
   }
   for(const row of top.querySelectorAll('.workspace-row')){const current=row.querySelector('.active');if(current)row.scrollLeft=Math.max(0,current.offsetLeft-row.clientWidth/2+current.offsetWidth/2);}
 }
@@ -9509,7 +9511,7 @@ Books.init();
 function installMedicineSwipe(){
  let gesture=null;
  const current=()=>activeTab==='learning'?medLearningCurrent():activeTab==='quick'&&quickDomain?'quick:'+quickDomain:activeTab;
- const visibleTabs=()=>{if(medGroupFor(activeTab)==='learning')return medLearningTabs();const tabs=medGroupTabs(medGroupFor(activeTab));return medGroupFor(activeTab)==='quick'&&tabs.includes('quick')?['quick',...(tabs.includes('calc')?['calc']:[]),...(tabs.includes('tx')?['tx']:[]),'quick:er','quick:icu',...(tabs.includes('ddx')?['ddx']:[])]:tabs;};
+ const visibleTabs=()=>{if(medGroupFor(activeTab)==='learning')return medLearningTabs();const tabs=medGroupTabs(medGroupFor(activeTab));return medGroupFor(activeTab)==='quick'&&tabs.includes('quick')?['quick',...(tabs.includes('tx')?['tx']:[]),'quick:er','quick:icu',...(tabs.includes('ddx')?['ddx']:[])]:tabs;};
  function blocked(target){
   if(document.querySelector('dialog[open],.overlay.open')||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return true;
   if(!target.closest('#viewWard,#viewPlans,#viewCases,#viewNotes,#viewTx,#viewDdx,#viewPapers,#viewGallery,#viewStudy,#viewImg,#viewSafety,#viewMemo,#viewQuickmemo,#viewLearning,#viewQuick,#viewQuickDomain,#viewCalc'))return true;
