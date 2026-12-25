@@ -986,8 +986,22 @@ html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip
 .mb-lab .snap-line{display:grid;grid-template-columns:minmax(87px,31%) 1fr;gap:5px;align-items:center;border-bottom:1px solid var(--line);padding-block:5px;font-size:13px}
 .mb-lab .snap-line small{display:block;color:var(--muted);font-weight:400}
 .mb-lab .snap-line>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
-.mb-lab #snap-fer>div,.mb-lab #snap-dd>div{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
-.mb-lab .snap-line select{grid-column:1/-1}
+.mb-lab #snap-fer>div{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mb-lab .snap-ranges{display:flex;gap:3px 12px;flex-wrap:wrap;margin:6px 0;font-size:13px;line-height:1.65}
+.mb-lab .snap-ranges b{color:var(--pine)}
+.mb-lab .snap-line.has-bands{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding-block:8px}
+.mb-lab .has-bands>span{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.mb-lab .has-bands>span small{display:inline-block;margin-left:5px;font-size:12px}
+.mb-lab .has-bands>span small:last-child:not(:empty){display:block;margin:1px 0;color:var(--pine)}
+.mb-lab .has-bands>.band-status{grid-auto-columns:auto}
+.mb-lab .has-bands>.band-status button,.mb-lab .dd-mode button{min-width:48px;font-size:13px;padding:4px 8px}
+.mb-lab .has-bands>.band-values{grid-column:1/-1;grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mb-lab .has-bands>.band-values.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mb-lab .band-values button{font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mb-lab .has-bands>.dd-mode{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;color:var(--ink-soft)}
+.mb-lab .dd-mode button{min-width:64px}
+@media(max-width:450px){.mb-lab .has-bands>.band-values.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:359px){.mb-lab .has-bands>.band-status button{padding-inline:4px;min-width:44px}.mb-lab .band-values button{font-size:13px}}
 .mb-lab [hidden]{display:none!important}
 .mb-lab .snap-group{color:var(--pine);margin:14px 0 2px;font-size:14px;letter-spacing:.03em}
 .mb-lab .snap-read{border-top:1px solid var(--line);padding:9px 0;font-size:14px;line-height:1.65}
@@ -2251,7 +2265,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.86.0';
+const APP_VERSION = 'v2.87.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -6909,7 +6923,7 @@ function labExercise(picks,labels,refresh,record,selected){
  defs.slice(0,4).map(labRow).join('')+
  '<details id="lab-settings"><summary>単位と基準値を変更</summary><div class="lab-set">'+defs.filter(d=>d[2].length>1).map(([k,n,u])=>'<label>'+n+'の単位<select id="lab-unit-'+k+'">'+u.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></label>').join('')+
  '</div><p class="hint">単位変更時は入力済みの値も換算します。空欄は下記の比較値を使用。施設値があれば優先します。</p><div class="lab-set">'+defs.filter(d=>!['dd','cx','il18'].includes(d[0])).map(limitInput).join('')+
- '</div><p class="hint">JCCLS共用基準を参照。フェリチン ≥500、sIL-2R ≥2400、フィブリノゲン ≤150、空腹時TG &gt;265 はHLHの参考値。乳酸 &gt;2 は文献上の比較目安です。いずれも正常範囲・診断・治療の境界ではありません。</p></details>'+menu+
+ '</div><p class="hint">JCCLS共用基準を参照。フェリチン ≥500、sIL-2R ≥2400、フィブリノゲン ≤150、空腹時TG &gt;265 はHLHの参考値。乳酸 ≥2 mmol/L はこの画面の比較用です。Sepsis-3の乳酸条件（&gt;2）とは区別します。いずれも正常範囲・診断・治療の境界ではありません。</p></details>'+menu+
  '<div id="lab-err" class="lab-error" role="alert"></div><p class="hint">今回値は1項目から。単位を確認し、前回と同じ単位で入力。数値は閉じると消えます。</p><div class="mb-lab-read" id="lab-read" aria-live="polite"></div>';
  picks.before(box);
  // A category is a reported finding, never a fabricated measurement.
@@ -6922,58 +6936,132 @@ function labExercise(picks,labels,refresh,record,selected){
  box.append(switches,snap,exact,issueNode,picks,reportNode);
  const hi=['高い','上昇なし'],lo=['低い','低下なし'];
  const choices=new Map(),bands=new Map();
+ // Tap bands are intervals in the displayed unit, never synthetic point measurements.
+ // By default each cut starts the next band. For "through", it ends this band.
+ const bandSpecs={
+  crp:['mg/dL',[5,10]], dd:['μg/mL',[5,10]], lac:['mmol/L',[2,4]],
+  sil:['U/mL',[1000,2000,2400]],
+  plt:['万/μL',[5,10,15.8]], fib:['mg/dL',[150,250],'through'],
+  pt:['INR',[1.2,1.5,2]], hb:['g/dL',[8,10,11.6]], wbc:['/μL',[3300,10000,20000]],
+  ck:['U/L',[250,1000,5000]], ast:['U/L',[50,100,500]], alt:['U/L',[50,100,500]],
+  ldh:['U/L',[250,500,1000]], tg:['mg/dL',[150,265],'through'], pct:['ng/mL',[0.5,2,10]]
+ };
+ function intervals(key){
+  if(!bandSpecs[key])return [];
+  const [,cuts,side]=bandSpecs[key],through=side==='through';
+  const digits=v=>v.toLocaleString('en-US',{maximumFractionDigits:3});
+  return [...cuts,Infinity].map((hi,i)=>{
+   const lo=i?cuts[i-1]:0;
+   const left=i?(through?'＞':'')+digits(lo):'',right=hi===Infinity?'':digits(hi);
+   const label=!i?right+(through?'以下':'未満'):!right?left+(through?'':'以上'):left+'〜'+(through?'':'＜')+right;
+   const full=!i?label:digits(lo)+(through?'超':'以上')+(right?right+(through?'以下':'未満'):'');
+   return {lo,hi,through,label:full.length<=8?full:label,full}
+  })
+ }
+ const labFlags=new Map();
+ const canAnnotate=k=>k==='pt'||k==='dd'&&!$('lab-dd-ref').value.trim();
+ function assessBand(key,range){
+  const {lo,hi,through}=range;
+  const below=x=>through?hi<x:hi<=x, above=x=>through?lo>=x:lo>x;
+  const hold=uncertain=>({flag:null,uncertain});
+  const mixed=()=>hold('範囲内に比較値を含むため実測値で確認');
+  if(canAnnotate(key)&&labFlags.has(key))return {flag:labFlags.get(key)};
+  if(key==='pct')return {flag:null}; // Shown for context only.
+  if(key==='pt')return hold('INRだけで延長とはせず、検査票で確認');
+  if(key==='wbc')return {flag:below(3300),high:above(8600)};
+  if(key==='hb')return below(11.6)?{flag:true}:hold('男女別の下限と照合');
+  const [,,,sc,base]=defs.find(row=>row[0]===key);
+  const val=number($('lab-'+key+'-ref'));
+  const ref=val===null?null:val/sc[unitIndex(key)];
+  if(key==='dd'&&ref===null){
+   return hold('検査票で確認できれば高低もタップ')
+  }
+  if(key==='tg'&&ref===null&&!fast.checked)return hold('空腹時の確認または施設上限が必要');
+  const sexMin={alt:23,ck:153}[key];
+  const limit=ref??(sexMin&&profile.selectedIndex===2?sexMin:base);
+  if(key==='fib'&&ref===null)return {flag:hi<=limit};
+  if(key==='fib'||key==='plt')return below(limit)?{flag:true}:lo>=limit?{flag:false}:mixed();
+  if(ref===null&&(key==='sil'||key==='lac'))return {flag:lo>=limit};
+  if(above(limit))return {flag:true};
+  if(sexMin&&!profile.selectedIndex&&ref===null&&hi>sexMin)return hold('検査票の上限と実測値で確認');
+  if(hi<=limit)return {flag:false};
+  return mixed()
+ }
  const extra=document.createElement('details');extra.className='lab-extra';
  extra.innerHTML='<summary>専門検査　測定した場合のみ</summary><p class="hint">同じ時期の報告書で確認した結果を選択。推測や別の検査からの置き換えはせず、未測定は空欄にしてください。I型IFNは遺伝子発現の指標です。</p>';
  const layouts=[
   '炎症・臓器',
   ['fer','フェリチン',['高値・値不明','上昇なし','高値で1,000未満','1,000台','2,000台','3,000～6,000','6,000超～1万未満','1万以上'],'ng/mL'],
   ['liver','肝障害',['あり','なし']],
-  ['dd','Dダイマー',['高い','上昇なし','高値 ≥10','高値 <10'],'μg/mL'],
-  ['lac','乳酸',hi],['crp','CRP',hi],
+  ['crp','CRP',hi],['dd','Dダイマー',hi],['lac','乳酸',hi],['sil','sIL-2R',hi],
   '凝固・血球',
-  ['pt','PT / INR',['延長','延長なし']],['fib','フィブリノゲン',lo],['plt','血小板',lo],
+  ['pt','PT',['延長','延長なし']],['fib','フィブリノゲン',lo],['plt','血小板',lo],
   ['hb','Hb',lo],['wbc','白血球',['低い','高い','基準内']],['spleen','脾腫',['あり','なし']],
   '経過・循環',
   ['ferTrend','フェリチン',['上昇中','低下中']],['crpTrend','CRP',['上昇中','横ばい','低下中']],
   ['pltTrend','血小板',['低下中','回復中']],['bp','血圧',['低下','低下なし']],
   ['perfusion','四肢',['温かい','冷たい']],['acid','代謝性アシドーシス',['あり','なし']],
   '組織傷害・免疫',
-  ['ck','CK',hi],['ast','AST',hi],['alt','ALT',hi],['ldh','LDH',hi],['tg','TG',hi],['pct','PCT',hi],['sil','sIL-2R',hi],['cx','CXCL9',hi],['il18','IL-18',hi],
+  ['ck','CK',hi],['ast','AST',hi],['alt','ALT',hi],['ldh','LDH',hi],['tg','TG',hi],['pct','PCT',hi],['cx','CXCL9',hi],['il18','IL-18',hi],
   ...(['CRP高値','フェリチン高値'].every(t=>labels.includes(t))&&record.book.quick.some(q=>q.tags.includes('PAMP')&&q.tags.includes('DAMP'))?[
    ['isg','I型IFNシグネチャー',hi],['ifng','IFN-γ',hi],['il6','IL-6',hi],['tnf','TNF-α',hi],['il1','IL-1β',hi]
   ]:[])
  ];
  const tagFor=k=>k==='bp'?'血圧低下':defs.find(x=>x[0]===k)?.[5];
- snap.innerHTML='<p class="hint">分かる所だけタップ。もう一度押すと不明に戻ります。範囲は高値と確認した場合の区分です。数値を入れた項目は数値を優先します。</p>';
+ snap.innerHTML='<p class="hint">表示単位で範囲をタップ。再タップで解除。高低だけでも選べます。区切りは入力用です。実測値の入力を優先します。</p>';
  for(const row of layouts){
   if(typeof row==='string'){const h=document.createElement('h4');h.className='snap-group';h.textContent=row;snap.append(h);continue}
-  const [key,title,options,unit]=row;
+  const [key,title,basic,rowUnit]=row;
+  const unit=bandSpecs[key]?.[0]||rowUnit,ranges=intervals(key);
+  const options=basic.concat(ranges.map(r=>r.label));
   const el=document.createElement('div');el.className='snap-line';el.id='snap-'+key;el.setAttribute('role','group');el.setAttribute('aria-label',title);
   el.innerHTML='<span>'+title+(unit?'<small>'+unit+'</small>':'')+'<small></small></span><div></div>';
-  const controls=el.lastElementChild;
-  options.forEach((label,i)=>{
+  const controls=el.lastElementChild,values=document.createElement('div');
+  if(ranges.length){
+   el.classList.add('has-bands');controls.className='band-status';
+   values.className='band-values'+(ranges.length===4?' four':'');el.append(values)
+  }
+  const buttons=options.map((label,i)=>{
+   const range=ranges[i-basic.length];
    const btn=document.createElement('button');btn.type='button';btn.textContent=label;
-   btn.setAttribute('aria-label',title+' '+label+(unit?' '+unit:''));
+   btn.setAttribute('aria-label',title+' '+(range?.full||label)+(unit?' '+unit:''));
    btn.onclick=()=>{
     const tag=tagFor(key);
     const remove=btn.getAttribute('aria-pressed')==='true';
     if(tag)selected.delete(tag);
     if(key==='ast'||key==='alt')selected.delete('AST・ALT上昇');
+    if(canAnnotate(key)){
+     // A printed high/low flag is independent of reporting method and raw interval.
+     const prior=bands.get(key);
+     if(!range&&prior>=basic.length){
+      if(remove)labFlags.delete(key);else labFlags.set(key,i===0);
+      refresh();return
+     }
+     if(range&&prior<basic.length)labFlags.set(key,prior===0);
+     if(remove)labFlags.delete(key)
+    }
     if(remove)bands.delete(key);else bands.set(key,i);
     refresh()
    };
-   controls.append(btn)
+   (range?values:controls).append(btn);return btn
   });
   if(key==='dd'){
-   const scheme=document.createElement('select');scheme.id='snap-dd-unit';scheme.setAttribute('aria-label','Dダイマーの報告系');
-   scheme.innerHTML='<option>報告系を選択</option><option>FEU</option><option>DDU</option>';
-   scheme.onchange=()=>{$('lab-dd-kind').selectedIndex=scheme.selectedIndex;if(bands.get('dd')>=2)bands.delete('dd');refresh()};
-   controls.append(scheme)
+   const mode=document.createElement('div');mode.className='dd-mode';mode.id='snap-dd-unit';
+   mode.innerHTML='<span></span>';
+   for(const [i,label] of ['FEU','DDU'].entries()){
+    const b=document.createElement('button');b.type='button';b.textContent=label;
+    b.setAttribute('aria-label','Dダイマー 報告系 '+label);
+    b.onclick=()=>{
+     const kind=$('lab-dd-kind');kind.selectedIndex=kind.selectedIndex===i+1?0:i+1;refresh()
+    };
+    mode.append(b)
+   }
+   el.append(mode)
   }
-  if(key==='sil'&&simple)snap.append(extra);else if(key==='isg'&&!extra.parentNode)snap.append(extra);
-  (extra.parentNode?extra:snap).append(el);choices.set(key,{title,options,el,unit,buttons:[...controls.querySelectorAll('button')]})
+  if(key==='cx'&&simple)snap.append(extra);else if(key==='isg'&&!extra.parentNode)snap.append(extra);
+  (extra.parentNode?extra:snap).append(el);choices.set(key,{title,options,el,unit,buttons,ranges,offset:basic.length})
  }
- snap.insertAdjacentHTML('beforeend','<p class="hint">Dダイマーは同じ測定系で比較。10の区分にはFEUかDDUを指定します。TGは食事の影響も確認。分からない場合は未選択のままで構いません。</p>');
+ snap.insertAdjacentHTML('beforeend','<p class="hint">Dダイマーの範囲は報告値のまま記録。FEUとDDUを換算しません。高低は検査票で確認。TGは食事の影響も確認してください。</p>');
  function switchMode(tap){
   snap.hidden=!tap;exact.hidden=tap;
   $('lab-tap').setAttribute('aria-pressed',String(tap));$('lab-exact').setAttribute('aria-pressed',String(!tap));
@@ -6982,17 +7070,22 @@ function labExercise(picks,labels,refresh,record,selected){
  $('lab-tap').onclick=()=>switchMode(true);$('lab-exact').onclick=()=>switchMode(false);
  switchMode(simple);
  function syncBands(use){
-  $('snap-dd-unit').selectedIndex=$('lab-dd-kind').selectedIndex;
-  for(const [key,{el,buttons}] of choices){
+  const scheme=$('lab-dd-kind').selectedIndex,mode=$('snap-dd-unit');
+  mode.firstElementChild.textContent=scheme?'報告系・換算なし':'報告系は任意';
+  mode.querySelectorAll('button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(scheme===i+1)));
+  for(const [key,{el,buttons,offset}] of choices){
    const trend=key.endsWith('Trend'),id=trend?key.slice(0,-5):key;
    const current=$('lab-'+id),hasNumber=!!current?.value.trim()&&(!trend||!!$('lab-'+id+'-prev').value.trim());
    const tag=tagFor(key);
    if(hasNumber)bands.delete(key);
    const index=bands.get(key)??(tag&&use.has(tag)?0:-1);
-   el.querySelector('small:last-child').textContent=hasNumber?'数値を使用':key==='dd'&&!$('lab-dd-kind').selectedIndex?'10の区分は報告系を選択':'';
+   const annotate=canAnnotate(key)&&index>=offset;
+   if(!annotate)labFlags.delete(key);
+   el.querySelector('small:last-child').textContent=hasNumber?'数値を使用':annotate?(key==='pt'?'延長も選択可':'高低も選択可'):'';
    buttons.forEach((btn,i)=>{
-    btn.disabled=hasNumber||key==='dd'&&i>=2&&!$('lab-dd-kind').selectedIndex;
-    btn.setAttribute('aria-pressed',String(!hasNumber&&i===index))
+    btn.disabled=hasNumber;
+    const marked=annotate&&i<offset?labFlags.get(key)===(i===0):i===index;
+    btn.setAttribute('aria-pressed',String(!hasNumber&&marked))
    })
   }
   $('lab-exact').textContent='数値・前回値'+(inputs.some(el=>el.value.trim())?' ✓':'');
@@ -7000,19 +7093,22 @@ function labExercise(picks,labels,refresh,record,selected){
  }
  function classify(use,data,summary,locked){
   for(const [key,i] of bands){
-   const {title,options,unit}=choices.get(key),tag=tagFor(key);
-   const positive=i===0||i>=2&&['dd','fer'].includes(key);
-   const range=key==='fer'&&i>=2?['1,000 ng/mL未満','1,000台（ng/mL）','2,000台（ng/mL）','3,000～6,000 ng/mL','6,000超～1万未満（ng/mL）','10,000 ng/mL以上'][i-2]:options[i]+(i>=2&&unit?' '+unit:'');
-   const text=range+(key==='dd'&&$('lab-dd-kind').selectedIndex?' '+$('lab-dd-kind').value:'');
+   const {title,options,unit,ranges,offset}=choices.get(key),tag=tagFor(key);
+   const picked=ranges[i-offset];
+   const result=picked?assessBand(key,picked):{flag:i===0||key==='fer'&&i>=2};
+   const positive=result.flag;
+   const range=key==='fer'&&i>=2?['1,000 ng/mL未満','1,000台（ng/mL）','2,000台（ng/mL）','3,000～6,000 ng/mL','6,000超～1万未満（ng/mL）','10,000 ng/mL以上'][i-2]:(picked?.full||options[i])+(picked?' '+unit:'');
+   const text=range+(key==='dd'?($('lab-dd-kind').selectedIndex?' '+$('lab-dd-kind').value:'（報告系未指定）'):'')+
+    (labFlags.has(key)?'・'+options[labFlags.get(key)?0:1]:'');
    if(tag){locked.add(tag);use.delete(tag);if(positive)use.add(tag)}
    if(key.endsWith('Trend')){
     const base=key.slice(0,-5),item=data[base]??={n:title};
     item.up=text==='上昇中'||text==='回復中';item.down=text==='低下中';item.direction=text
    }else{
-    data[key]={...data[key],n:title,flag:positive,label:text,manual:true};
+    data[key]={...data[key],n:title,...result,label:text,manual:true,interval:!!picked};
     if(key==='fer'){data.fer.band=[null,null,0,0,35,35,50,50][i];data.fer.extreme=i===7}
    }
-   summary.push('<div><b>'+title+'</b>　'+esc(text)+'</div>')
+   summary.push('<div><b>'+title+'</b>　'+esc(text)+(picked?'<span>'+esc(result.uncertain||(key==='pct'?'入力範囲のみ':positive?'比較所見あり':'比較条件に該当せず'))+'</span>':'')+'</div>')
   }
  }
  const report=$('lab-read'),error=$('lab-err'),inputs=[...exact.querySelectorAll('input[type=text]')];
@@ -7023,7 +7119,6 @@ function labExercise(picks,labels,refresh,record,selected){
  }
  rangeHint();
  for(const control of [fast,profile,$('lab-dd-kind'),$('lab-il-kind')])control.onchange=()=>{
-  if(control===$('lab-dd-kind')&&bands.get('dd')>=2)bands.delete('dd');
   rangeHint();refresh()
  };
  const unitIndex=k=>Number($('lab-unit-'+k)?.value||0);
@@ -7036,7 +7131,7 @@ function labExercise(picks,labels,refresh,record,selected){
  }
  function reset(){
   for(const panel of picks.querySelectorAll('.lab-history'))panel.open=false;
-  extra.open=false;bands.clear();inputs.forEach(el=>{el.value='';el.removeAttribute('aria-invalid')});
+  extra.open=false;bands.clear();labFlags.clear();inputs.forEach(el=>{el.value='';el.removeAttribute('aria-invalid')});
   for(const [k,,u,,base] of defs){
    const menu=$('lab-unit-'+k);if(menu)menu.selectedIndex=0;
    $('lab-u-'+k).textContent=u[0];$('lab-'+k+'-ref').placeholder=base===null?'施設値':String(base)
@@ -7108,6 +7203,7 @@ function labExercise(picks,labels,refresh,record,selected){
   sil:['成人sIL-2R研究','https://pubmed.ncbi.nlm.nih.gov/29296904/'],
   il18:['IL-18とMAS','https://pubmed.ncbi.nlm.nih.gov/29326099/'],
   muscle:['筋障害とAST・ALT','https://pubmed.ncbi.nlm.nih.gov/32205993/'],
+  sepsis3Band:['Sepsis-3','https://pmc.ncbi.nlm.nih.gov/articles/PMC4968574/'],
   lactate:['乳酸の鑑別','https://pubmed.ncbi.nlm.nih.gov/24079682/'],
   dd:['Dダイマーの解釈','https://pmc.ncbi.nlm.nih.gov/articles/PMC10985443/'],
   innate:['自然免疫と傷害','https://pmc.ncbi.nlm.nih.gov/articles/PMC9262628/'],
@@ -7309,11 +7405,11 @@ function labExercise(picks,labels,refresh,record,selected){
     (d.perfusion?.label==='温かい'&&low?'温かい四肢と血圧低下が重なります。'+(normalLac?'乳酸が上がっていなくても循環不全を除外できません。':''):'')+
     (d.perfusion||d.acid?.flag||low?'四肢の温度や血圧、乳酸だけでCRSと敗血症、IL-6とTNFは分けられません。代謝性アシドーシスにも乳酸以外の原因があります。':''))
   }
-  if(crp||blocked||d.crp?.direction||d.wbc?.label==='高い'){
+  if(crp||blocked||d.crp?.direction||d.wbc?.high||d.wbc?.label==='高い'){
    readout+=note('③の急性期反応と持続を分ける',blocked?'受容体阻害中。低CRPを感染や局所炎症に対する反証にしません。':
     (crp?'CRP高値は肝の急性期反応を示す手掛かり。':'CRPの高さと前回からの変化は別に見ます。')+
     (crp&&d.crp?.direction==='横ばい'?'高値が続くなら感染源の残存、組織傷害の継続や治療時点を比較します。':'')+
-    (d.wbc?.label==='高い'?'白血球数だけでは好中球主体かは不明です。分画と薬剤の影響を確認します。':'')+
+    (d.wbc?.high||d.wbc?.label==='高い'?'白血球数だけでは好中球主体かは不明です。分画と薬剤の影響を確認します。':'')+
     '経過日数やCRPの持続だけで局所のIL-6アンプは証明できません。')
   }
   const lung=has('両肺GGO')||has('酸素需要増加');
@@ -7484,12 +7580,13 @@ function labExercise(picks,labels,refresh,record,selected){
    const limit=ref??(k==='fer'?500:sexMin&&profile.selectedIndex===2?sexMin:base===null?null:Number(fmt(base*sc[i])));
    const uncertain=limit===null?'検査票の上限が必要':k==='tg'&&fallback&&!fast.checked?'空腹時の確認または施設上限が必要':
       sexMin&&!profile.selectedIndex&&ref===null&&v>sexMin&&v<=base?'男女別の基準を選択':'';
-   const flag=uncertain?null:low?(fallback?v<=limit:v<limit):fallback&&k!=='tg'?v>=limit:v>limit;
+   const inclusive=fallback&&k!=='tg'||k==='lac'&&ref===null;
+   const flag=uncertain?null:low?(fallback?v<=limit:v<limit):inclusive?v>=limit:v>limit;
    const up=prev!==null&&v>prev,down=prev!==null&&v<prev;
    if(tag&&flag!==null){locked.add(tag);use.delete(tag);if(flag)use.add(tag)}
    const change=prev===null?'':fmt(prev)+(up?' ↗ ':down?' ↘ ':' → ');
    const kind=fallback?'HLH参考値':k==='lac'&&ref===null?'比較目安':low?'下限':'上限';
-   const comparison=low?(fallback?(flag?'以下':'超'):(flag?'未満':'以上')):fallback&&k!=='tg'?(flag?'以上':'未満'):(flag?'超':'以下');
+   const comparison=low?(fallback?(flag?'以下':'超'):(flag?'未満':'以上')):inclusive?(flag?'以上':'未満'):(flag?'超':'以下');
    const compare=uncertain||kind+fmt(limit)+comparison;
    const pc=prev>0?(v-prev)/prev*100:null;
    const delta=pc===null?'':pc===0?'　前回と同値':Math.abs(pc)<0.05?'　変化は0.05%未満':'　前回比 '+(pc>0?'+':'−')+Number(Math.abs(pc).toFixed(1)).toLocaleString('ja-JP')+'%';
@@ -7529,6 +7626,8 @@ function labExercise(picks,labels,refresh,record,selected){
   let html='';
   if(['酸素需要増加','血圧低下','新規神経症状','乏尿・高K','黄疸・INR悪化'].some(t=>use.has(t)))html+='<div class="lab-alert">急な臓器障害を示し得る所見が選ばれています。緊急評価を優先してください。</div>';
   if(concern||use.has('Still病')&&fever&&falling||fever&&(f?.up||rapid)&&(falling||use.has('フィブリノゲン低下')||use.has('TG上昇')))html+='<div class="lab-alert"><b>HLH/MASを見落とさないために</b>　原因不明で進行する場合は感染・DICも並行評価し、速やかに血液内科へ相談。<br>'+cite('three','hlh')+'</div>';
+  const ranges=Object.values(data).filter(x=>x.interval);
+  if(ranges.length)html+='<div class="snap-ranges" role="group" aria-label="選んだ範囲">'+ranges.map(x=>'<span><b>'+esc(x.n)+'</b> '+esc(x.label)+'</span>').join('')+'</div>';
   const missing=Object.values(data).filter(x=>x.uncertain);
   if(missing.length)html+='<p class="lab-note"><b>数値判定を保留</b>　'+missing.map(x=>x.n+'（'+x.uncertain+(x.tag&&use.has(x.tag)?'・手動所見を使用':'')+'）').join('、')+'</p>';
   html+=patternPanel(use,data,concern);
@@ -7536,7 +7635,7 @@ function labExercise(picks,labels,refresh,record,selected){
   if(summary.length)html+='<h3>検査ごとの根拠</h3><div class="mb-first">'+lead.join('')+'</div><div class="lab-measure">'+summary.join('')+'</div>';
   const why=(title,body,...links)=>{html+='<div class="lab-why"><strong>'+title+'</strong><p>'+body+'</p>'+cite(...links)+'</div>'};
   if(c?.flag!==undefined||crp||blocked)why('IL-6 と肝の急性期反応',
-   (blocked?'受容体阻害でCRP反応が弱まるため、低くても重症感染を除外できません。':crp?'IL-6は肝細胞のCRP産生を促します。高値は感染や組織傷害でも起こります。':'今回のCRPは上限を超えていません。採血の時期や肝の合成能で反応が弱い場合があります。')+
+   (blocked?'受容体阻害でCRP反応が弱まるため、低くても重症感染を除外できません。':c?.flag===null?'この範囲だけでは上限を超えたか分かりません。':crp?'IL-6は肝細胞のCRP産生を促します。高値は感染や組織傷害でも起こります。':'今回のCRPは上限を超えていません。採血の時期や肝の合成能で反応が弱い場合があります。')+
    (c?.down&&f?.up?'CRPが低下しフェリチンが上昇しています。このずれだけで炎症の主役が変わったとは言えません。':'')+'CRPからIL-6濃度や肺での活性は求められません。','il',...(blocked?['block']:[]));
   if(f?.flag!==undefined||high||cx||concern)why('IFN-γ とマクロファージ活性化',
    (cx?'選択したCXCL9はIFN-γで誘導されるケモカインです。高値は経路の手掛かりですが、原因やHLHの確定には使えません。':'IFN-γ経路の手掛かりには、フェリチンよりも下流で誘導されるCXCL9が役立つ場合があります。')+
@@ -7544,18 +7643,18 @@ function labExercise(picks,labels,refresh,record,selected){
    (f?.up&&p?.down?'フェリチン上昇と血小板低下は、変化幅・期間・発熱の経過と併せて再評価します。':'')+
    (f?.fallback?'500 ng/mLはHLHの評価項目の一つで、正常上限ではありません。':''),'hlh','ferr',...(f?.fallback?['cutoff']:[]));
   if(l||p)why('組織傷害・血球とTNF-α',
-   (l?(l.flag?'LDH高値は組織傷害と整合します。筋・肝の障害や採血時の溶血も確認します。':'LDHが上限以下でも局所の炎症は否定できません。'):'')+
+   (l?(l.flag===null?'LDHは実測値と検査票の上限を比較。':l.flag?'LDH高値は組織傷害と整合します。筋・肝の障害や採血時の溶血も確認します。':'LDHが上限以下でも局所の炎症は否定できません。'):'')+
    (p?(p.flag?'血小板低値は感染に伴う消費や薬剤などでも起こります。':p.down?'血小板は前回より低下。変化幅と他の血球も確認します。':'血小板の値だけでは凝固の状態は決まりません。'):'')+
    'これらの所見でTNF-α優位とは判断できません。',...(l?['ld']:[]),...(p?['plate']:[]),'hlh');
   if(data.sil||data.il18||data.cx)why('免疫応答の読み分け',
-   (data.sil?'sIL-2Rは可溶性CD25。T細胞の活性化やリンパ系腫瘍などで上昇し、IL-2濃度を表しません。測定系を確認します。':'')+
+   (data.sil?'sIL-2Rの2,400 U/mLはHLHの参考値で、正常上限とは異なります。sIL-2Rは可溶性CD25。T細胞の活性化やリンパ系腫瘍などで上昇し、IL-2濃度を表しません。測定系を確認します。':'')+
    (data.cx?'CXCL9はIFN-γ応答に近い指標です。検体・採取時期と測定法を確認します。':'')+
    (data.il18?'IL-18（測定対象 '+$('lab-il-kind').value+'）は総量と遊離型を区別します。高値は一部のMASで報告されますが、単独でMASやIL-1β優位は確定できません。':''),'hlh',...(data.sil?['sil']:[]),...(data.il18?['il18']:[]));
   if(data.tg||data.fib||data.sil)why('HLHの参考所見',
    '空腹時TG高値と低フィブリノゲンはHLH-2004では合わせて1項目です。栄養・薬剤や肝障害・DICでも変化します。参考値は成人の診断や治療開始の単独基準にはできません。'+(data.tg&&!fast.checked?'空腹時が未確認のためTGのHLH基準は照合しません。':''),'criteria','adult');
   if(data.dd||data.lac)why('凝固・循環の変化',
    (data.dd?'Dダイマー（'+$('lab-dd-kind').value+'）は血栓の形成・分解に関係します。FEU・DDUの値は混在させず、同じ測定系の上限で比較します。':'')+
-   (data.lac?'乳酸上昇は低灌流以外にアドレナリン刺激や肝での処理低下でも起こります。血圧と末梢灌流を併せて評価します。':''),...(data.dd?['dd']:[]),...(data.lac?['lactate']:[]));
+   (data.lac?'乳酸2 mmol/L以上は画面上の比較目安です。Sepsis-3の乳酸条件は2 mmol/L超で、単独ではショックを判定できません。乳酸上昇は低灌流以外にアドレナリン刺激や肝での処理低下でも起こります。血圧と末梢灌流を併せて評価します。':''),...(data.dd?['dd']:[]),...(data.lac?['lactate','sepsis3Band']:[]));
   if(data.ck||data.ast||data.alt)why('筋と肝を分ける',
    (data.ck&&data.ast&&(data.ck.up&&data.ast.up||data.ck.down&&data.ast.down)?'CKとASTは同方向に変化しています。':'')+'骨格筋からもAST・ALTは放出されます。筋由来を検討し、ビリルビン・γ-GT・凝固や経過で肝障害の併存を評価します。','muscle');
   html+='<p class="lab-note">成人の学習用。矢印は前回との差の方向のみ。前回比は経過時間を考慮しません。未入力は不明です。濃度・活動の順位や治療効果は予測できません。</p>'+cite('ref');
