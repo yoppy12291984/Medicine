@@ -2593,7 +2593,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.96.3';
+const APP_VERSION = 'v2.96.4';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -9194,7 +9194,8 @@ function kitNaReview(t,v){
  const fixed=stage===0&&sev===0&&v.method===1;
  const drip=stage===0&&sev===0&&v.method===2;
  const swap=stage===0&&sev===0&&v.method===4;
- const equivalent=stage===0&&sev===1&&v.method===4;
+ const oneBag=stage===0&&sev===1&&v.method===4;
+ const bagMinutes=oneBag?(v.onset===0?20:Number.isInteger(v.mins)&&v.mins>0&&v.mins<=60?v.mins:null):null;
  const alt=stage===0&&sev===0&&v.method===3;
  const brief=[];
  let heading='',hold=false;
@@ -9260,7 +9261,7 @@ function kitNaReview(t,v){
   if(!kg)plan='成人の投与計算用体重を入力。';
   else if(drip)plan='3%持続の換算例　'+fmt(kg*0.5)+' mL/h（0.5 mL/kg/h）。\n専門医管理下で持続法を選ぶ場合の参考。ボーラスと併用・自動移行しない。毎時のNaを実測し症状改善・初期上昇4〜6で中断し再評価。';
  }
- if(!plan&&!(equivalent&&can)){
+ if(!plan&&!(oneBag&&can)){
   const w=fixed||sev===2&&vol===0?kg:null;
   plan=t.calc(sev,stage,base,now,low,high?0:1,w).replace(/^!/,'');
  }
@@ -9269,15 +9270,15 @@ function kitNaReview(t,v){
   heading=drip?'3%持続換算 ｜ 専門管理下':alt?'初回ボーラス ｜ 英国 DBTH':sev===1?'単回を検討 ｜ 欧州':'初回ボーラス ｜ 欧州';
   if(preview)heading='中等症・単回 ｜ 欧州の参照例';
   if(preview)brief.push(['注意',historyNote]);
-  if(equivalent){
-   // European §7.2.1.4: match the salt content, not the bag volume.
-   const ml=Number((150*3/2.72).toFixed(1)),minutes=20;
-   const drug='2.72%食塩水　約'+ml+' mLを'+minutes+'分で単回静注';
-   const speed='約'+Math.round(ml*60/minutes)+' mL/h。1袋では不足。換算量で停止。';
-   const caution='3% 150 mLと同じ食塩量（4.5 g）に換算。2.72%独自の推奨量ではありません。院内手順・調製量を薬剤部と照合。3%との併用・自動追加なし。';
-   heading='中等症 ｜ 欧州指針からの食塩量換算';
-   brief.push(['薬剤',drug],['速度',speed],['調製','生食100 mLから20 mL抜き、10% NaCl 20 mLで置換。1袋100 mL。'],['注意',caution]);
-   plan=[heading,drug,speed,caution,preview?historyNote:'','開始1・6・12時間後にNaを再検。時間尿量を監視。'].filter(Boolean).join('\n');
+  if(oneBag){
+   // One-bag arithmetic only. DBTH uses 2.7% in its emergency pathway.
+   heading='中等症 ｜ 1袋の流量照合・院内指示優先';
+   const drug='2.72%食塩水　100 mL（Na 約46.5 mEq）';
+   const speed=bagMinutes?'院内指示が'+bagMinutes+'分なら '+fmt(100*60/bagMinutes)+' mL/h。100 mLで停止。':'発症からの時間を確認。急性と確認できない場合は院内指示の時間を入力。';
+   const reassess='終了時に症状とNaを再評価。自動追加なし。';
+   const caution='英国DBTHは急性有症状などで2.7%を使用。2.72%の適否は院内手順と照合。3%との併用なし。';
+   brief.push(['薬剤',drug],['速度',speed],['再検',reassess],['調製','生食100 mLから20 mL抜き、10% NaCl 20 mLで置換。'],['注意',caution]);
+   plan=[heading,drug,speed,reassess,caution,preview?historyNote:'','欧州の中等症の再検目安は開始1・6・12時間後。悪化時は直ちに再評価。時間尿量も監視。'].filter(Boolean).join('\n');
   }else if(swap){
    heading='2.72% ボーラス ｜ 院内指示の照合';
    brief.push(['調製','生食100 mLから20 mL抜く → 10% NaCl 20 mLを入れる。'],['薬剤','2.72%食塩水　全100 mL（Na 約46.5 mEq）']);
@@ -9296,7 +9297,7 @@ function kitNaReview(t,v){
     ['調製',alt?'2.7%を確認した液を使用。生食80＋10% 20 mLは2.72%。院内採用濃度と照合し、自動代用しない。':'生食400 mL＋10% NaCl 120 mLで全520 mL。投与分のみ使用。'],
     ['中止',sev===1?'単回。自動追加なし。':'症状改善または開始から＋5で反復終了。追加前に再評価。']);
   }
-  if(!swap)brief.push(['再検',sev===1?'開始1・6・12時間後にNa。悪化時は直ちに再評価。':drip?'毎時Naと症状を確認。':'開始20分後にNa・症状を確認。']);
+  if(!swap&&!oneBag)brief.push(['再検',sev===1?'開始1・6・12時間後にNa。悪化時は直ちに再評価。':drip?'毎時Naと症状を確認。':'開始20分後にNa・症状を確認。']);
   brief.push(['上限',high?'ODS高リスク扱い。どの24時間も＋8以内。':'初日＋10、以後各24時間＋8以内。＋8で警告。']);
  }else if(can&&stage===0&&sev===2){
   heading='原因と体液量を優先';
@@ -9325,6 +9326,11 @@ function kitNaReview(t,v){
  else if(conflict||gap>=6||shock||v.invalid||flow===0||urgentFall)check.push('至急Naを再検。神経症状・呼吸・循環を再評価。');
  else if(stage==null||!confirmed||(!can&&!preview&&stage!==4))check.push('症状・血糖・浸透圧と直近の採血時刻を確認。悪化時は直ちにNa再検。');
  else if(stage===4&&sev!==1)timed('改善時',v.clock,[360,720]);
+ else if(oneBag){
+  if(bagMinutes)timed('院内指示が'+bagMinutes+'分の場合、開始',v.clock,[bagMinutes]);
+  check.push('終了時にNaと症状を再評価。自動追加なし。悪化時は直ちに再評価。');
+  timed('欧州の中等症の再検目安 ｜ 開始',v.clock,[60,360,720]);
+ }
  else if(sev===1)timed('初回開始',v.clock,[60,360,720]);
  else if(sev===0){
   if(stage==null)check.push('緊急評価。経過を選ぶと再検の目安を表示。');
@@ -9952,11 +9958,11 @@ function mountKit(host){
    else{el.inputMode='decimal';el.placeholder=def.unit||'—'}
    fields[key]={def,el,label};
    el[def.opts?'onchange':'oninput']=()=>{
-    if(['sev','stage','method'].includes(key))fields.clock.el.value='';
+    if(['sev','stage','method','onset'].includes(key))fields.clock.el.value='';
     if(['sev','stage','method'].includes(key))fields.ml.el.value='';
     if(key==='now'&&copied){fields.low.el.value='';copied=false}
     if(key==='low')copied=false;
-    if(['now','method','sev','stage'].includes(key)){
+    if(['now','method','sev','stage','onset'].includes(key)){
      fields.dose.el.value='';fields.mins.el.value=''
     }
     render()
@@ -10050,10 +10056,12 @@ function mountKit(host){
    if(moderate&&fields.method.el.value!=='4')fields.method.el.value='';
    fields.method.label.hidden=!showMethod||moderate;
    const changing=showMethod&&fields.method.el.value==='4';
-   fields.mins.label.hidden=fields.dose.label.hidden=order.hidden=!changing||moderate;
+   const customTime=changing&&moderate&&fields.stage.el.value==='0'&&fields.onset.el.value!=='0';
+   fields.dose.label.hidden=!changing||moderate;
+   fields.mins.label.hidden=order.hidden=!changing||moderate&&!customTime;
    recipe.hidden=!changing;
-   recipe.textContent=changing?'生食100 mLから20 mL抜く → 10% NaCl 20 mLを加える。1袋100 mL・2.72%。'+(moderate?'1袋の食塩は2.72 g。投与前に院内手順と照合。':'初回量は院内指示と照合。'):'';
-   const maxMl=changing?(moderate?200:100):fields.ml.def.max;
+   recipe.textContent=changing?'生食100 mLから20 mL抜く → 10% NaCl 20 mLを加える。1袋100 mL・2.72%。'+(moderate?'英国DBTHの急性有症状などの例は2.7%製剤。2.72%の使用は院内手順と照合。':'初回量は院内指示と照合。'):'';
+   const maxMl=changing?100:fields.ml.def.max;
    fields.base.label.hidden=fields.stage.el.value==='0'&&!fields.base.el.value;
    for(const [key,{def,el,label}] of Object.entries(fields)){
     el.removeAttribute('aria-invalid');
@@ -10073,7 +10081,7 @@ function mountKit(host){
    same.hidden=v.stage!==0||v.now==null||v.base!=null&&v.base!==v.now||fields.low.el.value!=='';
    methods.hidden=!showMethod;
    for(const b of methods.children)b.setAttribute('aria-pressed',String(+b.dataset.bolus===(v.method??0)));
-   whole.hidden=!!fields.dose.el.value;
+   whole.hidden=moderate||!!fields.dose.el.value;
    showBrief(quick,r);
    if(r.preview){
     lead.dataset.preview='true';
@@ -10103,7 +10111,6 @@ function mountKit(host){
    mixTitle.textContent=pct+'食塩水 ｜ '+(changing?'置換後 1袋100 mL':alt?'英国DBTHの初回例の濃度':'調製量 520 mL');
    mixText.textContent=changing?'生食100 mLから20 mLを抜く。残り80 mLに10% NaCl 20 mLを加える → 2.72 g / 全100 mL、Na 約46.5 mEq。':alt?'2.7%液100 mL中にNaCl 2.70 g、Na 約46.2 mEq。国内の置換計算と区別し、濃度確認済みの液で照合。':'生食500 mLから100 mL抜き、残り400 mLに10% NaCl 20 mL × 6管（120 mL）を加える。15.6 g / 520 mL。全量投与しない。';
    mixWarn.textContent='生食100 mLに10%を20 mL追加 → 全120 mL・約2.42%。先に20 mL抜き入れ替え → 全100 mL・2.72%（Na 約46.5 mEq）。2.7%・3%と自動置換しない。薬剤部調製を優先。容量・無菌操作・濃度を二者照合。10%原液投与不可。';
-   if(changing&&moderate)mixWarn.textContent='換算量が1袋を超えても2袋全量を投与しない。'+mixWarn.textContent;
    fields.ml.label.firstChild.textContent=pct+'予定量';
    model.textContent='ΔNa ≈ V × ('+Number(conc.toFixed(2))+' − 現在Na) ÷ (TBW ＋ V)。VはL。水利尿・K補正・他の輸液を含まない試算。実測を優先。';
    if(v.stage>0)extra.open=true;
