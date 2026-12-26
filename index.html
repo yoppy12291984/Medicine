@@ -1286,11 +1286,11 @@ body:has(#mb-viewer[open]){overflow:hidden}
 #kit-tool .ely-order .kit-answer{margin-top:4px}
 #kit-tool .ely-order .na-grid{margin:6px 0}
 #kit-tool .na-grid .ely-action{grid-column:1/-1;justify-self:end}
-#kit-tool .na-now{border-left:3px solid var(--pine);background:var(--surface);padding:9px 11px;margin:8px 0;line-height:1.55;font-size:13px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#kit-tool :is(.na-now,.na-bag-example){border-left:3px solid var(--pine);background:var(--surface);padding:9px 11px;margin:8px 0;line-height:1.55;font-size:13px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #kit-tool .na-now[data-urgent]{border-left-color:#c7783e}
-#kit-tool .na-now b{display:block;font-size:15px;line-height:1.45;margin-bottom:4px}
-#kit-tool .na-now strong{display:block;margin:3px 0}
-#kit-tool .na-now small{display:block;font-size:12px;color:var(--ink-soft);margin-top:4px}
+#kit-tool :is(.na-now,.na-bag-example) b{display:block;font-size:15px;line-height:1.45;margin-bottom:4px}
+#kit-tool :is(.na-now,.na-bag-example) strong{display:block;margin:3px 0}
+#kit-tool :is(.na-now,.na-bag-example) small{display:block;font-size:12px;color:var(--ink-soft);margin-top:4px}
 #kit-tool .na-next{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
 #kit-tool .na-next button{font-size:12px;flex:auto;min-height:38px;padding:3px 6px;color:var(--pine);font-weight:600;background:var(--surface)}
 #kit-tool .na-next button:active{background:var(--pine-soft)}
@@ -2593,7 +2593,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.97.0';
+const APP_VERSION = 'v2.97.1';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -9273,16 +9273,17 @@ function kitNaReview(t,v){
   if(oneBag){
    // One-bag arithmetic only. DBTH uses 2.7% in its emergency pathway.
    heading='中等症 ｜ 1袋の流量照合・院内指示優先';
-   const drug='2.72%食塩水　100 mL（Na 約46.5 mEq）';
+   const drug='2.7%食塩水（実濃度2.72%）　100 mL（Na 約46.5 mEq）';
    const speed=bagMinutes?'院内指示が'+bagMinutes+'分なら '+fmt(100*60/bagMinutes)+' mL/h。100 mLで停止。':'発症からの時間を確認。急性と確認できない場合は院内指示の時間を入力。';
    const reassess='終了時に症状とNaを再評価。自動追加なし。';
    const caution='英国DBTHは急性有症状などで2.7%を使用。2.72%の適否は院内手順と照合。3%との併用なし。';
    brief.push(['薬剤',drug],['速度',speed],['再検',reassess],['調製','生食100 mLから20 mL抜き、10% NaCl 20 mLで置換。'],['注意',caution]);
    plan=[heading,drug,speed,reassess,caution,preview?historyNote:'','欧州の中等症の再検目安は開始1・6・12時間後。悪化時は直ちに再評価。時間尿量も監視。'].filter(Boolean).join('\n');
   }else if(swap){
-   heading='2.72% ボーラス ｜ 院内指示の照合';
-   brief.push(['調製','生食100 mLから20 mL抜く → 10% NaCl 20 mLを入れる。'],['薬剤','2.72%食塩水　全100 mL（Na 約46.5 mEq）']);
+   heading='初回ボーラス ｜ 院内指示の照合';
+   brief.push(['調製','生食100 mLから20 mL抜く → 10% NaCl 20 mLを入れる。'],['薬剤','2.7%食塩水（実濃度2.72%）　1袋100 mL（Na 約46.5 mEq）']);
    if(v.dose>0&&v.dose<=100&&Number.isInteger(v.mins)&&v.mins>0&&v.mins<=60){
+    plan+='\n'+v.dose+' mLを'+v.mins+'分で静注 → '+fmt(60*v.dose/v.mins)+' mL/h。予定量で停止しNa・症状を再評価。';
     brief.push(['速度',v.dose+' mLを'+v.mins+'分で静注 → '+fmt(60*v.dose/v.mins)+' mL/h。予定量で停止。']);
    }else{
     hold=true;brief.push(['速度','院内で確認した投与量と時間を入力。調製量から自動設定しません。']);
@@ -10046,9 +10047,12 @@ function mountKit(host){
     if(['sev','stage','method'].includes(key))fields.ml.el.value='';
     if((key==='now'||key==='base')&&copied){fields.low.el.value='';copied=false}
     if(key==='low')copied=false;
-    if(['now','method','sev','stage','onset'].includes(key)){
-     fields.dose.el.value='';fields.mins.el.value=''
+    if(['method','sev','stage'].includes(key)){
+     customBag=false;fields.dose.el.value='';fields.mins.el.value=''
     }
+    if(key==='dose'||key==='mins')customBag=true;
+    if(key==='now'&&customBag){fields.dose.el.value='';fields.mins.el.value=''}
+    if(key==='onset'&&fields.sev.el.value==='1')fields.mins.el.value='';
     render()
    };
    return el
@@ -10059,6 +10063,7 @@ function mountKit(host){
   };
   let copied=false;
   let following=false;
+  let customBag=false,methodVisible=false;
   const a=grid(0);
   field(a,'now',num('現在Na',60,160,'mEq/L'));
   field(a,'low',num('24h最低Na',60,160,'mEq/L'));
@@ -10078,21 +10083,27 @@ function mountKit(host){
   const optional=grid(0);
   field(optional,'risk',t.fields[5]);
   field(optional,'onset',sel('発症から','急性 <48h|48h以上|不明'));
-  field(a,'method',sel('重症初回 ｜ 手順を1つ選択','欧州・3%固定量|3%・著しい体格差 2 mL/kg|3%・専門管理下の持続換算|英国DBTH・2.7%製剤|2.72%・100 mL置換'),true);
-  fields.method.el.options[0].text='欧州・3%固定量（既定）';
+  field(a,'method',sel('重症初回 ｜ 手順を1つ選択','欧州・3%固定量|3%・著しい体格差 2 mL/kg|3%・専門管理下の持続換算|英国DBTH・2.7%製剤|2.7%（実濃度2.72%）・100 mL置換'),true);
+  fields.method.el.options[0].text='欧州・3%固定量';
   fields.method.el.remove(1);
   const methods=make(a,'div','kit-options na-wide ely-methods');
-  for(const [key,title] of [['4','2.72% ボーラス（置換）'],['','3% ボーラス']]){
+  for(const [key,title] of [['4','2.7% ボーラス（置換）'],['','3% ボーラス']]){
    const btn=button(methods,title,()=>{if(fields.method.el.value!==key){fields.method.el.value=key;fields.method.el.onchange()}});
    btn.dataset.bolus=key||'0'
   }
   panels[0].insertBefore(methods,a);
   const recipe=make(panels[0],'div','na-text');
   methods.after(recipe);
+  const bagExample=make(panels[0],'div','na-bag-example');
+  make(bagExample,'small','','初回の照合例 ｜ 重症症状・急性有症状など');
+  make(bagExample,'strong','','2.7%食塩水（実濃度2.72%）');
+  make(bagExample,'b','','100 mLを20分で静注　300 mL/h');
+  make(bagExample,'small','','適応を確認。100 mLで停止し、症状・Naを再評価。');
+  methods.after(bagExample);
   const order=grid(0);
   field(order,'dose',num('指示量（1袋内）',0.1,100,'mL'));
   field(order,'mins',num('指示時間（整数）',1,60,'分'));
-  const whole=button(order,'指示量100 mLを確認 → 入力',()=>{fields.dose.el.value='100';render()},'ely-action');
+  const whole=button(order,'指示量100 mLを確認 → 入力',()=>{customBag=true;fields.dose.el.value='100';render()},'ely-action');
   const quick=make(panels[0],'div','ely-brief');quick.setAttribute('aria-live','polite');
   const lead=button(panels[0],'',()=>quick.scrollIntoView({block:'center'}),'ely-lead');
   methods.after(lead);
@@ -10175,14 +10186,18 @@ function mountKit(host){
    fields.ordered.label.hidden=!post;
    const showMethod=['','0','1'].includes(fields.sev.el.value)&&['','0'].includes(fields.stage.el.value);
    const moderate=fields.sev.el.value==='1';
+   if(showMethod&&!methodVisible)fields.method.el.value='4';
+   methodVisible=showMethod;
    if(moderate&&fields.method.el.value!=='4')fields.method.el.value='';
    fields.method.label.hidden=!showMethod||moderate;
    const changing=showMethod&&fields.method.el.value==='4';
    const customTime=changing&&moderate&&fields.stage.el.value==='0'&&fields.onset.el.value!=='0';
-   fields.dose.label.hidden=!changing||moderate;
-   fields.mins.label.hidden=order.hidden=!changing||moderate&&!customTime;
+   const severeBag=changing&&fields.sev.el.value==='0'&&fields.stage.el.value==='0';
+   if(severeBag&&!customBag){fields.dose.el.value='100';fields.mins.el.value='20'}
+   fields.dose.label.hidden=!severeBag;
+   fields.mins.label.hidden=order.hidden=!severeBag&&!customTime;
    recipe.hidden=!changing;
-   recipe.textContent=changing?'生食100 mLから20 mL抜く → 10% NaCl 20 mLを加える。1袋100 mL・2.72%。'+(moderate?'英国DBTHの急性有症状などの例は2.7%製剤。2.72%の使用は院内手順と照合。':'初回量は院内指示と照合。'):'';
+   recipe.textContent=changing?'生食100 mLから20 mL抜く → 10% NaCl 20 mLを加える。全100 mL。英国DBTHの例は2.7%製剤。置換液の使用は院内手順と照合。':'';
    const maxMl=changing?100:fields.ml.def.max;
    fields.base.label.hidden=fields.stage.el.value==='0'&&!fields.base.el.value;
    for(const [key,{def,el,label}] of Object.entries(fields)){
@@ -10200,6 +10215,10 @@ function mountKit(host){
    }
    v.invalid=errors.length>0;
    const r=kitNaReview(t,v);
+   // Only display an unpersonalized example before assessment. Never overlay a hold or a follow-up.
+   bagExample.hidden=!changing||v.invalid||v.now!=null||v.low!=null||v.base!=null||v.prev!=null||v.peak!=null||
+    v.sev!=null||v.stage!=null||v.tonic!=null||v.onset!=null||v.vol!=null||v.osm!=null||v.glu!=null||
+    v.flow!=null||v.surge!=null||v.k!=null||!!r.alerts||!!r.action;
    afterNa.hidden=!(v.stage===0&&v.method===4&&v.now!=null&&v.now<130&&(v.sev===1||v.sev===0&&v.dose===100)&&!r.hold||r.follow?.repeat);
    afterNa.textContent=post?'2回目も投与済み → 再評価':'100 mL投与済み → 再評価';
    afterTab.hidden=afterNa.hidden;afterTab.textContent=afterNa.textContent;
@@ -10213,7 +10232,7 @@ function mountKit(host){
    if(post)same.hidden=v.base==null||v.now==null||v.base>v.now||v.prev!=null&&v.prev<v.base||fields.low.el.value!=='';
    methods.hidden=!showMethod;
    for(const b of methods.children)b.setAttribute('aria-pressed',String(+b.dataset.bolus===(v.method??0)));
-   whole.hidden=moderate||!!fields.dose.el.value;
+   whole.hidden=!severeBag||!!fields.dose.el.value;
    showBrief(quick,r);
    if(r.preview){
     lead.dataset.preview='true';
