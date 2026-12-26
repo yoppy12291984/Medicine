@@ -1456,11 +1456,18 @@ main .quick-result-source{margin-bottom:1px}
 
 #kit-tool .na-now{scroll-margin-top:calc(var(--calc-top, 100px) + 55px)}
 #kit-tool .na-now .na-due{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;color:var(--ink);font-weight:550}
-#kit-tool .na-root>.na-rail{grid-template-columns:.82fr 1.1fr 1.1fr 1.3fr .8fr}
+#kit-tool .na-root:not(.k-root)>.na-rail{grid-template-columns:.82fr 1.1fr 1.1fr 1.3fr .8fr}
 #kit-tool .na-root>.na-rail button{min-height:44px;white-space:nowrap;padding:0;font-size:12px}
 @media(max-width:359px){#kit-tool .na-root>.na-rail button{font-size:11px}}
 #kit-tool .na-entry{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;padding:6px 9px;margin:4px 0 8px;font-size:13px;font-weight:600;color:var(--pine);background:var(--pine-soft);border-radius:2px}
 #kit-tool .na-entry small{font-size:11px;font-weight:500}
+#kit-tool .k-root.k-low .na-rail{grid-template-columns:.8fr 1.2fr 1.3fr .7fr}
+#kit-tool .k-low .k-picks{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+#kit-tool .k-low .k-picks button{font-size:12px}
+#kit-tool .k-low .k-iv .kit-options button:first-child{grid-column:1/-1}
+#kit-tool .k-low .k-ref{border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}
+#kit-tool .k-low .k-ref b{color:var(--pine)}
+#kit-tool .k-low .k-row{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-variant-numeric:tabular-nums;margin:4px 0}
 #kit-tool .na-comparison{margin:6px 0 10px;font-size:13px}
 #kit-tool .na-comparison table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 #kit-tool .na-comparison :is(th,td){padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;font-weight:500}
@@ -2692,7 +2699,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.99.1';
+const APP_VERSION = 'v2.100.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -8442,14 +8449,22 @@ function clinicalTools(){
  Object.assign(list.at(-1),{phase:'na',short:'Na予測',extra:[['補正上限',naLimit]]});
  const kCheck='重症では連続心電図、Kを2〜4時間ごとに再検し症状・心電図・腎機能・尿量と合わせ追加判断。悪化時は直ちに再評価。低Mg、消化管喪失、利尿薬、低栄養や栄養再開時のP・Mgを確認。';
  const kLimit='KCL注キット「テルモ」1 mEq/mL。専用針で希釈混和。キットをシリンジポンプに装着しない。原液静注・急速静注不可。国内上限40 mEq/L、20 mEq/h、100 mEq/日。末梢は米国レビューの10 mEq/h以下で照合。10 mEq/h以上は連続心電図。';
- const kPO='国内・塩化カリウム徐放錠600 mg「St」は1錠8 mEq、成人通常2錠（16 mEq）を1日2回食後、計32 mEq/日。製剤間で錠数を流用しない。';
- const kBan='徐放錠は高度腎障害（前日尿量500 mL以下、直前20 mL/h以下、高窒素血症等）、未治療のアジソン病、消化管通過障害、エプレレノン（高血圧症）やエサキセレノン併用等は禁忌。';
- const kIV='一般補正の調製例　KCl 20 mEq（20 mL）＋生食480 mL＝全500 mL。100 mL/hで5時間なら4 mEq/h。糖による細胞内移行を避けるため糖なしの液を検討。緊急時の初期量・速度は監視下で別に決定。';
+ // Adult label units. Each example is a separate regimen, never a substitution.
+ const kPO=[
+  {short:'塩化K末',name:'塩化カリウム「ヤマゼン」原末100%',unit:'g',meq:13.4,
+   examples:[[3,3],[2,2],[4,4]],label:'成人通常2〜10 g/日を数回に分割。多量の水と服用。',note:'KとClを補給。低Cl性アルカローシスにも適応。原末1 g中KCl 1 gの規格に限る。'},
+  {short:'アスパラK',name:'アスパラカリウム錠300 mg',unit:'錠',meq:1.8,
+   examples:[[3,3],[6,3],[9,3]],label:'成人通常3〜9錠/日を3回に分割。',note:'Clを含まない。低Cl性アルカローシスを伴う場合はCl補給も検討。散50%・アスパラ配合錠とは別。'},
+  {short:'KCl徐放錠',name:'塩化カリウム徐放錠600 mg「St」',unit:'錠',meq:8,
+   examples:[[4,2]],label:'成人通常1回2錠、1日2回食後。噛み砕かず多めの水で服用。',note:'スローケー錠600 mgは国内販売中止。ここでは「St」の添文で照合。'}
+ ];
+ const kBan='主な禁忌は重篤な腎障害（前日尿量500 mL以下・直前20 mL/h以下等）、高K、消化管通過障害、高K性周期性四肢麻痺、成分過敏、アジソン病（徐放錠は未治療）、エプレレノン（高血圧症）・エサキセレノン併用。製剤別の添文とK保持性薬・他のK補充を照合。';
+ const kIV='調製例　KCl 20 mEq（20 mL）＋生食500 mL＝全520 mL。100 mL/hで5時間12分なら約3.85 mEq/h。生食を480 mLにして全500 mLなら同じ流量で5時間、4 mEq/h。糖による細胞内移行を避けるため糖なしの液を検討。緊急時の初期量・速度は監視下で別に決定。';
  const sk=n('血清K','mEq/L',0.1,15);
- add('hypok','低K血症の補正','低カリウム・内服か点滴か・再検',
+ add('hypok','低K血症の補正','低カリウム・塩化カリウム末・アスパラカリウム・スローケー・内服と点滴',
   [sk,pick('心電図異常・重い筋力低下等','あり|なし|未評価'),pick('腎機能・尿量','低下・乏尿・未評価|確認済み・保たれている'),pick('経口摂取・消化管','可能・通過良好|困難|未評価')],
   (k,ecg,renal,oral,context={})=>kitKText(kitKReview(lowTool,{...context,k,ecg,renal,oral},list.find(t=>t.id==='kmix'))),
-  '成人。K ≤2.5、心電図異常、麻痺・呼吸筋症状は入力を待たず緊急評価。採血値だけで補正総量を決めない。','k kc kh refeed kFollow sal');
+  '成人。K ≤2.5、心電図異常、麻痺・呼吸筋症状は入力を待たず緊急評価。採血値だけで補正総量を決めない。','k kpow kasp kc slowEnd kh refeed kFollow sal');
  const lowTool=Object.assign(list.at(-1),{phase:'k',short:'内服・点滴',ban:kBan,po:kPO});
  add('kmix','KClの希釈と流量','低K・mEq/h・同時投与・日量',
   [n('このバッグの総K量','mEq',0.01,500),n('調製後の全量','mL',1,20000),n('投与時間','時間',0.01,24),n('当日他のK量（並行分含む）','mEq',0,1000),n('同時に流す別のK速度','mEq/h',0,1000),pick('経路・連続心電図','末梢・監視なし|末梢・監視あり|中心・監視なし|中心・監視あり')],
@@ -8458,7 +8473,7 @@ function clinicalTools(){
    return (over.length?'!要見直し　'+over.join('・'):'計算上の流量 '+fmt(v/h)+' mL/h')+'\n'+fmt(c)+' mEq/L ｜ バッグ '+fmt(r)+' mEq/h\n並行込み '+fmt(net)+' mEq/h ｜ 当日 '+fmt(k+other)+' mEq\n'+
     (over.length?'設定前に修正。'+(c>40?'このK量なら最終液量は最低 '+fmt(k*25)+' mL。容量負荷が困難なら専門医へ。':''):'Kを含まない生食なら '+fmt(v-k)+' mL ＋ 1 mEq/mL製剤 '+fmt(k)+' mL。腎機能・水分制限・再検予定を照合。')
   },kLimit+' 上限内でも安全を保証しない。並行投与がなければ速度に0。','k kh');
- Object.assign(list.at(-1),{phase:'k',short:'希釈・ポンプ',templates:[['10 mEq / 全250 mL',[10,250,2.5]],['20 mEq / 全500 mL',[20,500,5]]],extra:[['調製と再検',kIV+'\n'+kCheck]]});
+ Object.assign(list.at(-1),{phase:'k',short:'希釈・ポンプ',templates:[['生食500 mL ＋ 20 mEq → 全520 mL',[20,520,5.2]],['10 mEq / 全250 mL',[10,250,2.5]],['20 mEq / 全500 mL',[20,500,5]]],extra:[['調製と再検',kIV+'\n'+kCheck]]});
  const caWarn='ジギタリス服用時は国内CKDガイドで禁忌。カルチコールは高K適応外で、重篤な腎不全・高Ca・腎結石は添文禁忌。緊急専門判断と院内手順を優先。Ca塩を同じmLで置換しない。';
  const caText='国内CKDガイドの例 ｜ 心電図監視下でグルコン酸Ca 8.5% 10 mLを5分かけて静注（2 mL/分）。直後に心電図を再評価。'+caWarn;
  add('hyperk','高K血症の初期対応','高カリウム・心筋保護・GI療法・再検',
@@ -8708,6 +8723,9 @@ function clinicalSources(){return {
  ods:["補正上限とODS","https://pmc.ncbi.nlm.nih.gov/articles/PMC10843202/"],
  ten:["PMDA 食塩液10%","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/470034_3319403G1038_1_06"],
  sal:["PMDA 生食","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/650014_3311401A7079_1_03"],
+ kpow:["PMDA 塩化カリウム原末","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/800084_3229001X1029_1_05"],
+ kasp:["PMDA アスパラカリウム","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530100_3229005B1038_3_01"],
+ slowEnd:["国立医薬品食品衛生研究所・スローケー","https://www.nihs.go.jp/drug/ecqaged/bluebook/a/o_PotassiumChloride_Srt_01.pdf"],
  kc:["PMDA 塩化K徐放錠","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/300094_3229002G1082_1_02"],
  kh:["AAFP K異常","https://www.aafp.org/afp/2023/0100/potassium-disorders-hypokalemia-hyperkalemia"],
  refeed:["再栄養と電解質","https://pmc.ncbi.nlm.nih.gov/articles/PMC6947262/"],
@@ -8972,6 +8990,18 @@ function kitSchedule(gt,kt=gt){
  if(kitKTime(kt,0))parts.push('K　'+[60,120,240,360,1440].map(m=>kitKTime(kt,m)).join('　'));
  return parts.join('\n')
 }
+function kitOralK(t,product=0,example=0){
+ if(!Number.isInteger(product)||!Number.isInteger(example))return null;
+ const med=t.po[product],dose=med?.examples[example];
+ if(!dose)return null;
+ const [daily,times]=dose,each=daily/times;
+ const amount=n=>Number((med.meq*n).toFixed(2));
+ const unit=med.unit==='g'?' g':'錠';
+ const label=daily+unit+' 分'+times;
+ const amountLine='1回'+each+unit+'（'+amount(each)+' mEq）× '+times+'回'+(product===2?' 食後':'');
+ const total=amount(daily)+' mEq/日';
+ return {label,amount:amountLine+' ＝ '+total,order:label+' ｜ '+amountLine+' ＝ '+total,summary:label+'　'+amountLine+'\n計 '+total,name:med.name,usage:med.label,note:med.note,per:'1'+unit+' ＝ '+med.meq+' mEq'}
+}
 function kitKText(r){
  return (r.warning?'!'+r.warning+'\n':'')+[r.initial,r.ca,r.prep,r.times,r.check,r.care].filter(Boolean).join('\n')
 }
@@ -9082,6 +9112,7 @@ function kitKReview(t,v,mix){
     ['血糖','GI直前、開始後30・60・90・120分、以降毎時6時間まで。遅発低血糖に注意。'+(plan===5?'持続中・終了後も監視を継続。':'')]);
   }else brief.push(['確認','原因・上昇速度・溶血を評価。心電図異常や急変は緊急対応。']);
  }else{
+  const oralDose=kitOralK(t,v.product,v.example);
   const urgent=ecg===0||k!=null&&k<=2.5;
   const valid=k!=null&&k<3.5&&k>2.5&&renal===1&&ecg===1&&!invalid;
   if(urgent)initial.push('重症所見。通常のバッグを待たず監視下で緊急静脈補正の適否を判断。');
@@ -9091,7 +9122,11 @@ function kitKReview(t,v,mix){
   if(valid&&oral===1)initial.push('内服困難。静脈補正の適否を確認。');
   if(valid&&oral!==0&&oral!==1)initial.push('経口摂取・消化管を確認。');
   if(!valid)prep='実測K・重症所見・腎機能を確認。緊急例や腎障害には通常の設定例を適用しません。';
-  else if(oral===0)prep=v.poOK===1?t.po+' 他のK製剤も合算し、漫然と重ねない。':'徐放錠の禁忌・併用薬を確認。'+t.ban;
+  else if(oral===0){
+   if(!oralDose)prep='製剤・例を選び直してください。';
+   else if(v.poOK!==1)prep='内服例の表示前に、禁忌・併用薬・規格を確認。'+t.ban;
+   else prep='成人の処方例 ｜ '+oralDose.name+'\n'+oralDose.order+'\n'+oralDose.per+'。'+oralDose.usage+'\n'+oralDose.note+'\n内服・輸液のKを合算し、重複を避ける。'
+  }
   else if(oral===1){
    const {amt,vol,duration,other,parallel,line}=v;
    if(!mix||[amt,vol,duration,other,parallel,line].some(x=>x==null))prep='K量・全量・時間・他のK量・並行速度・経路を入力。並行分なしを確認したときだけ0。';
@@ -9103,7 +9138,9 @@ function kitKReview(t,v,mix){
     }else if(vol>1000||amt>40){prep='大容量・大量のため通常調製の表示を保留。分割と再検を含め個別に薬剤部と照合。'}
     else if(v.ivOK!==1)prep='製剤規格・容量負荷と他の補液を確認してください。';
     else{
-     prep='生食 '+vol+' mLから '+amt+' mL抜く（表示容量基準）。\n生食 '+fmt(vol-amt)+' mL ＋ KCl 1 mEq/mL製剤 '+amt+' mL → 全'+vol+' mL\n'+result.split('\n').slice(0,3).join('\n')+'\n輸液ポンプを使用。'+duration+'時間で全'+vol+' mL。予定量で停止。';
+     const direct=amt===20&&vol===520;
+     const bag=direct?'生食 500 mLに抜かずに添加（表示容量基準）。':'生食 '+vol+' mLから '+amt+' mL抜く（表示容量基準）。';
+     prep=bag+'\n生食 '+fmt(vol-amt)+' mL ＋ KCl 1 mEq/mL製剤 '+amt+' mL → 全'+vol+' mL\n'+result.split('\n').slice(0,3).join('\n')+'\n輸液ポンプを使用。'+(direct&&duration===5.2?'5時間12分':duration+'時間')+'で全'+vol+' mL。予定量で停止。';
      if(v.kt)times='バッグ終了予定　'+kitKTime(v.kt,duration*60)+'（終了前にも再検の要否を確認）'
     }
    }
@@ -9132,12 +9169,16 @@ function kitKReview(t,v,mix){
    if(oral!==0&&oral!==1)left.push('経口可否を選択');
    brief.push(['確認',left.join(' ／ ')]);
   }else if(oral===0){
-   if(v.poOK!==1)brief.push(['薬剤','塩化カリウム徐放錠。下で禁忌・併用薬・規格を照合。']);
-   else{hold=false;brief.push(['薬剤',t.po],['注意','他のK製剤も合算し、重複を避ける。'])}
+   if(!oralDose||v.poOK!==1)brief.push(['薬剤','下で内服製剤と分割例を選び、禁忌・併用薬・規格を照合。']);
+   else{
+    hold=false;heading='経口補正 ｜ 成人の処方例';
+    brief.push(['薬剤',oralDose.name+'\n'+oralDose.summary],['服用',oralDose.usage],['注意',oralDose.note+' 他のK補充と合算。'])
+   }
   }else if(prep.startsWith('生食 ')){
    hold=false;
+   const span=v.amt===20&&v.vol===520&&v.duration===5.2?'5時間12分':v.duration+'時間';
    brief.push(['薬剤','KCl '+v.amt+' mEq ＋ 生食 '+fmt(v.vol-v.amt)+' mL → 全'+v.vol+' mL。輸液ポンプ使用・原液静注禁止。'],['調製',prep.split('\n').slice(0,2).join('\n')],
-    ['速度',fmt(v.vol/v.duration)+' mL/hで'+v.duration+'時間（'+fmt(v.amt/v.duration)+' mEq/h）'],
+    ['速度',fmt(v.vol/v.duration)+' mL/hで'+span+'（'+fmt(v.amt/v.duration)+' mEq/h）'],
     ['照合','並行込み '+fmt(v.amt/v.duration+v.parallel)+' mEq/h ｜ 当日 '+fmt(v.amt+v.other)+' mEq'+'。輸液ポンプを使用。原液・急速静注禁止。']);
   }else brief.push(['薬剤','KClを生食で希釈し点滴。原液静注禁止。'],['確認',prep]);
   if(k!=null&&k<3.5)brief.push(['再検',check[0]]);
@@ -9969,10 +10010,11 @@ function mountKit(host){
   const alarm=make(root,'div','kit-alert');alarm.setAttribute('role','alert');
   const fields={},panes=[],tabsK=[];
 
-  const names=high?['初動・Ca','GI調製','再検']:['初動','内服・点滴','再検'];
+  let product=0,example=0;
+  const names=high?['初動・Ca','GI調製','再検']:['初動','内服・点滴','再検','内服早見'];
   function show(i){
 
-   jump.hidden=i===2;
+   jump.hidden=i>=2;
    (i===0?inline:full).append(editor);
    panes.forEach((p,j)=>{p.hidden=i!==j;tabsK[j].setAttribute('aria-pressed',String(i===j))});
    render()
@@ -10064,11 +10106,50 @@ function mountKit(host){
    make(editor,'div','na-caption','高血糖時の糖負荷・容量制限・高張糖液の経路は個別に判断。レギュラーインスリンのバイアルと専用注射器、血糖監視体制を確認。高Kに対する使用は国内適応外。');
    field(make(editor,'div','na-grid'),'giOK',choice('指示・単位・糖負荷・容量・経路・監視','要相談・不明|すべて照合済'),'',true);
   }else{
+   root.classList.add('k-low');rail.insertBefore(tabsK[3],tabsK[1]);
+   make(panes[3],'h3','kit-rx-section','内服K ｜ 成人の換算例');
+   make(panes[3],'div','na-caption','各行は別の例です。併用・等量置換はしません。血清Kだけで処方量は決まりません。');
+   const refs=make(panes[3],'div','k-examples');
+   t.po.forEach((med,i)=>{
+    const box=make(refs,'section','k-ref');
+    make(box,'b','',med.name);
+    make(box,'div','na-caption',kitOralK(t,i).per+'。'+med.label);
+    med.examples.forEach((_,j)=>{
+     const row=make(box,'div','k-row');
+     const {label:daily,amount}=kitOralK(t,i,j);
+     make(row,'span','',daily);
+     make(row,'span','',amount)
+    });
+    make(box,'div','na-caption',med.note)
+   });
+   make(panes[3],'div','na-caption',t.ban);
+   button(panes[3],'初動で状態と製剤を確認 →',()=>show(0),'kit-rx-link');
    const po=make(editor,'div','na-grid');
+   const products=make(po,'div','kit-options k-picks');
+   const examples=make(po,'div','kit-options k-picks');
+   const unit=make(po,'div','na-wide na-caption');
+   function selectProduct(i){
+    product=i;example=0;fields.poOK.el.value='';
+    [...products.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    examples.replaceChildren();
+    const med=t.po[i];
+    unit.textContent=med.name+' ｜ '+kitOralK(t,i).per;
+    med.examples.forEach((_,j)=>{
+     const b=button(examples,kitOralK(t,i,j).label,()=>{
+      if(example===j)return;
+      example=j;fields.poOK.el.value='';
+      [...examples.children].forEach((node,k)=>node.setAttribute('aria-pressed',String(k===j)));
+      render()
+     });
+     b.setAttribute('aria-pressed',String(j===0))
+    })
+   }
+   t.po.forEach((med,i)=>button(products,med.short,()=>{if(i!==product){selectProduct(i);render()}}));
    field(po,'poOK',choice('内服の禁忌・併用薬・規格','該当・未確認|禁忌なし・照合済'),'',true);
+   selectProduct(0);
    make(po,'div','na-wide na-caption',t.ban);
    const iv=make(editor,'div','k-iv');
-   make(iv,'div','na-caption','1 mEq/mLのKCL注キット「テルモ」＋ Kを含まない生食。生食から添加分を先に抜き、専用針で添加・十分に混和。原液静注・急速投与・キットのシリンジポンプ使用は禁止。');
+   make(iv,'div','na-caption','1 mEq/mLのKCL注キット「テルモ」＋ Kを含まない生食。生食500 mLに20 mL追加で全520 mL。全500 mLにする場合は先に20 mL抜く。専用針で添加し十分に混和。原液静注・急速投与・キットのシリンジポンプ使用は禁止。');
    const presets=make(iv,'div','kit-options');
    const noOther=button(iv,'他のK投与なしと確認 → 両方に0',()=>{
     fields.other.el.value='0';fields.parallel.el.value='0';fields.ivOK.el.value='';render()
@@ -10133,6 +10214,7 @@ function mountKit(host){
     }else v[key]=x
    }
    v.invalid=errors.length>0;
+   if(!high){v.product=product;v.example=example}
    const r=kitKReview(t,v,mix);
    const onFirst=!panes[0].hidden;
    if(answer.parentElement!==(onFirst?detail:panes[1])){
@@ -10144,7 +10226,12 @@ function mountKit(host){
    if(r.hold)detail.open=false;
    if(!high){
     root.querySelector('[data-no-other-k]').hidden=fields.other.el.value!==''||fields.parallel.el.value!=='';
-    fields.poOK.label.parentElement.hidden=v.oral!==0;
+    const cleared=v.k==null&&v.ecg==null&&v.renal==null&&v.oral==null;
+    const allowed=r.eligible&&v.oral===0&&!v.invalid;
+    const ref=root.querySelector('.k-examples');
+    ref.hidden=!(allowed&&v.poOK!==0||cleared&&!v.invalid);
+    ref.previousElementSibling.textContent=ref.hidden?'内服例は保留中。初動で血清K、重症所見、腎機能・尿量、経口可否、禁忌を確認してください。':'各行は別の例。併用・等量置換はしません。血清Kだけで処方量は決まりません。';
+    fields.poOK.label.parentElement.hidden=!allowed;
     entry.hidden=v.oral!==0&&v.oral!==1
    }
    showBrief(quick,r);
