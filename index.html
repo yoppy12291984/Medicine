@@ -22,7 +22,7 @@
   --shadow:0 1px 2px rgba(31,42,48,.05);
   --shadow-lg:0 8px 30px rgba(31,42,48,.14);
   --radius:12px;
-  --list-title-size:13.5px;
+  --list-title-size:12px;
   --font-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
   --font-display:"Space Grotesk","Zen Kaku Gothic New",sans-serif;
   --font-stamp:"Hiragino Mincho ProN","Yu Mincho",serif;
@@ -196,7 +196,7 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px 90px;overflow-x:hidden}
 .dp-task input[type=checkbox]{width:17px;height:17px;flex-shrink:0;accent-color:var(--pine)}
 .dp-task.done span{text-decoration:line-through;color:var(--ink-soft)}
 .ward-card .wc-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
-.ward-card .wc-id{font-weight:700;font-size:var(--list-title-size)}
+.ward-card .wc-id{font-weight:500;font-size:var(--list-title-size)}
 .ward-card .wc-num{font-weight:700;font-size:13px;color:var(--ink-soft);background:var(--wash);border-radius:6px;padding:1px 8px;flex-shrink:0}
 .ward-card .wc-wing{font-weight:700;font-size:12.5px;color:var(--pine);background:var(--pine-soft);border-radius:6px;padding:1px 8px;flex-shrink:0}
 .ward-card .wc-demo{font-size:12.5px;color:var(--ink-soft);margin-left:2px}
@@ -287,7 +287,7 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px 90px;overflow-x:hidden}
 .cloud-btns .btn{flex:1;min-width:130px}
 .plan-card .theme-row{display:flex;align-items:flex-start;gap:9px;margin-bottom:5px}
 .plan-card .theme-check{width:20px;height:20px;flex-shrink:0;margin-top:1px;accent-color:var(--pine);cursor:pointer}
-.plan-card .theme{font-weight:700;font-size:var(--list-title-size);flex:1}
+.plan-card .theme{font-weight:500;font-size:var(--list-title-size);flex:1}
 .plan-card .theme-done{text-decoration:line-through;color:var(--ink-soft)}
 .due-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px}
 .due-row .date{font-weight:700;color:var(--ink)}
@@ -344,7 +344,7 @@ table.dtable th{text-align:left;font-size:11.5px;font-weight:700;color:var(--ink
 table.dtable td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 table.dtable tr{cursor:pointer}
 table.dtable tbody tr:hover{background:var(--paper)}
-table.dtable .t-title{font-size:var(--list-title-size);font-weight:700;color:var(--ink);max-width:280px}
+table.dtable .t-title{font-size:var(--list-title-size);font-weight:500;color:var(--ink);max-width:280px}
 table.dtable .t-cat{color:var(--pine);font-size:12px;white-space:nowrap}
 table.dtable .t-date{color:var(--ink-soft);font-size:12px;white-space:nowrap}
 table.dtable .t-tags{display:flex;flex-wrap:wrap;gap:3px}
@@ -354,12 +354,10 @@ table.dtable .t-conf{white-space:nowrap}
 #paperTable table.dtable,#galleryTable table.dtable,#studyTable table.dtable{table-layout:fixed;min-width:0}
 #paperTable .sel-cell,#galleryTable .sel-cell,#studyTable .sel-cell{width:44px}
 #paperTable .t-title,#galleryTable .t-title,#studyTable .t-title{max-width:none;padding:0}
-#paperGrid,#galleryGrid,#studyGrid{grid-template-columns:1fr;gap:8px}
-.compact-resource{display:block;width:100%;min-height:56px;padding:12px 16px;text-align:left;line-height:1.5}
-.compact-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal;font-size:var(--list-title-size);font-weight:700}
+.compact-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal;font-size:var(--list-title-size);font-weight:500}
 .compact-meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:12px;font-weight:400;color:var(--ink-soft);overflow-wrap:anywhere}
 .compact-meta>span{min-width:0}
-.dtable .compact-resource{border:0;background:transparent;padding:12px}
+.dtable .compact-resource{border:0;background:transparent}
 .compact-resource:focus-visible{outline:2px solid var(--pine);outline-offset:-3px}
 .resource-filters{margin-bottom:12px}
 .resource-filters>summary{cursor:pointer;color:var(--ink-soft);min-height:44px;padding:10px 0;font-size:13px}
@@ -368,17 +366,17 @@ table.dtable .t-conf{white-space:nowrap}
 #paperViewToggle,#galleryViewToggle,#studyViewToggle{min-height:44px;flex-shrink:0}
 .case-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;box-shadow:var(--shadow);cursor:pointer}
 .case-card:hover{border-color:var(--pine)}
-#caseGrid{grid-template-columns:1fr;gap:6px}
-#caseGrid .case-name{border-radius:4px;box-shadow:none}
+:is(#caseGrid,#noteGrid,#txGrid,#ddxGrid,#paperGrid,#galleryGrid,#studyGrid){grid-template-columns:1fr;gap:6px}
+main :is(.case-card,.ward-card,.plan-card){border-radius:4px;box-shadow:none}
 #caseTable table.dtable{min-width:0;table-layout:fixed}
 #caseTable .dtable .t-title{max-width:none;padding:0}
 #caseTable .case-name-link{border:0;background:transparent}
-#caseGrid .case-name,#caseTable .case-name-link{display:block;position:relative;width:100%;min-height:44px;padding:9px 26px 9px 10px;text-align:left;font-size:var(--list-title-size);font-weight:500;line-height:1.6;overflow-wrap:anywhere}
-#caseGrid .case-name::after,#caseTable .case-name-link::after{content:"";position:absolute;top:50%;right:12px;width:5px;height:5px;border:solid var(--ink-soft);border-width:1px 1px 0 0;transform:translateY(-50%) rotate(45deg);opacity:.7}
-#caseTable .dtable-wrap{border:0;border-radius:0;background:transparent}
-#caseTable table.dtable th{padding:7px 10px;font-size:11px;font-weight:500;background:var(--surface)}
+main :is(.case-name,.case-name-link,.note-name-button,.tx-name-button,.compact-resource,.quick-result,.learning-short-row){display:block;position:relative;width:100%;min-height:44px;padding:9px 26px 9px 10px;text-align:left;font-size:var(--list-title-size);font-weight:500;line-height:1.6;overflow-wrap:anywhere}
+main :is(.case-name,.case-name-link,.note-name-button,.tx-name-button,.compact-resource,.quick-result,.learning-short-row)::after{content:"";position:absolute;top:50%;right:12px;width:5px;height:5px;border:solid var(--ink-soft);border-width:1px 1px 0 0;transform:translateY(-50%) rotate(45deg);opacity:.7}
+main .dtable-wrap,main .ward-table-wrap{border:0;border-radius:0;background:transparent}
+main table.dtable th,main .ward-table th{padding:7px 10px;font-size:11px;font-weight:500;background:var(--surface)}
 #caseTable th span{float:right;font-variant-numeric:tabular-nums}
-#caseTable .case-name-link:is(:hover,:active){background:var(--pine-soft)}
+main :is(.case-name-link,.note-name-button,.tx-name-button,.compact-resource,.quick-result,.learning-short-row):is(:hover,:active){background:var(--pine-soft)}
 #caseGrid .case-name:focus-visible,.case-name-link:focus-visible{outline:2px solid var(--pine);outline-offset:-3px}
 #caseTable .sel-cell{width:44px}
 .case-filters{margin:0}
@@ -408,12 +406,11 @@ table.dtable .t-conf{white-space:nowrap}
 #caseShow textarea{background:var(--surface);color:var(--ink);font-size:16px;padding:12px;border:1px solid var(--line);resize:none}
 #caseShowText{font-size:clamp(17px,2.4vw,23px)}
 #caseShow .btn{min-height:48px;flex:1}
-#viewCases{--list-title-size:12px}
 .case-tools{position:relative;margin-bottom:8px}
 .case-search-line,.case-choices,#caseFilters>summary,#caseViewToggle{display:flex;align-items:center;gap:6px}
 .case-search-line,.case-choices{border-bottom:1px solid var(--line);height:44px}
-.case-tools svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.case-search-line>svg{color:var(--ink-soft);margin-left:3px}
+.case-tools svg,.list-search svg,.quick-search-box svg,main :is(.resource-filters,.tx-filters,.note-filters)>summary>svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.case-search-line>svg,.list-search>svg,.quick-search-box>svg{color:var(--ink-soft);margin-left:3px}
 #viewCases #caseSearch{flex:1;min-width:0;border:0!important;padding:0 3px}
 #viewCases #caseSearch::placeholder{font-size:12px}
 #viewCases #caseSearch:not(:focus){font-size:12px!important}
@@ -435,13 +432,11 @@ table.dtable .t-conf{white-space:nowrap}
 .case-choices label:focus-within{color:var(--pine);box-shadow:inset 0 -2px var(--pine)}
 .case-choices label select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 @media(max-width:359px){.case-choices{gap:7px}.case-choices label{gap:4px}.case-choices label>span{font-size:11px}}
-#noteGrid,#txGrid{grid-template-columns:1fr;gap:8px}
-.note-name-button,.tx-name-button{display:block;width:100%;min-height:56px;padding:12px 16px;text-align:left;font-size:var(--list-title-size);font-weight:700;line-height:1.5}
 .note-name-text,.tx-name-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal}
 .note-name-button:focus-visible,.tx-name-button:focus-visible{outline:2px solid var(--pine);outline-offset:-3px}
 #noteTable table.dtable,#txTable table.dtable{min-width:0;table-layout:fixed}
 #noteTable .dtable .t-title,#txTable .dtable .t-title{max-width:none;padding:0}
-#noteTable .note-name-button,#txTable .tx-name-button{border:0;background:transparent;padding:12px}
+#noteTable .note-name-button,#txTable .tx-name-button{border:0;background:transparent}
 #noteTable .sel-cell,#txTable .sel-cell{width:44px}
 .note-filters,.tx-filters{margin-bottom:12px}
 .note-filters>summary,.tx-filters>summary{cursor:pointer;color:var(--ink-soft);min-height:44px;padding:10px 0;font-size:13px}
@@ -449,7 +444,7 @@ table.dtable .t-conf{white-space:nowrap}
 #viewNotes>.filter-bar input[type=search],#viewTx>.filter-bar input[type=search]{min-width:0;min-height:44px}
 #noteViewToggle,#txViewToggle{min-height:44px;flex-shrink:0}
 .case-card .cat{font-size:11px;letter-spacing:.08em;color:var(--pine);font-weight:700;margin-bottom:2px}
-.case-card .title{font-weight:700;font-size:var(--list-title-size);margin-bottom:6px}
+.case-card .title{font-weight:500;font-size:var(--list-title-size);margin-bottom:6px}
 .card-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;min-height:20px}
 .card-top .cat{margin:0}
 .card-top .spacer{flex:1}
@@ -683,7 +678,6 @@ button.learning-card{text-align:left;color:var(--ink);font:inherit;cursor:pointe
 @media(max-width:600px){.learning-grid{grid-template-columns:1fr}.learning-toolbar h2{flex-basis:100%}.learning-sections{display:grid;grid-template-columns:1fr 1fr}.learning-sections button{font-size:12px;padding:8px}.learning-fields input:not([type="checkbox"]),.learning-fields select,.learning-fields textarea{font-size:16px}.learning-card{padding:14px}}
 
 /* Compact emergency list; all record titles use the same reading size. */
-#ddxGrid{grid-template-columns:1fr;gap:8px}
 #ddxTable table.dtable{min-width:0;table-layout:fixed}
 #ddxTable .sel-cell{width:44px}
 #ddxTable .t-title{max-width:none;padding:0}
@@ -738,7 +732,7 @@ html.mobile-input-open .record-editor,html.mobile-input-open #stickyCaptureOverl
 .quick-scopes{display:flex;gap:4px;overflow-x:auto;margin-bottom:14px}
 .quick-scopes button{min-height:44px;padding:8px 12px;background:none;border:0;border-bottom:2px solid transparent;color:var(--ink-soft);font-size:13px}
 .quick-scopes button.active{border-bottom-color:var(--nav-accent);color:var(--ink)}
-.quick-result{display:block;width:100%;padding:12px 14px;margin:8px 0;background:var(--surface);border:1px solid var(--line);border-radius:6px;text-align:left;min-height:56px}
+.quick-result{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0}
 .quick-result-source{display:block;font-size:11px;color:var(--nav-accent);margin-bottom:4px}
 .sticky-capture{max-width:420px}
 .sticky-capture-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -752,7 +746,7 @@ html.mobile-input-open .record-editor,html.mobile-input-open #stickyCaptureOverl
 @media(max-width:355px){header{grid-template-columns:1fr auto}header .app-title{grid-column:1;grid-row:1}header .sync-status{grid-column:2;grid-row:1}header .header-actions{grid-column:1/-1;grid-row:2;justify-content:flex-end;gap:8px}}
 @media(min-width:768px){.primary-nav button{min-height:56px;font-size:11px}}
 /* Learning: short lists at the entrance; metadata and content live in details. */
-.learning-short-list{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:10px 0 18px;background:var(--surface)}
+.learning-short-list{margin:8px 0 16px}
 .learning-short-row{display:block;width:100%;text-align:left;padding:12px 14px;min-height:54px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:inherit;overflow-wrap:anywhere;cursor:pointer}
 .learning-short-row:last-child{border-bottom:0}
 .learning-short-row strong{display:block;font-size:var(--list-title-size);line-height:1.6}
@@ -772,7 +766,7 @@ html.mobile-input-open .record-editor,html.mobile-input-open #stickyCaptureOverl
 .learning-control{width:100%;min-height:44px;font-size:16px;margin:8px 0 12px}
 .learning-session-group .learning-grid{display:block}
 .learning-session-group{padding:0;border:0}.learning-session-group summary{border-bottom:1px solid var(--line)}
-#viewLearning .learning-short-row{min-height:54px}
+
 #learningCongressName,#learningCongressYear,#learningCongressId,#learningCongressArea{font-size:16px;min-height:44px}
 /* Sticky retains inline labels and a horizontal table, with compact fields. */
 #viewQuickmemo>h2{font-size:16px!important;margin-bottom:4px!important}
@@ -1165,7 +1159,7 @@ body.calc-view main{min-height:calc(100dvh - var(--med-header-height,69px))}
 #kit-tool .kit-filters button[aria-pressed=true]{background:var(--pine-soft);color:var(--pine);font-weight:bold}
 #kit-tool input,#kit-tool select{box-sizing:border-box;min-width:0;width:100%;font-size:16px;height:44px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink);padding:6px 9px;scroll-margin-top:calc(var(--calc-top) + 50px)}
 #kit-tool .kit-line{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-#kit-tool .kit-go{text-align:left;flex:1;font-size:14px;font-weight:550;line-height:1.45;padding:10px 4px}
+#kit-tool .kit-go{text-align:left;flex:1;font-size:var(--list-title-size);font-weight:500;line-height:1.6;padding:8px 10px}
 #kit-tool .kit-star{font-size:19px;color:var(--muted);width:44px;flex:none}
 #kit-tool .kit-modes,#kit-tool .kit-peers,#kit-tool .kit-options{display:grid;gap:0 1px;margin:7px 0;grid-template-columns:repeat(5,minmax(0,1fr))}
 #kit-tool .kit-modes[hidden],#kit-tool .kit-options[hidden]{display:none}
@@ -1376,7 +1370,7 @@ main input[type=search]:focus{outline:1px solid var(--pine);outline-offset:1px}
 #viewLearning .learning-entry-grid button{border:none;background:none;padding:0 2px;min-height:44px}
 #viewLearning .learning-entry-grid strong{font-size:13px;font-weight:550}
 #viewLearning .learning-short-list{border:0;border-radius:0;margin-top:0;background:none}
-#viewLearning .learning-short-row{padding:9px 1px;border-bottom:1px solid var(--line)}
+#viewLearning .learning-short-row{border-bottom:1px solid var(--line)}
 #viewLearning .learning-short-row small{margin:0}
 #viewCalc .calc-tabs{gap:6px;min-width:0}
 #viewCalc .calc-strip{display:flex;gap:11px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;flex:1;min-width:0}
@@ -1421,6 +1415,45 @@ main .today-todo input[type=text]{background:transparent;border:0;border-bottom:
 #kit-tool .k-track small{display:block;font-size:11px;color:var(--ink-soft);font-weight:400}
 @media(max-width:520px){#kit-tool .k-track{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #kit-tool .k-root .kit-alert{font-size:13px}
+/* Casesと共通の一覧。編集欄、本文、計算結果は個別のサイズを維持。 */
+main :is(.list-search,.quick-search-box){display:flex;align-items:center;gap:0 6px;margin:0 0 8px;border-bottom:1px solid var(--line)}
+main .list-search:has(+details),main .list-search:has(+.list-options){margin-bottom:0}
+main .list-search input[type=search],main .quick-search-box :is(#quickSearch,#quickDomainSearch){min-width:0;flex:1;height:44px;border:0!important;padding:0 3px}
+main input[type=search]:not(:focus),main input[type=search]::placeholder,main .today-todo .tt-input:not(:focus){font-size:var(--list-title-size)!important}
+main .list-search .icon-btn,main .quick-search-box .btn,main .plan-toolbar .icon-btn,#memoViewToggle{
+ min-width:56px;min-height:44px;white-space:nowrap;padding:0 4px;font-size:11.5px;font-weight:500;color:var(--pine);background:none;border:0;box-shadow:none}
+#memoViewToggle{min-width:72px}
+#viewTx .gbar{flex-wrap:wrap;gap:0 7px;padding:0 3px 4px;margin-bottom:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:12px}
+#viewTx .gbar label{font-size:12px;font-weight:500;white-space:nowrap}
+#viewTx .gbar input{border-radius:3px;min-height:36px}
+#viewTx .gbar .clear{white-space:nowrap;min-height:44px;background:none;border:0;color:var(--pine);padding:0 4px}
+@media(max-width:410px){#viewTx .gbar .hint{order:1;flex-basis:100%;font-size:11px}}
+main .list-search select{max-width:100%;min-height:44px;padding:0 4px;background:none;border:0;color:var(--ink-soft)}
+main .filter-bar select:not(:focus){font-size:12px!important}
+@media(max-width:700px){
+ main .list-search:has(select){display:grid;grid-template-columns:20px minmax(0,1fr) auto}
+ main .list-search select{grid-column:1/-1;justify-self:start}
+ #safetyStatusFilter{max-width:35%}
+ main .list-search .icon-btn{grid-area:1/3}
+ #safetyStatusFilter{grid-area:2/2/3/4;justify-self:end}
+ #safetySeverityFilter{grid-area:2/1/3/4;max-width:65%}
+}
+main :is(.resource-filters,.tx-filters,.note-filters){margin:0 0 8px;border-bottom:1px solid var(--line)}
+main :is(.resource-filters,.tx-filters,.note-filters)>summary{display:flex;gap:6px;align-items:center;font-size:11.5px;font-weight:500;padding:0 4px;list-style:none}
+main :is(.resource-filters,.tx-filters,.note-filters)>summary::-webkit-details-marker{display:none}
+main :is(.resource-filters,.tx-filters,.note-filters)[open]>summary{color:var(--pine)}
+.list-options .case-choices{padding-right:126px;border:0}
+.list-options .case-choices>div{flex:1;min-width:0;max-width:190px}
+.list-options details>summary{position:absolute;right:0;top:0}
+main :is(.dtable,.ward-table,.ward-card .wc-dx,.ward-table .wt-wing,.tt-item .tt-text,.plan-card .ck,.quick-scopes button,.learning-short-row strong,.mb-tile strong),
+#viewBooks #mbTags button,#kit-tool .kit-filters button{font-size:var(--list-title-size)}
+main :is(.learning-short-row strong,.mb-tile strong,.ward-table .wt-name>div:first-child,.learning-card h3){font-weight:500}
+main :is(.ward-table,.dtable:not(.sticky-table)) tbody tr{height:44px}
+main .compact-meta{font-size:11px;margin-top:2px}
+main .today-todo .tt-input::placeholder{font-size:12px}
+main .quick-result-source{margin-bottom:1px}
+#kit-tool .kit-go small{font-size:11px;font-weight:400}
+
 </style>
 </head>
 <body>
@@ -1461,7 +1494,7 @@ main .today-todo input[type=text]{background:transparent;border:0;border-bottom:
 <nav id="primaryNav" class="primary-nav" aria-label="Main navigation"></nav>
 
 <main>
-  <section id="viewQuick" style="display:none" aria-label="Quick clinical search"><h2 class="quick-heading">Quick Search</h2><p class="hint">治療・薬剤・救急対応・患者記録と、本棚のQuickを検索します。</p><div class="quick-search-box"><input type="search" id="quickSearch" autocomplete="off" aria-label="Search treatments or patient records" placeholder="Search treatments or cases" oninput="if(!event.isComposing)renderQuickSearch()" oncompositionend="renderQuickSearch()"><button type="button" class="btn" onclick="clearQuickSearch()">Clear</button></div><div id="quickScopes" class="quick-scopes" aria-label="Search scope"></div><div id="quickResults" aria-live="polite"></div></section>
+  <section id="viewQuick" style="display:none" aria-label="Quick clinical search"><h2 class="quick-heading">Quick Search</h2><p class="hint">治療・薬剤・救急対応・患者記録と、本棚のQuickを検索します。</p><div class="quick-search-box"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="quickSearch" autocomplete="off" aria-label="Search treatments or patient records" placeholder="Search treatments or cases" oninput="if(!event.isComposing)renderQuickSearch()" oncompositionend="renderQuickSearch()"><button type="button" class="btn" onclick="clearQuickSearch()">Clear</button></div><div id="quickScopes" class="quick-scopes" aria-label="Search scope"></div><div id="quickResults" aria-live="polite"></div></section>
   <section id="viewQuickDomain" style="display:none"></section>
   <section id="viewCalc" style="display:none" aria-label="Calc"></section>
   <section id="viewBooks" style="display:none" aria-label="Books"></section>
@@ -1573,12 +1606,13 @@ main .today-todo input[type=text]{background:transparent;border:0;border-bottom:
 
   <!-- ===== notes ===== -->
   <section id="viewNotes" style="display:none">
-    <div class="filter-bar">
+    <div class="filter-bar list-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" id="noteSearch" placeholder="Search notes" oninput="renderNotes()">
       <button class="icon-btn" id="noteViewToggle" onclick="toggleView('note')">⊞ 表</button>
     </div>
     <details class="note-filters" id="noteFilters">
-      <summary>絞り込み<span id="noteFilterState"></span></summary>
+      <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>絞り込み<span id="noteFilterState"></span></summary>
       <div class="tag-chips" id="noteGroupChips"></div>
       <div class="tag-chips" id="folderChips"></div>
     </details>
@@ -1594,44 +1628,51 @@ main .today-todo input[type=text]{background:transparent;border:0;border-bottom:
       <span class="hint" style="margin:0">治療詳細の計算に反映</span>
       <button class="clear" onclick="clearGlobalWeight()">クリア</button>
     </div>
-    <div class="filter-bar">
+    <div class="filter-bar list-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" id="txSearch" placeholder="Search treatments" oninput="renderTx()">
       <button class="icon-btn" id="txViewToggle" onclick="toggleView('tx')">⊞ 表</button>
     </div>
-    <div id="txSpecialty"></div>
-    <details class="tx-filters" id="txFilters">
-      <summary>絞り込み<span id="txFilterState"></span></summary>
-      <div class="tag-chips" id="txGroupChips"></div>
-      <div class="tag-chips" id="txChips"></div>
-    </details>
+    <div class="case-tools list-options">
+      <div class="case-choices"><div id="txSpecialty"></div></div>
+      <details class="tx-filters" id="txFilters">
+        <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>絞り込み<span id="txFilterState"></span></summary>
+        <div class="tag-chips" id="txGroupChips"></div>
+        <div class="tag-chips" id="txChips"></div>
+      </details>
+    </div>
     <div class="case-grid" id="txGrid"></div>
     <div id="txTable" style="display:none"></div>
   </section>
 
   <!-- ===== ddx (主訴からの鑑別) ===== -->
   <section id="viewDdx" style="display:none">
-    <div class="filter-bar">
+    <div class="filter-bar list-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" id="ddxSearch" placeholder="Search symptoms or diagnoses" oninput="renderDdx()">
       <button class="icon-btn" id="ddxViewToggle" onclick="toggleView('ddx')">⊞ 表</button>
     </div>
-    <div id="ddxSpecialty"></div>
-    <details class="resource-filters" id="ddxFilters">
-      <summary>絞り込み<span class="resource-filter-state" id="ddxFilterState"></span></summary>
-      <div class="tag-chips" id="ddxGroupChips"></div>
-      <div class="tag-chips" id="ddxChips"></div>
-    </details>
+    <div class="case-tools list-options">
+      <div class="case-choices"><div id="ddxSpecialty"></div></div>
+      <details class="resource-filters" id="ddxFilters">
+        <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>絞り込み<span class="resource-filter-state" id="ddxFilterState"></span></summary>
+        <div class="tag-chips" id="ddxGroupChips"></div>
+        <div class="tag-chips" id="ddxChips"></div>
+      </details>
+    </div>
     <div class="case-grid" id="ddxGrid"></div>
     <div id="ddxTable" style="display:none"></div>
   </section>
 
   <!-- ===== papers (論文読破メモ) ===== -->
   <section id="viewPapers" style="display:none">
-    <div class="filter-bar">
+    <div class="filter-bar list-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" id="paperSearch" placeholder="Title, findings, tags" oninput="renderPapers()">
       <button class="icon-btn" id="paperViewToggle" onclick="toggleView('paper')">⊞ 表</button>
     </div>
     <details class="resource-filters" id="paperFilters">
-      <summary>絞り込み<span class="resource-filter-state" id="paperFilterState"></span></summary>
+      <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>絞り込み<span class="resource-filter-state" id="paperFilterState"></span></summary>
       <div class="filter-bar">
       <select id="paperStatusFilter" onchange="renderPapers()">
         <option value="">全ステータス</option>
@@ -1649,12 +1690,13 @@ main .today-todo input[type=text]{background:transparent;border:0;border-bottom:
 
   <!-- ===== gallery (画像症例集: 研修医に見せる典型例) ===== -->
   <section id="viewGallery" style="display:none">
-    <div class="filter-bar">
+    <div class="filter-bar list-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" id="gallerySearch" placeholder="Title, findings, diagnosis" oninput="renderGallery()">
       <button class="icon-btn" id="galleryViewToggle" onclick="toggleView('gallery')">⊞ 表</button>
     </div>
     <details class="resource-filters" id="galleryFilters">
-      <summary>絞り込み<span class="resource-filter-state" id="galleryFilterState"></span></summary>
+      <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>絞り込み<span class="resource-filter-state" id="galleryFilterState"></span></summary>
       <div class="filter-bar">
       <select id="galleryModalityFilter" onchange="renderGallery()"><option value="">全モダリティ</option></select>
       </div>
@@ -1668,12 +1710,13 @@ main .today-todo input[type=text]{background:transparent;border:0;border-bottom:
 
   <!-- ===== study (画像症例集: 自分の勉強用) ===== -->
   <section id="viewStudy" style="display:none">
-    <div class="filter-bar">
+    <div class="filter-bar list-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" id="studySearch" placeholder="Title, findings, diagnosis" oninput="renderStudy()">
       <button class="icon-btn" id="studyViewToggle" onclick="toggleView('study')">⊞ 表</button>
     </div>
     <details class="resource-filters" id="studyFilters">
-      <summary>絞り込み<span class="resource-filter-state" id="studyFilterState"></span></summary>
+      <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>絞り込み<span class="resource-filter-state" id="studyFilterState"></span></summary>
       <div class="filter-bar">
       <select id="studyModalityFilter" onchange="renderStudy()"><option value="">全モダリティ</option></select>
       </div>
@@ -1687,7 +1730,8 @@ main .today-todo input[type=text]{background:transparent;border:0;border-bottom:
 
   <!-- ===== img (画像: 自分用の読影・鑑別の思考) ===== -->
   <section id="viewImg" style="display:none">
-    <div class="filter-bar">
+    <div class="filter-bar list-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" id="imgSearch" placeholder="Findings or diagnosis" oninput="renderImg()">
       <select id="imgModalityFilter" onchange="renderImg()"><option value="">全モダリティ</option></select>
       <button class="icon-btn" id="imgViewToggle" onclick="toggleView('img')">⊞ 表</button>
@@ -1701,7 +1745,8 @@ main .today-todo input[type=text]{background:transparent;border:0;border-bottom:
 
   <!-- ===== safety (医療安全記録) ===== -->
   <section id="viewSafety" style="display:none">
-    <div class="filter-bar">
+    <div class="filter-bar list-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" id="safetySearch" placeholder="Search safety records" oninput="renderSafety()">
       <select id="safetySeverityFilter" onchange="renderSafety()">
         <option value="">全レベル</option>
@@ -1746,7 +1791,8 @@ main .today-todo input[type=text]{background:transparent;border:0;border-bottom:
       <div class="spacer"></div>
       <label class="ward-showdis"><input type="checkbox" id="wardShowDischarged" onchange="renderWard()"> 退院も表示</label>
     </div>
-    <div class="filter-bar">
+    <div class="filter-bar list-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" id="wardSearch" placeholder="ID, diagnosis, memo" oninput="renderWard()">
       <button class="icon-btn" id="wardViewToggle" onclick="toggleWardView()">≡ カード</button>
     </div>
@@ -2633,7 +2679,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.97.3';
+const APP_VERSION = 'v2.98.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -3294,7 +3340,9 @@ function specialtyMatches(r,domain){const values=recordDomains(r);return !domain
 function setSpecialtyFilter(kind,value){specialtyFilters[kind]=value;({cases:renderCases,tx:renderTx,ddx:renderDdx})[kind]();}
 function renderSpecialtyFilter(kind){
   const host=$(({cases:'caseSpecialty',tx:'txSpecialty',ddx:'ddxSpecialty'})[kind]);if(!host)return;
-  host.innerHTML=`<label class="specialty-filter">${kind==='cases'?'<span aria-hidden="true"></span>':'Specialty'}<select aria-label="${kind} specialty" onchange="setSpecialtyFilter('${kind}',this.value)"><option value="">All specialties</option>${[...MED_DOMAINS,{id:'uncategorized',label:'Uncategorized'}].map(d=>`<option value="${d.id}" ${specialtyFilters[kind]===d.id?'selected':''}>${d.label}</option>`).join('')}</select></label>`;
+  host.innerHTML=`<label class="specialty-filter"><span aria-hidden="true"></span><select aria-label="${kind} specialty" onchange="setSpecialtyFilter('${kind}',this.value)"><option value="">All specialties</option>${[...MED_DOMAINS,{id:'uncategorized',label:'Uncategorized'}].map(d=>`<option value="${d.id}" ${specialtyFilters[kind]===d.id?'selected':''}>${d.label}</option>`).join('')}</select></label>`;
+  const select=host.querySelector('select');
+  select.previousElementSibling.textContent=select.selectedOptions[0]?.textContent||'';
 }
 function mountSpecialtyEditor(prefix,record){
   const input=$(prefix+'Tags');let host=$('specialty-'+prefix);if(!host){host=document.createElement('fieldset');host.id='specialty-'+prefix;host.className='specialty-editor';input.closest('.form-row').before(host);}
@@ -3322,7 +3370,7 @@ function renderQuickDomain(){
   const host=$('viewQuickDomain'),domain=quickDomain;if(!host||!['er','icu'].includes(domain))return;
   const terms=quickDomainQuery.normalize('NFKC').toLowerCase().trim().split(/\s+/);
   const list=[...liveTx().map(record=>({kind:'tx',record})),...liveDdx().map(record=>({kind:'ddx',record}))].filter(x=>!x.record.learning&&specialtyMatches(x.record,domain)&&terms.every(t=>[x.record.title,x.record.body,x.record.doses,x.record.approach,(x.record.list||[]).join(' '),(x.record.tags||[]).join(' ')].join(' ').normalize('NFKC').toLowerCase().includes(t)));
-  host.innerHTML=`<h2 class="quick-heading">${domain.toUpperCase()}</h2><div class="quick-search-box"><input id="quickDomainSearch" type="search" aria-label="Search ${domain.toUpperCase()}" placeholder="Search ${domain.toUpperCase()}" value="${esc(quickDomainQuery)}" oninput="if(!event.isComposing)searchQuickDomain(this.value)" oncompositionend="searchQuickDomain(this.value)"></div><p class="hint">Specialtyが${domain.toUpperCase()}のTreatment・DDxをまとめて表示します。</p><div class="learning-short-list">${list.map(x=>`<button class="learning-short-row" onclick="${x.kind==='tx'?'openTxDetail':'openDdxDetail'}('${jsAttr(x.record.id)}')"><strong>${esc(x.record.title)}</strong><small>${x.kind==='tx'?'Treatment':'DDx'}</small></button>`).join('')||'<p class="hint">No materials yet. Treatment / DDxの編集画面でSpecialtyを設定してください。</p>'}</div><div class="quiz-actions"><button class="btn" onclick="newQuickDomainResource('tx')">＋ Treatment</button><button class="btn" onclick="newQuickDomainResource('ddx')">＋ DDx</button></div>`;
+  host.innerHTML=`<h2 class="quick-heading">${domain.toUpperCase()}</h2><div class="quick-search-box"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="quickDomainSearch" type="search" aria-label="Search ${domain.toUpperCase()}" placeholder="Search ${domain.toUpperCase()}" value="${esc(quickDomainQuery)}" oninput="if(!event.isComposing)searchQuickDomain(this.value)" oncompositionend="searchQuickDomain(this.value)"></div><p class="hint">Specialtyが${domain.toUpperCase()}のTreatment・DDxをまとめて表示します。</p><div class="learning-short-list">${list.map(x=>`<button class="learning-short-row" onclick="${x.kind==='tx'?'openTxDetail':'openDdxDetail'}('${jsAttr(x.record.id)}')"><strong>${esc(x.record.title)}</strong><small>${x.kind==='tx'?'Treatment':'DDx'}</small></button>`).join('')||'<p class="hint">No materials yet. Treatment / DDxの編集画面でSpecialtyを設定してください。</p>'}</div><div class="quiz-actions"><button class="btn" onclick="newQuickDomainResource('tx')">＋ Treatment</button><button class="btn" onclick="newQuickDomainResource('ddx')">＋ DDx</button></div>`;
 }
 function searchQuickDomain(value){const pos=$('quickDomainSearch')?.selectionStart;quickDomainQuery=value;renderQuickDomain();$('quickDomainSearch')?.focus();if(pos!=null)$('quickDomainSearch')?.setSelectionRange(pos,pos);}
 function newQuickDomainResource(kind){if(kind==='tx')openTxModal();else openDdxModal();setSpecialtyTags(kind==='tx'?'t':'d',[quickDomain]);}
@@ -4425,9 +4473,8 @@ function renderCases(){
   const cardView = (caseViewMode!=='table');
   $('caseGrid').style.display = cardView?'':'none';
   $('caseTable').style.display = cardView?'none':'';
-  for(const select of $('viewCases').querySelectorAll('.case-choices select')){
-    select.previousElementSibling.textContent=select.selectedOptions[0]?.textContent||'';
-  }
+  const sort=$('viewCases').querySelector('.case-sort select');
+  sort.previousElementSibling.textContent=sort.selectedOptions[0]?.textContent||'';
   const tbtn=$('caseViewToggle');
   tbtn.dataset.mode=cardView?'card':'table';
   tbtn.querySelector('span').textContent=cardView?'表':'カード';
