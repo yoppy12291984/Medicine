@@ -1456,6 +1456,11 @@ main .quick-result-source{margin-bottom:1px}
 
 #kit-tool .na-now{scroll-margin-top:calc(var(--calc-top, 100px) + 55px)}
 #kit-tool .na-now .na-due{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;color:var(--ink);font-weight:550}
+#kit-tool .na-root>.na-rail{grid-template-columns:.82fr 1.1fr 1.1fr 1.3fr .8fr}
+#kit-tool .na-root>.na-rail button{min-height:44px;white-space:nowrap;padding:0;font-size:12px}
+@media(max-width:359px){#kit-tool .na-root>.na-rail button{font-size:11px}}
+#kit-tool .na-entry{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;padding:6px 9px;margin:4px 0 8px;font-size:13px;font-weight:600;color:var(--pine);background:var(--pine-soft);border-radius:2px}
+#kit-tool .na-entry small{font-size:11px;font-weight:500}
 #kit-tool .na-comparison{margin:6px 0 10px;font-size:13px}
 #kit-tool .na-comparison table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 #kit-tool .na-comparison :is(th,td){padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;font-weight:500}
@@ -2687,7 +2692,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.99.0';
+const APP_VERSION = 'v2.99.1';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -9451,6 +9456,15 @@ function kitNaReview(t,v){
  const action=hold&& (now!=null||sev!=null||base!=null||urgent)?{change,urgent,advice:advice||brief[0][1],reason,needs}:null;
  const review={preview,historyNote,action,brief,heading,hold,alerts:alerts.join('\n'),plan,dx:dx.join('\n'),ur:ur.join('\n'),trend:trend.join('\n'),check:check.join('\n')}
  if(stage===1||stage===2)kitNaAfterBolus(review,v,{can,delta,change,high,conflict,gap,nonLow,confirmed,urgentFall,fall,sudden,shock,missing});
+ // The comparison tab can also show arithmetic without declaring any bolus given.
+ if(v.simulate&&!review.follow){
+  const compareOK=can&&[0,3,4].includes(stage)&&sev!==3&&!sudden&&!fall&&
+   !(peak>now)&&!(flow>100&&v.surge!==0)&&!(high&&gap>=4);
+  let hint='';
+  if(stage==null)hint='経過を選択。投与前の試算は「治療前」、投与後は実際の回数を選びます。';
+  else if(!compareOK)hint=missing.length?'要確認　'+missing.join('・'):'速度比較は保留。症状・補正幅・尿量を至急再評価。';
+  review.simulation={hint,compareOK,compare:compareOK?kitNaCompare(v,high):null}
+ }
  return review;
 }
 // One-hour mass balance only. Never use hypothetical values to select treatment.
@@ -10157,10 +10171,10 @@ function mountKit(host){
  }
  function sodiumPage(t){
   const root=make(page,'div','na-root');
-  const heads=['初動','血清・尿','調製・予測','再検'];
+  const heads=['初動','血清・尿','調製・予測','再検','3%持続'];
   const rail=make(root,'div','na-rail'),panels=[],fields={},buttons=[];
   make(root,'div','na-caption','成人の低張性低Na ｜ 初期24時間。痙攣・昏睡・呼吸障害は入力を待たず救急対応。');
-  const jump=button(page.querySelector('.kit-line'),'初動の結果へ ↓',()=> (following?action:quick).scrollIntoView({block:following?'start':'center'}),'na-jump');
+  const jump=button(page.querySelector('.kit-line'),'初動の結果へ ↓',()=> (active===4?comparison:following?action:quick).scrollIntoView({block:following&&active!==4?'start':'center'}),'na-jump');
   jump.parentNode.insertBefore(jump,jump.previousElementSibling);
   const alarm=make(root,'div','kit-alert');alarm.setAttribute('role','alert');
   const action=make(root,'div','na-now');action.setAttribute('aria-live','polite');
@@ -10169,6 +10183,7 @@ function mountKit(host){
   const next=make(root,'div','na-next');
   let active=0;
   const tabs=i=>{
+   if(active===4&&i!==4)restoreNaInputs();
    active=i;
    panels.forEach((p,j)=>{p.hidden=i!==j;buttons[j].setAttribute('aria-pressed',String(i===j))});
    render()
@@ -10177,6 +10192,7 @@ function mountKit(host){
    const b=button(rail,title,()=>tabs(i));b.dataset.naTab=i;buttons.push(b);
    panels.push(make(root,'section','na-pane'))
   }
+  rail.insertBefore(buttons[4],buttons[1]);
   const grid=(p)=>make(panels[p],'div','na-grid');
   const num=(label,min,max,unit='')=>({label,min,max,unit});
   const sel=(label,opts)=>({label,opts:opts.split('|')});
@@ -10196,6 +10212,11 @@ function mountKit(host){
    el[def.opts?'onchange':'oninput']=()=>{
     if(key==='stage'){
      const post=['1','2'].includes(fields.stage.el.value);
+     if(active===4&&post&&wasPretreatment&&fields.now.el.value){
+      // Never relabel a pre-treatment value as a post-bolus measurement.
+      if(!fields.base.el.value)fields.base.el.value=fields.now.el.value;
+      fields.now.el.value='';copied=false;
+     }
      if(post||following){
       for(const k of ['sev','elapsed','surge','flow','un','uk','uo','dripClock'])fields[k].el.value='';
      }
@@ -10221,7 +10242,7 @@ function mountKit(host){
    const el=make(panels[p],'div','na-text');el.setAttribute('aria-live','polite');return el
   };
   let copied=false;
-  let following=false;
+  let following=false,wasPretreatment=false;
   let customBag=false,methodVisible=false;
   const a=grid(0);
   field(a,'now',num('現在Na',60,160,'mEq/L'));
@@ -10259,6 +10280,9 @@ function mountKit(host){
   make(bagExample,'b','','100 mLを20分で静注　300 mL/h');
   make(bagExample,'small','','適応を確認。100 mLで停止し、症状・Naを再評価。');
   methods.after(bagExample);
+  const entry=button(panels[0],'3% 持続・再評価',()=>{tabs(4);buttons[4].focus({preventScroll:true})},'na-entry');
+  make(entry,'small','','20 / 25 / 30 mL/h  →');
+  methods.after(entry);
   const order=grid(0);
   field(order,'dose',num('指示量（1袋内）',0.1,100,'mL'));
   field(order,'mins',num('指示時間（整数）',1,60,'分'));
@@ -10327,10 +10351,32 @@ function mountKit(host){
   field(e,'peak',num('24h最高Na',60,160,'mEq/L'));
   field(e,'clock',{label:'起点時刻'});
   const change=out(3,'実測の変化'),check=out(3,'再採血の目安');
+  // A dedicated route, with one set of measurements shared between all five panels.
+  const compareInput=grid(4),origins=new Map();
+  const moveInputs=()=>{
+   if(origins.size)return;
+   for(const key of ['stage','now','base','low','copy','sev','elapsed','tonic','kg','vol','factor','flow','surge','un','uk','clock','risk','peak']){
+    const el=key==='copy'?same:fields[key].label;
+    const marker=document.createComment(key);
+    el.before(marker);origins.set(el,marker);compareInput.append(el)
+   }
+   panels[4].append(doseCheck)
+  };
+  function restoreNaInputs(){
+   for(const [el,marker] of origins)marker.replaceWith(el);
+   origins.clear();a.after(doseCheck)
+  }
+  button(panels[4],'速度比較を見る ↑',()=>comparison.scrollIntoView({block:'center'}),'kit-rx-link');
+  button(panels[4],'初動へ戻る',()=>tabs(0),'kit-rx-link');
   function drawCompare(f,v){
    comparison.replaceChildren();
-   comparison.hidden=!f||active!==0&&active!==3;
+   comparison.hidden=!f||![0,3,4].includes(active);
    if(comparison.hidden)return;
+   if(active===4&&!f.compare){
+    make(comparison,'strong','','3% 持続 ｜ 20・25・30 mL/h の比較');
+    const hint=f.hint||(!f.compareOK?'比較を保留。上の再評価と安全確認を優先。':'体重とTBW概算係数を選択してください。');
+    make(comparison,'div','na-caption',hint);return
+   }
    if(!f.compareOK){
     make(comparison,'div','na-caption','速度比較は保留。上の再評価と安全確認を優先。');return
    }
@@ -10338,10 +10384,11 @@ function mountKit(host){
    if(!test){
     make(comparison,'div','na-caption','体重とTBW概算係数を選ぶと3%の20・25・30 mL/hを比較します。');return
    }
+   const anchor=v.stage===0?'現在Na':'再検Na';
    make(comparison,'strong','','3%食塩水 ｜ 次の1時間のNa変化');
    make(comparison,'div','na-caption',f.infusion?'集中監視下の比較用。速度は自動選択しません。':'追加投与の指示はありません。仮定の比較です。');
    const table=make(comparison,'table');
-   table.setAttribute('aria-label','再検Naからの1時間の変化量 mEq/L');
+   table.setAttribute('aria-label',anchor+'からの1時間の変化量 mEq/L');
    const head=table.createTHead().insertRow();
    for(const h of ['mL/h','輸液のみ','尿も考慮'])make(head,'th','',h).scope='col';
    const body=table.createTBody();
@@ -10353,11 +10400,11 @@ function mountKit(host){
     make(tr,'td','',signed(row.balance))
    }
    if(test.alert)make(comparison,'div','kit-alert',test.alert);
-   make(comparison,'div','na-caption','再検Na '+v.now+' からの差（mEq/L）｜ TBW '+Number(test.tbw.toFixed(2))+' L');
+   make(comparison,'div','na-caption',anchor+' '+v.now+' からの差（mEq/L）｜ TBW '+Number(test.tbw.toFixed(2))+' L');
    make(comparison,'div','na-caption',test.rows[0].balance==null?'尿量・同時尿Naと尿Kが揃うと右列を表示。':'右列は尿量・尿Na・尿Kが1時間一定と仮定。');
    const info=make(comparison,'details');
    make(info,'summary','','仮定と計算式');
-   make(info,'div','na-caption','ΔNa＝[V×(513−再検Na)＋U×(再検Na−尿Na−尿K)]÷(TBW＋V−U)。Vは3%液量、Uは尿量（各L）。左列はU＝0。前のボーラスは再加算しません。');
+   make(info,'div','na-caption','ΔNa＝[V×(513−血清Na)＋U×(血清Na−尿Na−尿K)]÷(TBW＋V−U)。Vは3%液量、Uは尿量（各L）。左列はU＝0。前のボーラスは再加算しません。');
    make(comparison,'div','na-caption','K補正・他の出納・急な水利尿は反映できません。長時間に外挿せず実測で再評価。')
   }
   const summary=make(root,'div','na-caption');
@@ -10378,8 +10425,9 @@ function mountKit(host){
     fields.sev.el.options[3].text=post?'改善（重症・中等症状なし）':fields.sev.def.opts[2];
    }
    // Use the same controls on the first screen and on their original tabs.
+   if(active===4)moveInputs();
    const group=post&&active===0;
-   if(group!==a.contains(fields.flow.label)){
+   if(active!==4&&group!==a.contains(fields.flow.label)){
     if(group){
      a.append(...['flow','surge','un','uk','factor','clock','risk'].map(k=>fields[k].label));
     }else{
@@ -10419,6 +10467,8 @@ function mountKit(host){
     v[key]=x
    }
    v.invalid=errors.length>0;
+   wasPretreatment=v.stage===0;
+   v.simulate=active===4;
    const r=kitNaReview(t,v);
    // Only display an unpersonalized example before assessment. Never overlay a hold or a follow-up.
    bagExample.hidden=!changing||v.invalid||v.now!=null||v.low!=null||v.base!=null||v.prev!=null||v.peak!=null||
@@ -10433,7 +10483,7 @@ function mountKit(host){
    flowOut.textContent=r.follow?.rate||(!v.kg?'体重を入力してください。':'確認済みの指示値からmL/hを計算します。');
    if(!r.follow?.infusion)fields.dripClock.el.value='';
    if(doseCheck.hidden)fields.ordered.el.value='';
-   drawCompare(r.follow,v);
+   drawCompare(r.follow||r.simulation,v);
 
    same.hidden=v.stage!==0||v.now==null||v.base!=null&&v.base!==v.now||fields.low.el.value!=='';
    same.textContent=post?'開始Naが24h最低と確認 → 転記':'現在値が24h最低と確認 → 転記';
@@ -10446,7 +10496,7 @@ function mountKit(host){
     lead.dataset.preview='true';
     lead.textContent+='\n'+r.historyNote;
    }else delete lead.dataset.preview;
-   const notice=r.action;
+   const notice=active===4&&!post&&v.stage==null&&!r.alerts?null:r.action;
    action.hidden=!notice;
    action.toggleAttribute('data-urgent',!!notice?.urgent);
    action.replaceChildren();next.replaceChildren();
@@ -10458,8 +10508,9 @@ function mountKit(host){
      if(r.follow.rate)make(action,'strong','',r.follow.rate);
      make(action,'small','na-due',r.brief.find(x=>x[0]==='再検')[1]);
     }
-    if(active===0){
+    if(active===0||active===4){
      for(const [key,label] of notice.needs){
+       if(active===4&&!panels[4].contains(fields[key].el))continue;
       const field=fields[key].el;
       const b=button(next,(post&&key==='now'?'再検Na':label)+' ↓',()=>{
        field.focus({preventScroll:true});
@@ -10479,9 +10530,9 @@ function mountKit(host){
    if(v.stage>0)extra.open=true;
    info.hidden=changing||alt;
    mixing.hidden=v.stage!==0||v.sev!==0&&v.sev!==1;
-   jump.hidden=active!==0;
-   jump.textContent=post?'再評価・比較へ ↑':'初動の結果へ ↓';
-   root.querySelector('.na-caption').hidden=active!==0||v.sev===0||!!notice;
+   jump.hidden=active!==0&&active!==4;
+   jump.textContent=active===4?'速度比較へ ↑':post?'再評価・比較へ ↑':'初動の結果へ ↓';
+   root.querySelector('.na-caption').hidden=![0,4].includes(active)||v.sev===0||!!notice;
    alarm.textContent=[errors.length?'入力を確認　'+errors.join('、'):'',r.alerts.split('\n').filter(x=>!notice||!x.startsWith(notice.change+'　')).join('\n')].filter(Boolean).join('\n');
    result.textContent=r.plan;urine.textContent=r.ur;dx.textContent=r.dx;
    change.textContent=r.trend;check.textContent=r.check;
