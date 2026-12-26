@@ -368,17 +368,21 @@ table.dtable .t-conf{white-space:nowrap}
 #paperViewToggle,#galleryViewToggle,#studyViewToggle{min-height:44px;flex-shrink:0}
 .case-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;box-shadow:var(--shadow);cursor:pointer}
 .case-card:hover{border-color:var(--pine)}
-#caseGrid{grid-template-columns:1fr;gap:8px}
-#caseGrid .case-name{width:100%;min-height:56px;padding:14px 16px;text-align:left;font-size:var(--list-title-size);font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+#caseGrid{grid-template-columns:1fr;gap:6px}
+#caseGrid .case-name{border-radius:4px;box-shadow:none}
 #caseTable table.dtable{min-width:0;table-layout:fixed}
 #caseTable .dtable .t-title{max-width:none;padding:0}
-.case-name-link{display:block;width:100%;min-height:56px;padding:14px 12px;border:0;background:transparent;text-align:left;font-size:var(--list-title-size);font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+#caseTable .case-name-link{border:0;background:transparent}
+#caseGrid .case-name,#caseTable .case-name-link{display:block;position:relative;width:100%;min-height:44px;padding:9px 26px 9px 10px;text-align:left;font-size:var(--list-title-size);font-weight:500;line-height:1.6;overflow-wrap:anywhere}
+#caseGrid .case-name::after,#caseTable .case-name-link::after{content:"";position:absolute;top:50%;right:12px;width:5px;height:5px;border:solid var(--ink-soft);border-width:1px 1px 0 0;transform:translateY(-50%) rotate(45deg);opacity:.7}
+#caseTable .dtable-wrap{border:0;border-radius:0;background:transparent}
+#caseTable table.dtable th{padding:7px 10px;font-size:11px;font-weight:500;background:var(--surface)}
+#caseTable th span{float:right;font-variant-numeric:tabular-nums}
+#caseTable .case-name-link:is(:hover,:active){background:var(--pine-soft)}
 #caseGrid .case-name:focus-visible,.case-name-link:focus-visible{outline:2px solid var(--pine);outline-offset:-3px}
 #caseTable .sel-cell{width:44px}
-.case-filters{margin-bottom:12px}
-.case-filters>summary{cursor:pointer;color:var(--ink-soft);min-height:44px;padding:10px 0;font-size:13px}
+.case-filters{margin:0}
 .case-filters .filter-bar select{max-width:100%}
-#caseFilterState{color:var(--pine);font-weight:700;margin-left:8px}
 .case-flags,.case-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:4px 0 10px}
 .case-flags label{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:13px;cursor:pointer}
 .case-flags input{accent-color:var(--pine);width:17px;height:17px}
@@ -404,8 +408,33 @@ table.dtable .t-conf{white-space:nowrap}
 #caseShow textarea{background:var(--surface);color:var(--ink);font-size:16px;padding:12px;border:1px solid var(--line);resize:none}
 #caseShowText{font-size:clamp(17px,2.4vw,23px)}
 #caseShow .btn{min-height:48px;flex:1}
-#viewCases>.filter-bar input[type=search]{flex-basis:100%;min-width:0}
-#viewCases>.filter-bar select,#caseViewToggle{min-height:44px}
+#viewCases{--list-title-size:12px}
+.case-tools{position:relative;margin-bottom:8px}
+.case-search-line,.case-choices,#caseFilters>summary,#caseViewToggle{display:flex;align-items:center;gap:6px}
+.case-search-line,.case-choices{border-bottom:1px solid var(--line);height:44px}
+.case-tools svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.case-search-line>svg{color:var(--ink-soft);margin-left:3px}
+#viewCases #caseSearch{flex:1;min-width:0;border:0!important;padding:0 3px}
+#viewCases #caseSearch::placeholder{font-size:12px}
+#viewCases #caseSearch:not(:focus){font-size:12px!important}
+#caseViewToggle,#caseFilters>summary{font-size:11.5px;font-weight:500;color:var(--ink-soft);cursor:pointer;min-height:44px;justify-content:flex-end;padding:0 4px}
+#caseViewToggle{border:0;background:transparent;min-width:56px;color:var(--pine)}
+#caseViewToggle[data-mode=card] .to-card,#caseViewToggle[data-mode=table] .to-list{display:none}
+#caseFilters>summary{position:absolute;right:0;top:44px;min-width:76px;list-style:none}
+#caseFilters>summary::-webkit-details-marker{display:none}
+#caseFilters[open]>summary,#caseFilters>summary:has(#caseFilterState:not(:empty)){color:var(--pine)}
+#caseFilterState{margin:0}
+#caseFilterState:not(:empty){width:5px;height:5px;border-radius:50%;background:currentColor;overflow:hidden;font-size:0}
+#caseFilters .case-flags{margin:0}
+#caseFilters .case-flags label,#caseFilters .filter-bar select:not(:focus){font-size:12px!important}
+.case-choices{padding-right:84px;gap:14px}
+#caseSpecialty{min-width:0;flex:1;max-width:190px}
+.case-choices .specialty-filter,.case-sort{display:flex;position:relative;align-items:center;min-height:44px;gap:7px;margin:0;font-size:12px;color:var(--ink-soft)}
+.case-choices label::after{content:"";width:5px;height:5px;flex:none;transform:rotate(45deg);border:solid currentColor;border-width:0 1px 1px 0;margin:-3px 3px 0 0}
+.case-choices label>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.case-choices label:focus-within{color:var(--pine);box-shadow:inset 0 -2px var(--pine)}
+.case-choices label select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media(max-width:359px){.case-choices{gap:7px}.case-choices label{gap:4px}.case-choices label>span{font-size:11px}}
 #noteGrid,#txGrid{grid-template-columns:1fr;gap:8px}
 .note-name-button,.tx-name-button{display:block;width:100%;min-height:56px;padding:12px 16px;text-align:left;font-size:var(--list-title-size);font-weight:700;line-height:1.5}
 .note-name-text,.tx-name-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal}
@@ -1502,32 +1531,42 @@ main .today-todo input[type=text]{background:transparent;border:0;border-bottom:
 
   <!-- ===== cases ===== -->
   <section id="viewCases" style="display:none">
-    <div class="filter-bar">
-      <input type="search" id="caseSearch" aria-label="症例検索" placeholder="Diagnosis, medication, ID" oninput="if(!event.isComposing)renderCases()" oncompositionend="renderCases()">
-      <select id="caseSort" aria-label="症例の並び順" onchange="renderCases()">
-        <option value="updated">更新順</option>
-        <option value="encounter">出会った日付順</option>
-      </select>
-      <button class="icon-btn" id="caseViewToggle" onclick="toggleCaseView()">⊞ 表</button>
-    </div>
-    <div id="caseSpecialty"></div>
-    <details class="case-filters" id="caseFilters">
-      <summary>絞り込み<span id="caseFilterState"></span></summary>
-      <div class="case-flags"><label><input type="checkbox" id="caseFavoriteOnly" onchange="renderCases()">お気に入り</label><label><input type="checkbox" id="caseTeachingOnly" onchange="renderCases()">教育用</label></div>
-      <div class="filter-bar">
-      <select id="caseCatFilter" onchange="renderCases()"><option value="">全カテゴリ</option></select>
-      <select id="caseStatusFilter" onchange="renderCases()">
-        <option value="">全ステータス</option>
-      </select>
-      <select id="caseSourceFilter" onchange="renderCases()">
-        <option value="">自分＋カンファ</option>
-        <option value="self">自分の症例</option>
-        <option value="conf">カンファ症例</option>
-      </select>
+    <div class="case-tools">
+      <div class="case-search-line">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="caseSearch" aria-label="症例検索" placeholder="Diagnosis, medication, ID" oninput="if(!event.isComposing)renderCases()" oncompositionend="renderCases()">
+        <button type="button" id="caseViewToggle" onclick="toggleCaseView()">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path class="to-card" d="M3 4h18v6H3zM3 14h18v6H3z"/><path class="to-list" d="M3 5h18M3 12h18M3 19h18"/></svg>
+          <span>表</span>
+        </button>
       </div>
-      <div class="tag-chips" id="caseGroupChips"></div>
-      <div class="tag-chips" id="tagChips"></div>
-    </details>
+      <div class="case-choices">
+        <label class="case-sort"><span aria-hidden="true">更新順</span>
+          <select id="caseSort" aria-label="症例の並び順" onchange="renderCases()">
+            <option value="updated">更新順</option>
+            <option value="encounter">出会った日付順</option>
+          </select>
+        </label>
+        <div id="caseSpecialty"></div>
+      </div>
+      <details class="case-filters" id="caseFilters">
+        <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>絞り込み<span id="caseFilterState"></span></summary>
+          <div class="case-flags"><label><input type="checkbox" id="caseFavoriteOnly" onchange="renderCases()">お気に入り</label><label><input type="checkbox" id="caseTeachingOnly" onchange="renderCases()">教育用</label></div>
+          <div class="filter-bar">
+          <select id="caseCatFilter" onchange="renderCases()"><option value="">全カテゴリ</option></select>
+          <select id="caseStatusFilter" onchange="renderCases()">
+            <option value="">全ステータス</option>
+          </select>
+          <select id="caseSourceFilter" onchange="renderCases()">
+            <option value="">自分＋カンファ</option>
+            <option value="self">自分の症例</option>
+            <option value="conf">カンファ症例</option>
+          </select>
+          </div>
+          <div class="tag-chips" id="caseGroupChips"></div>
+          <div class="tag-chips" id="tagChips"></div>
+      </details>
+    </div>
     <div class="case-grid" id="caseGrid"></div>
     <div id="caseTable" style="display:none"></div>
   </section>
@@ -2594,7 +2633,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.97.2';
+const APP_VERSION = 'v2.97.3';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -3255,7 +3294,7 @@ function specialtyMatches(r,domain){const values=recordDomains(r);return !domain
 function setSpecialtyFilter(kind,value){specialtyFilters[kind]=value;({cases:renderCases,tx:renderTx,ddx:renderDdx})[kind]();}
 function renderSpecialtyFilter(kind){
   const host=$(({cases:'caseSpecialty',tx:'txSpecialty',ddx:'ddxSpecialty'})[kind]);if(!host)return;
-  host.innerHTML=`<label class="specialty-filter">Specialty<select aria-label="${kind} specialty" onchange="setSpecialtyFilter('${kind}',this.value)"><option value="">All specialties</option>${[...MED_DOMAINS,{id:'uncategorized',label:'Uncategorized'}].map(d=>`<option value="${d.id}" ${specialtyFilters[kind]===d.id?'selected':''}>${d.label}</option>`).join('')}</select></label>`;
+  host.innerHTML=`<label class="specialty-filter">${kind==='cases'?'<span aria-hidden="true"></span>':'Specialty'}<select aria-label="${kind} specialty" onchange="setSpecialtyFilter('${kind}',this.value)"><option value="">All specialties</option>${[...MED_DOMAINS,{id:'uncategorized',label:'Uncategorized'}].map(d=>`<option value="${d.id}" ${specialtyFilters[kind]===d.id?'selected':''}>${d.label}</option>`).join('')}</select></label>`;
 }
 function mountSpecialtyEditor(prefix,record){
   const input=$(prefix+'Tags');let host=$('specialty-'+prefix);if(!host){host=document.createElement('fieldset');host.id='specialty-'+prefix;host.className='specialty-editor';input.closest('.form-row').before(host);}
@@ -4386,7 +4425,13 @@ function renderCases(){
   const cardView = (caseViewMode!=='table');
   $('caseGrid').style.display = cardView?'':'none';
   $('caseTable').style.display = cardView?'none':'';
-  const tbtn=$('caseViewToggle'); if(tbtn) tbtn.textContent = cardView?'⊞ 表':'▤ カード';
+  for(const select of $('viewCases').querySelectorAll('.case-choices select')){
+    select.previousElementSibling.textContent=select.selectedOptions[0]?.textContent||'';
+  }
+  const tbtn=$('caseViewToggle');
+  tbtn.dataset.mode=cardView?'card':'table';
+  tbtn.querySelector('span').textContent=cardView?'表':'カード';
+  tbtn.setAttribute('aria-label',cardView?'表に切り替え':'カードに切り替え');
 
   if(cardView){
     $('caseGrid').innerHTML=list.map(c=>`
@@ -4396,7 +4441,7 @@ function renderCases(){
     const rows=list.map(c=>`<tr>
       <td class="t-title"><button type="button" class="case-name-link" onclick="openCaseDetail('${jsAttr(c.id)}')">${esc(c.title||'名称未登録')}</button></td>
     </tr>`);
-    $('caseTable').innerHTML = dtableSel('cases',['症例名'],rows,list.map(c=>c.id));
+    $('caseTable').innerHTML = dtableSel('cases',[`症例名<span>${list.length} 件</span>`],rows,list.map(c=>c.id));
   }
 }
 const VIEW_PREF_KEY='medicine-view-defaults-v1';
