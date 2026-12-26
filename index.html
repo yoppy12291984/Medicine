@@ -849,6 +849,7 @@ html.mobile-input-open .record-editor,html.mobile-input-open #stickyCaptureOverl
 @media(max-width:460px){.workspace-row.quick-tabs button{flex-grow:1;min-width:40px}}
 @media(max-width:365px){.workspace-row.quick-tabs button{padding-inline:4px;font-size:13px}}
 html:not(.detail-reader-open) body.calc-view,body.calc-view main{overflow-x:clip}
+body.calc-view main{min-height:calc(100dvh - var(--med-header-height,69px))}
 #viewCalc .mb-lab input,#viewCalc .mb-lab select{scroll-margin-top:calc(var(--calc-top) + 68px);scroll-margin-bottom:100px}
 .quick-tabs button{padding-inline:clamp(6px,1.9vw,12px)}
 #viewCalc{max-width:720px;margin:0 auto;--calc-top:calc(var(--med-header-height,69px) + 45px)}
@@ -2593,7 +2594,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.97.1';
+const APP_VERSION = 'v2.97.2';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -10794,12 +10795,16 @@ Books.init();
 // 本文の横スワイプだけをタブ移動に使う。入力・ダイアログ・横スクロールは優先する。
 function installMedicineSwipe(){
  let gesture=null;
- const current=()=>activeTab==='learning'?medLearningCurrent():activeTab==='quick'&&quickDomain?'quick:'+quickDomain:activeTab;
+ // The Calc strip is rebuilt when favorites change. Use the live buttons, including Tools.
+ const calcTabs='#viewCalc .calc-tabs button';
+ const current=()=>activeTab==='calc'?document.querySelector(calcTabs+'[aria-pressed="true"]'):activeTab==='learning'?medLearningCurrent():activeTab==='quick'&&quickDomain?'quick:'+quickDomain:activeTab;
  const visibleTabs=()=>{if(medGroupFor(activeTab)==='learning')return medLearningTabs();const tabs=medGroupTabs(medGroupFor(activeTab));return medGroupFor(activeTab)==='quick'&&tabs.includes('quick')?['quick',...(tabs.includes('tx')?['tx']:[]),'quick:er','quick:icu',...(tabs.includes('ddx')?['ddx']:[])]:tabs;};
  function blocked(target){
   if(document.querySelector('dialog[open],.overlay.open')||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return true;
-  if(!target.closest('#viewWard,#viewPlans,#viewCases,#viewNotes,#viewTx,#viewDdx,#viewPapers,#viewGallery,#viewStudy,#viewImg,#viewSafety,#viewMemo,#viewQuickmemo,#viewLearning,#viewQuick,#viewQuickDomain,#viewCalc'))return true;
-  if(target.closest('input,textarea,select,button,a,[contenteditable="true"],canvas,[draggable="true"]'))return true;
+  const calc=activeTab==='calc'&&target.closest('main');
+  if(calc&&target.closest('.calc-tabs,label,summary'))return true;
+  if(!calc&&!target.closest('#viewWard,#viewPlans,#viewCases,#viewNotes,#viewTx,#viewDdx,#viewPapers,#viewGallery,#viewStudy,#viewImg,#viewSafety,#viewMemo,#viewQuickmemo,#viewLearning,#viewQuick,#viewQuickDomain,#viewCalc'))return true;
+  if(target.closest('input,textarea,select,button,a,[contenteditable="true"],canvas,[draggable="true"]')&&!(calc&&target.closest('button.kit-go')))return true;
   for(let el=target;el&&el!==document.body;el=el.parentElement){
    if(el.scrollWidth>el.clientWidth+5&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;
   }
@@ -10820,6 +10825,12 @@ function installMedicineSwipe(){
   const t=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!t)return;
   const dx=t.clientX-start.x,dy=t.clientY-start.y;
   if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.6||document.querySelector('dialog[open],.overlay.open'))return;
+  if(activeTab==='calc'){
+   const tabs=Array.from(document.querySelectorAll(calcTabs));
+   const index=tabs.indexOf(start.tab);
+   if(index>=0)tabs[index+(dx<0?1:-1)]?.click();
+   return;
+  }
   const order=visibleTabs(),next=order.indexOf(start.tab)+(dx<0?1:-1);
   if(next>=0&&next<order.length){const target=order[next];if(medGroupFor(activeTab)==='learning'){medOpenLearning(target);return;}if(target.startsWith('quick:'))switchTab('quick',target.split(':')[1]);else switchTab(target);const btn=document.querySelector('.tabs button.active');if(btn)btn.scrollIntoView({inline:'nearest',block:'nearest'});}
  },{passive:true});
