@@ -2710,7 +2710,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.101.0';
+const APP_VERSION = 'v2.102.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -8473,9 +8473,9 @@ function clinicalTools(){
  const kIV='調製例　KCl 20 mEq（20 mL）＋生食500 mL＝全520 mL。100 mL/hで5時間12分なら約3.85 mEq/h。生食を480 mLにして全500 mLなら同じ流量で5時間、4 mEq/h。糖による細胞内移行を避けるため糖なしの液を検討。緊急時の初期量・速度は監視下で別に決定。';
  const sk=n('血清K','mEq/L',0.1,15);
  add('hypok','低K血症の補正','低カリウム・塩化カリウム末・アスパラカリウム・スローケー・内服と点滴',
-  [sk,pick('失神・心電図異常・重い筋力低下等','あり|なし|未評価|QT延長・不整脈あり'),pick('腎機能・尿量','低下・未評価|保たれている|CKD・AKI|乏尿・無尿'),pick('経口摂取・消化管','可能・通過良好|困難|未評価|経口可・点滴も選択済')],
+  [sk,pick('失神・心電図異常・重い筋力低下等','重い筋力低下・呼吸筋症状・不整脈|なし|未評価|QT延長・失神など'),pick('腎機能・尿量','低下・未評価|保たれている|安定CKD・eGFR 15〜29|乏尿・無尿|AKI・Cr変動中|透析中・eGFR 15未満|安定CKD・eGFR 30以上'),pick('経口摂取・消化管','可能・通過良好|困難|未評価|経口可・点滴も選択済')],
   (k,ecg,renal,oral,context={})=>kitKText(kitKReview(lowTool,{...context,k,ecg,renal,oral},list.find(t=>t.id==='kmix'))),
-  '成人。K ≤2.5、心電図異常、麻痺・呼吸筋症状は入力を待たず緊急評価。採血値だけで補正総量を決めない。','k kpow kasp kc slowEnd kh refeed kFollow sal kAlt kRenal kVT kNutr');
+  '成人。K ≤2.5、心電図異常、麻痺・呼吸筋症状は入力を待たず緊急評価。採血値だけで補正総量を決めない。','k kpow kasp kc slowEnd kh refeed kFollow sal kAlt kRenal kGfr kSevere kVT kNutr');
  const lowTool=Object.assign(list.at(-1),{phase:'k',short:'内服・点滴',ban:kBan,po:kPO});
  add('kmix','KClの希釈と流量','低K・mEq/h・同時投与・日量',
   [n('このバッグの総K量','mEq',0.01,500),n('調製後の全量','mL',1,20000),n('投与時間','時間',0.01,24),n('当日他のK量（並行分含む）','mEq',0,1000),n('同時に流す別のK速度','mEq/h',0,1000),pick('経路・連続心電図','末梢・監視なし|末梢・監視あり|中心・監視なし|中心・監視あり')],
@@ -8719,6 +8719,8 @@ function clinicalSources(){return {
  loke:["PMDA ロケルマ","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/670227_2190040B1020_1_05"],
  rocRSI:["英国 SmPC・迅速導入","https://www.medicines.org.uk/emc/product/13173/smpc"],
  kAlt:["PMDA 大塚KCL補正液","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/180079_3319402G2030_1_04"],
+ kGfr:["AJKD・GFR低下時の減速","https://pmc.ncbi.nlm.nih.gov/articles/PMC4776048/"],
+ kSevere:["NHS Kent・低K静注","https://kentandmedwayformulary.nhs.uk/media/2hzlqoor/treatment-of-hypokalaemia-in-adults-2024.pdf"],
  kRenal:["NHS SPS・低Kと腎機能","https://sps.nhs.uk/articles/hypokalaemia/"],
  kVT:["AHA 2025・多形性VT","https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support"],
  kNutr:["NICE CG32・再栄養","https://www.nice.org.uk/guidance/cg32/chapter/Recommendations"],
@@ -9041,6 +9043,78 @@ function kitKSpan(h){
  const m=Math.round(h*60);
  return h*60===m&&m%60===0?h+'時間':'約'+(m>=60?Math.floor(m/60)+'時間':'')+(m%60?m%60+'分':'')
 }
+// A single monitored interval. Solution concentration is fixed; stop volume can be less than the bag.
+function kitRiskK(v){
+ const {k,ecg,renal,oral,kt,retest,riskOK,riskOther}=v;
+ const symptoms=ecg===0||ecg===3;
+ const urgent=k<=2.5||symptoms;
+ const renalRisk=renal>=2;
+ const unstable=v.response===2;
+ const specialist=ecg===3||[3,4,5].includes(renal)||symptoms&&renalRisk;
+ const rows=[];
+ let title=unstable?'今すぐ再評価':urgent?'緊急評価 ｜ 初回の補正':'腎機能低下 ｜ 初回の補正';
+ let warn='',times='',stop=0;
+ const row=(label,value)=>rows.push([label,value]);
+ const review='K・心電図・尿量・Mg・Crと実投与量を再評価。';
+ if(urgent)row('初動','救急・ICUへ連絡、連続心電図、呼吸循環と静脈路を確保。'+review);
+ else row('初動',review+' 腎機能・経口分の遅延吸収・容量負荷を確認。');
+ if(ecg===3)row('波形','QT延長・失神だけで緊急投与量を決めず、実波形と循環動態を確認。');
+ if(renalRisk)row('腎機能',specialist?'腎臓内科・集中治療と至急協議。排泄低下や急変に一律の用量設定はできません。':'尿量・Crが安定し、非透析の場合のみ。eGFRは体表面積補正値。CCrで代用しない。');
+ const canUse=renal===1||renalRisk;
+ const assessed=ecg===0||ecg===1||ecg===3;
+ const needIV=urgent||oral===1||oral===3;
+ const manual=riskOK===2;
+ if(unstable)row('急変','次の投与判断より救命処置を優先。補正中なら投与継続を直ちに再評価。');
+ else if(v.invalid)row('確認','入力エラーを修正。前の換算値は使わない。');
+ else if(!assessed||!canUse)row('確認','心電図・重症所見と腎機能・尿量を選択。未評価なら直ちに確認。');
+ else if(riskOK===0)row('対応','監視・容量・製剤・他のK投与を再評価。未解決なら救急・専門医と投与経路を協議。');
+ else if(!needIV&&!manual)row('経路',oral===0?'経口の適否を優先評価。重篤な腎障害等では経口製剤の禁忌を確認。点滴も選択済の場合は経路を変更。':'経口可否を選択。点滴が必要な場合に初回量を照合。');
+ else if(specialist&&!manual)row('個別量','専門医と決めた初回量・時間を下で入力し、ポンプ流量と停止量を照合。');
+ else{
+  // The CKD example is a cautious comparison, not a validated renal dosing algorithm.
+  const dose=manual?v.riskDose:renalRisk||symptoms?5:10;
+  const minutes=manual?v.riskMin:symptoms?30:60;
+  const basis=manual?'専門医の指示値を換算。':renalRisk?
+    (renal===2?'GFR 30未満で減速する海外総説を参考にした試算。':'安定CKDで少量ずつ評価する試算。')+'腎機能別の規定量ではありません。':
+    symptoms?'重い症状が低Kに起因する場合のAAFP例。QT延長単独に自動適用しない。':'海外の通常速度で1時間分を比較。';
+  if(!(dose>0&&minutes>0))row('入力','専門医と確認したK量（mEq）と投与時間（分）の両方を入力。');
+  else if(dose>10||minutes>240||!Number.isInteger(minutes)||dose*60>10*minutes)
+   row('範囲外','この初回照合は10 mEq以内、10 mEq/h以下、最長240分。指示量・時間を専門医、薬剤師と再確認。');
+  else if(riskOther!=null&&riskOther+dose>100)
+   row('総量','当日Kが内服込みで100 mEqを超えます。合算によるアプリ独自の保留。追加前に再評価。');
+  else if(riskOther==null||(!manual&&riskOK!==1)){
+   if(!manual)row('参考','KCl '+dose+' mEqを'+minutes+'分（'+dose*60/minutes+' mEq/h）。'+basis+' 条件照合前の比較用。');
+   row('照合','初動で当日の他のK量と点滴条件を確認すると調製・流量・停止量を表示。')
+  }else{
+   const fmt=x=>Number(x.toFixed(3));
+   const volume=dose*25,flow=volume*60/minutes;
+   stop=minutes;
+   title=manual?'個別指示の照合 ｜ 初回のみ':'監視下の比較例 ｜ 初回のみ';
+   row('初回','KCl '+dose+' mEqを'+minutes+'分。'+basis);
+   row('調製','テルモKCL注 1 mEq/mL 専用。生食240 mL＋10 mL（10 mEq）を十分に混和 → 全250 mL、40 mEq/L。');
+   row('ポンプ',(Number.isInteger(flow)?'':'約')+fmt(flow)+' mL/h（'+fmt(dose*60/minutes)+' mEq/h）');
+   row('停止','予定量 '+fmt(volume)+' mLで停止。'+(volume<250?'残液は続けて投与しない。':'')+'再検前に自動追加しない。');
+   row('安全','当日計 '+fmt(dose+riskOther)+' mEq。専用針で添加、輸液ポンプ・連続心電図。原液静注・急速フラッシュ禁止。実液量・ライン残量・設定精度を二者照合。');
+  }
+ }
+ const immediate=unstable||symptoms||[3,4,5].includes(renal);
+ let monitor=(immediate?'今すぐK・心電図を確認。':'')+
+  (unstable?'予定を待たず救急評価。':stop?'開始後'+Math.min(stop,60)+'分でK確認の候補。終了時・追加前にも再評価。':'急性補正開始後1〜2時間で初回K確認を考慮。追加前にも確認。');
+ if(!unstable)monitor+=' 安定後の急性補正中は2〜4時間ごとが目安。';
+ monitor+=' 悪化・尿量低下時は直ちに確認。投与ラインからは採血しない。';
+ if(kt&&!unstable&&!v.invalid){
+  const at=m=>kitKTime(kt,m);
+  const first=stop?Math.min(stop,60):120;
+  times='初回K確認の候補　'+(stop?at(first):at(60)+'〜'+at(120));
+  if(stop)times+='\n停止・再評価　'+at(stop);
+  if(retest>0&&retest*60<=first)times+='\n指定したK再検　'+at(retest*60);
+  if(immediate)times='今すぐ再評価。以下は投与開始後の確認用。\n'+times
+ }
+ if(!unstable&&retest>0&&retest*60>(stop?Math.min(stop,60):120))warn='指定間隔では初回の確認候補より遅くなります。';
+ row('再検',monitor);
+ if(times)row('時刻',times);
+ return {rows,monitor,times,title,warn}
+}
 function kitKReview(t,v,mix){
  const {k,ecg,g,plan,renal,oral,invalid}=v,high=t.id==='hyperk';
  const warnings=[],initial=[],check=[],care=[];
@@ -9145,7 +9219,7 @@ function kitKReview(t,v,mix){
   const oralDose=kitOralK(t,v.product,v.example);
   const urgent=ecg===0||ecg===3||k!=null&&k<=2.5;
   const infusion=oral===1||oral===3;
-  const early=urgent||renal===2||renal===3||v.response===1;
+  const early=urgent||renal>=2||v.response===1;
   const now=v.response===2;
   let ivReady=false;
   // For combined therapy, count the selected oral product separately from other K.
@@ -9153,14 +9227,17 @@ function kitKReview(t,v,mix){
   const coValid=coMed&&v.coDose>0&&(coMed.unit==='g'||Number.isInteger(v.coDose));
   const coK=coValid?Number((v.coDose*coMed.meq).toFixed(4)):0;
   const ivTime=v.rate!=null&&v.vol>0?v.vol/v.rate:v.duration;
-  if(ecg===3)warnings.push('QT延長・不整脈。緊急評価、連続心電図、実波形・K・Mg・iCa・原因薬確認。持続性多形性VTは直ちに非同期ショック、院内救急手順へ。');
+  if(ecg===0)warnings.push('重篤な不整脈を確認。持続性多形性VTは直ちに非同期ショック。補正の準備で救命処置を遅らせない。');
+  if(ecg===3)warnings.push('QT延長・失神等。緊急評価、連続心電図、実波形・K・Mg・iCa・原因薬確認。持続性多形性VTは直ちに非同期ショック、院内救急手順へ。');
   if(now)warnings.push('増悪・急変。予定を待たず今すぐK・心電図・尿量を確認。追加前に投与を再評価。');
   if(renal===3)warnings.push('乏尿・無尿。K蓄積の危険。補正前に腎臓内科等と至急協議。');
-  if(renal===2||renal===3)initial.push('腎機能低下時は実投与量、尿量とCrの推移、経口分の吸収を再評価。CCrだけで追加しない。');
+  if(renal===4)warnings.push('AKI・Cr変動時は推算値で決めず、尿量・Cr推移と実投与量を腎臓内科と至急評価。');
+  if(renal===5)warnings.push('透析条件・次回透析と残存尿量を腎臓内科と至急確認。');
+  if(renal>=2)initial.push('腎機能低下時は実投与量、尿量とCrの推移、経口分の吸収を再評価。CCrだけで追加しない。');
   if(v.feeding)care.push('栄養再開前にB1とK・Mg・P、血糖、体液量を確認。重い電解質異常では安定化を優先し、開始・増量を栄養チームと再評価。');
   const valid=k!=null&&k<3.5&&k>2.5&&renal===1&&ecg===1&&!invalid&&!now;
   if(urgent&&k!=null&&k<3.5)initial.push('重症所見。通常のバッグを待たず監視下で緊急静脈補正の適否を判断。');
-  if(renal!==1)initial.push('腎機能・尿量の低下や未評価では蓄積の危険。定型量を保留し確認。');
+  if(renal!==1)initial.push('腎機能と尿量を確認し、少量ごとにK蓄積を評価。');
   if(ecg!==0&&ecg!==1)initial.push('心電図・麻痺・重い筋力低下・呼吸筋症状を確認。');
   if(valid&&oral===0)initial.push('経口を優先して検討。'+t.ban);
   if(valid&&oral===3)initial.push('併用は個別判断。内服の遅延吸収と他のK投与を必ず照合。');
@@ -9236,10 +9313,21 @@ function kitKReview(t,v,mix){
     ['速度',fmt(v.vol/ivTime)+' mL/hで'+span+'（'+fmt(v.amt/ivTime)+' mEq/h）'],
     ['照合','並行込み '+fmt(v.amt/ivTime+v.parallel)+' mEq/h ｜ 当日 '+fmt(v.amt+v.other+coK)+' mEq'+'。輸液ポンプを使用。原液・急速静注禁止。']);
   }else brief.push(['薬剤','KClを生食で希釈し点滴。原液静注禁止。'],['確認',prep]);
-  if(low&&(renal===2||renal===3))brief.push(['腎機能','追加前に尿量、Cr推移、内服・点滴の実投与量を照合。製剤別禁忌に注意。']);
+  if(low&&renal>=2)brief.push(['腎機能','追加前に尿量、Cr推移、内服・点滴の実投与量を照合。製剤別禁忌に注意。']);
   if(oral===3&&low&&!urgent&&valid)brief.push(['併用',coValid?'内服 '+coK+' mEqを合算。追加前にK・尿量と吸収の遅れを確認。':'内服の成分量を照合。']);
   if(v.feeding)brief.push(['再栄養',care[0]]);
   if(low)brief.push(['再検',check[0]]);
+  if(low&&(urgent||renal>=2)){
+   const plan=kitRiskK(v);
+   heading=plan.title;
+   brief.length=0;
+   brief.push(...plan.rows);
+   if(v.feeding)brief.push(['再栄養',care[0]]);
+   prep=plan.rows.map(([a,b])=>a+'　'+b).join('\n');
+   times=plan.times;
+   check.splice(0,check.length,plan.monitor);
+   if(plan.warn)warnings.push(plan.warn)
+  }
  }
  return {heading,brief,hold,eligible,warning:warnings.join('\n'),initial:initial.join('\n'),prep,ca,care:care.join('\n'),check:check.join('\n'),times}
 }
@@ -10133,6 +10221,10 @@ function mountKit(host){
     if(high&&['k','ecg','renal'].includes(key))fields.caOK.el.value='';
     if(key==='plan'){fields.speed.el.value='';fields.minutes.el.value='';}
     if(!high){
+     if(['k','renal','ecg','oral','response','feeding','prev','hours'].includes(key)){
+      for(const id of ['riskOK','riskOther','riskDose','riskMin'])fields[id].el.value=''
+     }
+     if(key==='riskOK'){fields.riskDose.el.value='';fields.riskMin.el.value=''}
      if(key==='rate')fields.duration.el.value='';
      if(key==='duration')fields.rate.el.value='';
      if(key!=='ivOK'&&!['kt','retest','prev','hours'].includes(key))fields.ivOK.el.value='';
@@ -10155,11 +10247,24 @@ function mountKit(host){
    field(a,'hemo',choice('検体・溶血','信頼できる|溶血疑い|未確認'));
    field(a,'caOK',choice('Ca製剤の禁忌・ジギタリス・院内手順','該当・未確認|禁忌なし・照合済'),'',true);
   }else{
-   field(a,'renal',t.fields[2],'kit-f-2');
+   field(a,'renal',t.fields[2],'kit-f-2',true);
    field(a,'ecg',t.fields[1],'kit-f-1',true);
    field(a,'oral',t.fields[3],'kit-f-3',true);
    field(a,'response',choice('補正後の経過','安定・改善傾向|反応が不確実|急変・尿量減少・急上昇'));
    field(a,'feeding',choice('再栄養リスク','なし|あり・疑い'));
+   const risk=make(panes[0],'div','k-risk');
+   make(risk,'h3','kit-rx-section','初回の点滴 ｜ 成人・連続監視下');
+   make(risk,'div','na-caption','低Kによる症状・点滴の必要性、容量、禁忌、尿量、テルモ1 mEq/mL、連続心電図と再検体制を確認。並行K投与なし。循環・呼吸が不安定なら入力を待たず救急対応。');
+   const riskGrid=make(risk,'div','na-grid');
+   field(riskGrid,'riskOther',{label:'当日他のK量（内服含む）',unit:'mEq',min:0,max:1000},'',true);
+   field(riskGrid,'riskOK',choice('点滴条件と指示','未充足・並行Kあり|条件確認済・初回例を比較|条件確認済・専門医の個別指示'),'',true);
+   field(riskGrid,'riskDose',{label:'指示K量',unit:'mEq',min:0.1,max:10});
+   field(riskGrid,'riskMin',{label:'指示時間',unit:'分',min:1,max:240,int:true});
+   button(risk,'',()=>quick.scrollIntoView({block:'start'}),'ely-lead k-dose-link');
+   make(risk,'div','na-caption','他のK量は既投与・予定分を含み、なしを確認した場合のみ0。初回例の量・停止時刻は照合用。投与前に院内手順と照合し、再検結果で再評価。');
+   const evidence=make(risk,'details','kit-more');
+   make(evidence,'summary','','初回量と再検時刻の根拠');
+   make(evidence,'div','na-caption','国内のテルモ注の上限は40 mEq/L、20 mEq/h、100 mEq/日。ここでは10 mEq/hまで、全経路を合算。米国AAFPの重い症状への例と英国NHSの通常速度を区別。AJKDの総説はGFR 30未満で減速を提案。5 mEqずつのCKD例、開始1時間以内や初回終了時の確認は本画面の慎重な試算で、標準指示ではありません。再検時刻は開始時刻基準。');
    const notesK=make(panes[0],'details','kit-more');
    make(notesK,'summary','','原因・輸液・採血の確認');
    make(notesK,'div','na-caption','下痢・嘔吐、利尿薬、低Mg、インスリンやβ₂刺激薬による細胞内移行を確認。低Cl性アルカローシスと体液量減少では生食＋KClを検討。通常は糖を含まない適合液を用い、低血糖の治療は遅らせない。心不全・乏尿では容量を再評価。');
@@ -10169,6 +10274,7 @@ function mountKit(host){
   a.before(lead);
   const ca=output(0,'kit-alert k-ca');
   const quick=output(0,'ely-brief');
+  if(!high)quick.after(root.querySelector('.k-risk'));
   const inline=make(panes[0],'div','ely-order');
   const editor=make(inline,'div','ely-editor');
   const full=make(panes[1],'div','ely-order');
@@ -10283,6 +10389,7 @@ function mountKit(host){
    field(make(iv,'div','na-grid'),'ivOK',choice('規格・指示・容量負荷と他の輸液','要相談・未確認|照合済'),'',true);
   }
   const answer=output(1,'kit-answer');
+  const returnRisk=high?null:button(panes[1],'初動で点滴条件を照合 →',()=>{show(0);root.querySelector('.k-risk').scrollIntoView({block:'center'})},'kit-rx-link');
   const detail=make(inline,'details','kit-more');
   make(detail,'summary','','調製・投与の詳細');
   const bar=page.querySelector('.kit-line');
@@ -10343,8 +10450,20 @@ function mountKit(host){
     fields.minutes.label.hidden=selected!=='5';
     root.querySelectorAll('[data-gi]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gi===selected)));
    }else{
-    fields.poOK.label.hidden=fields.oral.el.value!=='0';
-    const useIV=['1','3'].includes(fields.oral.el.value);
+    const value=key=>fields[key].el.value;
+    const serum=Number(value('k').normalize('NFKC').trim());
+    const kidney=Number(value('renal'));
+    const sx=['0','3'].includes(value('ecg'));
+    const risk=serum>0&&serum<3.5&&(serum<=2.5||sx||kidney>=2);
+    const personal=value('ecg')==='3'||[3,4,5].includes(kidney)||sx&&kidney>=2;
+    const showRisk=risk&&value('response')!=='2';
+    root.querySelector('.k-risk').hidden=!showRisk;
+    returnRisk.hidden=!showRisk;
+    fields.riskOK.el.options[2].disabled=personal;
+    for(const key of ['riskOK','riskOther'])fields[key].label.hidden=!showRisk;
+    for(const key of ['riskDose','riskMin'])fields[key].label.hidden=!showRisk||value('riskOK')!=='2';
+    fields.poOK.label.hidden=risk||value('oral')!=='0';
+    const useIV=!risk&&['1','3'].includes(value('oral'));
     const combined=fields.oral.el.value==='3';
     root.querySelector('.k-combo').hidden=!combined;
     fields.coMed.label.hidden=!combined;fields.coDose.label.hidden=!combined||!fields.coMed.el.value;
@@ -10391,9 +10510,15 @@ function mountKit(host){
     const co=t.po[v.coMed];
     root.querySelector('.k-sum').textContent=co&&v.coDose!=null?
      co.name+'　'+v.coDose+co.unit+' ＝ '+Number((co.meq*v.coDose).toFixed(4))+' mEq。上の他のK量には二重計上しない。':'既に服用した分と予定分を合わせた1日量。換算のみ。';
-    entry.hidden=![0,1,3].includes(v.oral)
+    entry.hidden=![0,1,3].includes(v.oral)||v.k>0&&v.k<3.5&&(v.k<=2.5||v.ecg===0||v.ecg===3||v.renal>=2)
    }
    showBrief(quick,r);
+   if(!high){
+    const link=root.querySelector('.k-dose-link');
+    const value=key=>r.brief.find(x=>x[0]===key)?.[1]||'';
+    link.textContent=value('ポンプ')?r.heading+' ↑\n'+value('初回').split('。')[0]+' ｜ 40 mEq/L\n'+value('ポンプ')+'\n'+value('停止').split('。')[0]+'。調製と再検を確認 ↑':
+      (value('総量')||value('範囲外')||value('入力')||value('個別量')||value('照合')||'初動の確認へ')+' ↑'
+   }
    alarm.textContent=[r.warning,...errors].filter(Boolean).join('\n');
    summary.textContent='K '+(v.k??'—')+' mEq/L'+(high?'　血糖 '+(v.g??'—')+' mg/dL':'　'+(v.oral===0?'経口':v.oral===3?'経口・点滴':v.oral===1?'点滴':'経路を確認'));
    initial.textContent=r.initial;ca.textContent=r.ca;care.textContent=r.care;
