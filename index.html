@@ -934,6 +934,13 @@ body.calc-view main{min-height:calc(100dvh - var(--med-header-height,69px))}
 .mb-lab .lab-start h3{font-size:17px;overflow-wrap:anywhere}
 .mb-lab .lab-start p{font-size:14px;color:var(--ink-soft);margin-bottom:8px}
 .mb-lab .lab-also{font-weight:600}
+.mb-lab .lab-ranks{list-style:none;padding:0;margin:4px 0 8px}
+.mb-lab .lab-ranks li{display:grid;grid-template-columns:3em minmax(0,1fr);padding:7px 0;gap:6px;align-items:baseline;border-bottom:1px solid var(--line);font-size:13px;line-height:1.55}
+.mb-lab .lab-ranks .place{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.mb-lab .lab-ranks b{font-size:15px;color:var(--ink)}
+.mb-lab .lab-ranks li[data-rank="1"] :is(.place,b){color:var(--pine)}
+.mb-lab .lab-ranks small{font-size:12px;margin-left:9px;color:var(--ink-soft)}
+.mb-lab .lab-ranks .reason{display:block;margin-top:2px;overflow-wrap:anywhere}
 .mb-lab .lab-also span{font-weight:400}
 .mb-lab #lab-patterns .lab-type summary small:empty{display:none}
 .mb-lab .lab-brief h3{font-size:19px;line-height:1.5;margin:4px 0 9px;color:var(--ink);text-wrap:pretty}
@@ -2717,7 +2724,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.104.0';
+const APP_VERSION = 'v2.105.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -7771,6 +7778,8 @@ function labExercise(picks,labels,refresh,record,selected){
   hlh:['EULAR/ACR','https://pmc.ncbi.nlm.nih.gov/articles/PMC11040593/'],
   three:['HiHASC 成人HLH','https://pubmed.ncbi.nlm.nih.gov/38258680/'],
   cutoff:['13コホート検証','https://pubmed.ncbi.nlm.nih.gov/39868852/'],
+  skinTemp:['四肢温と灌流のレビュー','https://pubmed.ncbi.nlm.nih.gov/27820478/'],
+  crsGuide:['SITC・免疫療法とCRS','https://jitc.bmj.com/content/8/2/e001511'],
   crpStudy:['CRPと急性期反応','https://www.jci.org/articles/view/18921'],
   crpBlock:['IL-6受容体阻害とCRP','https://pubmed.ncbi.nlm.nih.gov/33804790/'],
   il:['肝細胞の研究','https://pubmed.ncbi.nlm.nih.gov/2464504/'],
@@ -8162,39 +8171,66 @@ function labExercise(picks,labels,refresh,record,selected){
   const stillNote=still?'<p class="hint"><b>Still病の分岐</b>'+
    (alarm||concern||evolving?'MASと感染を並行して速やかに評価。過去の高い血小板やフィブリノゲンが下がっていないか確認します。':
    '関節炎優位と全身炎症優位は重なります。どちらでも持続熱・血球低下・肝障害が加わればMASを再評価。')+cite('still','phenotypes')+'</p>':'';
-  // Explain indirect evidence without promoting it to a pathway match.
+  // Keep indirect evidence separate from full phenotype matches and measured assays.
   const signals=new Map();
   const wbcHigh=d.wbc?.high||d.wbc?.label==='高い';
-  if(!lead){
-   if(crp)signals.set('il6',[acuteClue+(wbcHigh?'、白血球増加':'')+'。CRP上昇はIL-6が関わる肝の急性期反応と整合します。'+(wbcHigh?'白血球数だけでは好中球優位かは分かりません。':''),'③ IL-6 と急性期反応']);
-   if(fer||ferrise)signals.set('gamma',[clues.join('・')+'。感染や肝傷害でも上がるため、フェリチンからIFN-γ優位とは言えません。','② IFN-γ と過炎症']);
-   if(lac||low)signals.set('tnf',[circulation+'。'+(lac?'乳酸は低灌流以外でも上がります。':'')+'循環の評価を優先し、TNF優位とは区別します。','⑤ TNF と循環の変化']);
+  if(crp&&!candidates.has('il6'))signals.set('il6',acuteClue+(wbcHigh?'、白血球増加':'')+'。肝のCRP産生にはIL-6が関わります。'+(wbcHigh?'白血球数は経路の区別に使いません。':'感染でも上がります。'));
+  if((fer||ferrise)&&!alarm)signals.set('gamma',clues.join('・')+'。感染や肝傷害でも上がり、IFN-γに特異的ではありません。');
+  if((lac||low)&&!tnfPrompt)signals.set('tnf',circulation+'。'+(lac?'乳酸は低灌流以外でも上がります。':'')+'循環所見からTNFの有無は分かりません。');
+  // Ordinal tiers of the personal hypothesis, not additive or calibrated.
+  // Keep urgency, peripheral temperature and later assays out of the ranking.
+  const names={type1:'I型IFN',gamma:'IFN-γ',il6:'IL-6',il1:'IL-1β',tnf:'TNF-α'};
+  const ranked=[],places=new Map();
+  function compare(key,tier,basis,reason){ranked.push({key,tier,basis,reason})}
+  const jointFocus=paired&&priority.crp?keys[0]:null;
+  for(const key of keys){
+   if(key==='type1'&&viral&&!self)continue;
+   const tier=key==='gamma'?6:key==='tnf'||key==='il1'&&crystal?5:key===jointFocus?4:3;
+   compare(key,tier,key==='gamma'?'過炎症の組み合わせ':key==='tnf'?'循環・凝固の所見':key==='il1'&&crystal?'結晶と関節炎':'背景と所見',candidates.get(key))
   }
-  const indirect=[...signals].map(([key,[reason,title]])=>'<p data-clue="'+key+'"><b>'+esc(title)+'</b>'+esc(reason)+'</p>').join('');
-  const heading=lead?routes[lead][0]:viralContextOnly?'① I型IFNは感染の背景として検討':
-   uncertainFall?'血小板の推移とMASを優先して確認':
-   crp?'急性期反応が見えます':lac||low?'循環の変化を先に評価':fer||ferrise?'フェリチンの推移に注目':
+  if(signals.has('il6'))compare('il6',2,'急性期反応',signals.get('il6'));
+  if(signals.has('gamma')){
+   const pairedFer=fer&&(ferrise||cyt||coag||tg||marked);
+   compare('gamma',pairedFer?1:0,pairedFer?'フェリチンの推移・関連所見':'間接所見',signals.get('gamma'))
+  }
+  if(signals.has('tnf'))compare('tnf',systemic?1:0,systemic?'循環の変化':'間接所見',signals.get('tnf'));
+  ranked.sort((a,b)=>b.tier-a.tier);
+  const canRank=ranked[0]?.tier>0&&!uncertainFall;
+  const rankList=ranked.map(({key,tier,basis,reason},i)=>{
+   const place=canRank?ranked.findIndex(x=>x.tier===tier)+1:0;
+   if(place)places.set(key,place);
+   const tied=place&&ranked.some((x,j)=>j!==i&&x.tier===tier);
+   return '<li data-path="'+key+'" data-rank="'+place+'"'+(signals.has(key)?' data-clue="'+key+'"':'')+'><span class="place">'+
+    (place?place+'位':'参考')+'</span><div><b>'+names[key]+'</b><small>'+(tied?'同順位 · ':'')+basis+'</small><span class="reason">'+esc(reason)+'</span></div></li>'
+  }).join('');
+  const heading=canRank?'第一候補　'+ranked.filter(x=>x.tier===ranked[0].tier).map(x=>names[x.key]).join(' ／ '):
+   uncertainFall?'血小板の推移とMASを優先して確認':viralContextOnly?'① I型IFNは感染の背景として検討':
+   lac||low?'循環の変化を先に評価':fer||ferrise?'フェリチンの推移に注目':
    wbcHigh?'白血球増加の内訳に注目':injurySigns.length?'組織傷害の経過に注目':'経過と背景から比較';
-  const keepContext=uncertainFall||viralContextOnly||local||systemic||vx||marrow;
-  const reading=lead?candidates.get(lead):keepContext?fallback:
-   indirect?'複数の経路で起こる所見です。主役を特定できない理由を経路別に示します。':
-   wbcHigh?'白血球分画と薬剤の影響を確認。総数だけでは炎症の経路を区別できません。':fallback;
-  const also=keys.slice(1).map(k=>routes[k][0]+(k==='il6'&&acuteClue?'（'+acuteClue+'）':'')).join(' ／ ');
+  const context=uncertainFall||viralContextOnly||!lead&&(local||systemic||vx||marrow)?fallback:
+   rankList?'':wbcHigh?'白血球分画と薬剤の影響を確認。総数だけでは炎症の経路を区別できません。':fallback;
+  const temperature=d.perfusion?.label;
+  const circulationNote=temperature?'四肢が'+temperature+'。敗血症でも温かい場合と冷たい場合があります。手足の温度は順位に含めず、血圧・毛細血管再充満時間・乳酸の推移と照合します。':'';
+  const crsNote=has('CAR-T後')||temperature&&crp||il6?'CRSと感染症は重なることがあります。IL-6高値でもTNFの関与は否定できません。':'';
   const brief='<div class="lab-brief">'+
    '<div class="lab-start"><span class="lab-kicker">1　炎症の起点・背景</span><h3 id="lab-origin">'+esc(origins.join(' ＋ ')||'採血だけでは起点を特定できません')+'</h3>'+
    (order?'<p>'+esc(order)+'</p>':'')+'</div>'+
-   '<span class="lab-kicker">2　'+(lead?'主役の候補':'所見から読めること')+'　／　学習用の仮説</span>'+
+   '<span class="lab-kicker">2　'+(canRank?'仮説との一致順':'比較できる所見')+'　／　学習用・未検証</span>'+
    '<h3 id="lab-nearest" data-axis="'+(lead||'')+'">'+esc(heading)+'</h3>'+
-   '<p>'+esc(reading)+'</p>'+indirect+
-   (also?'<p class="lab-also"><b>一緒に考える経路</b>'+esc(also)+(overlaps.length?'<br><span class="hint">'+esc(overlaps.join('・'))+'</span>':'')+'</p>':'')+
+   (context?'<p>'+esc(context)+'</p>':'')+
+   (rankList?'<div class="hint">'+(canRank?'日常所見に基づく仮説です。実際の活性や確率は示しません。':'間接所見のみ、または再評価を優先するため順位は保留。')+'</div><ol class="lab-ranks">'+rankList+'</ol>':'')+
+   (overlaps.length?'<p class="lab-also"><b>経路の重なり</b>'+esc(overlaps.join('・'))+'</p>':'')+
+   (viral&&!self&&!viralContextOnly?'<p class="hint">I型IFNは抗ウイルス応答の背景として別に考えます。</p>':'')+
+   (circulationNote||crsNote?'<p class="hint">'+esc(circulationNote+crsNote)+'</p>':'')+
    '<p class="lab-next"><b>見分けるポイント</b>'+esc(next)+'</p>'+priority.html+
    vxNote+stillNote+(caution?'<p class="hint">'+esc(caution)+'</p>':'')+
-   (mechanism.length?'<p><b>別枠　専門検査</b>'+esc(mechanism.join('・'))+'。血中値で局所の主因は決まりません。</p>':'')+
-   '<p class="hint">表示順は考える順番です。未検証の仮説で、活性の順位・診断・治療選択には使えません。</p>'+weight.html+componentWeights(d)+'</div>';
+   (mechanism.length?'<p><b>別枠　専門検査（順位に不使用）</b>'+esc(mechanism.join('・'))+'。血中値で局所の主因は決まりません。</p>':'')+
+   '<p class="hint">順位外の経路の関与も否定できません。診断・治療選択には使えません。</p>'+weight.html+componentWeights(d)+'</div>';
   const explanation='<details class="lab-breakdown"><summary>経過と所見を詳しく見る</summary>'+readout+'</details>';
   const method='<details class="lab-breakdown"><summary>照合の仕組みと出典</summary>'+
    '<p>炎症の起点を複数残し、次に日常所見から経路を並べる私案です。未入力は不明です。専門検査は別枠で、候補の順番を変えません。病名のみで主役を決めません。</p>'+
-   '<p>主役の候補が決まらない場合も、急性期反応、フェリチン上昇、循環の変化を経路別に解説します。この解説によって一致条件や配点は変わりません。各所見の重みは別に表示します。</p>'+
+   '<p>順位は個人の仮説への一致度で、文献で検証された順序ではありません。過炎症の組み合わせ、⑤の複合条件または結晶性関節炎、関節炎での優先経路、その他の背景と所見の一致の順です。ウイルス感染だけなら①は背景とします。</p>'+
+   '<p>次に、IL-6と産生機序がつながるCRP高値、フェリチン高値に上昇傾向・血球低下・低フィブリノゲン・高TGのいずれかを伴う場合または6,000超もしくは循環の複合所見、最後に単独の間接所見を並べます。同じ段階は同順位。単独の間接所見しかない場合やStill病で血小板減少を再確認する場合は順位を付けません。四肢の温度は順位に含めません。CRSで複数のサイトカインが上昇し得ます。</p>'+cite('crpStudy','skinTemp','crsGuide')+
    '<p>重みは所見を読む順番を変える私案です。CRPは高値と確認した5未満、5以上10未満、10以上（mg/dL）で1、2、3。乳酸は2以上で2、4以上で3。Dダイマーは報告系と高値を確認した場合のみ5と10（μg/mL）で区切り、異なる測定系は比較しません。血小板は低い側を重視します。数値が不明な高低のみの入力は段階を付けません。</p>'+
    '<p>同一群は最大値のみで、同点の表示順に意味はありません。sIL-2Rの量だけの比較は経路の選択に使いません。PCTは重みの対象外です。③と④が重なる関節炎では、結晶・免疫治療・過炎症・循環異常を除きCRPの重みが3なら③から、それ以外の配点では④から解説します。これらの区切りや配点は文献で検証された診断基準ではありません。</p>'+cite('crpStudy','crpBlock','hlh','lactate','ddu')+
    '<p>まず②を考えるのは、フェリチン高値・明らかな上昇に血球低下、低フィブリノゲン、高TGのいずれかが重なり、さらに持続熱、明示した急上昇、6,000 ng/mL超などがある場合です。Still病では持続熱と血球低下に肝・凝固異常や高TGが重なればフェリチン不明でも注意します。独自の照合条件で、MASの診断基準ではありません。</p>'+
@@ -8205,9 +8241,9 @@ function labExercise(picks,labels,refresh,record,selected){
   const infection=simple?infectionPanel(has,{alarm,gamma,cx,tnfPrompt,acutePrompt,viral,infect,systemic}):'';
   let html=brief+inputReview+infection+intro;
   for(const [key,[name,example,limit,...refs]] of Object.entries(routes)){
-   const fit=candidates.has(key),label=key===lead?'着目':fit?(viralContextOnly?'背景':'併せて検討'):signals.has(key)?'間接所見':'';
-   html+='<details class="lab-type" data-route="'+key+'"'+(key===lead?' data-fit':'')+(fit?' data-match':'')+'><summary><span class="lab-name">'+esc(name)+'</span><small>'+label+'</small><span class="lab-example">'+esc(example)+'</span></summary>'+
-    '<p><b>今回　</b>'+esc(candidates.get(key)||signals.get(key)?.[0]||'日常所見だけでは判断保留。除外はできません。')+'</p>'+
+   const fit=candidates.has(key),label=places.has(key)?places.get(key)+'位':fit?'背景':signals.has(key)?'間接所見':'';
+   html+='<details class="lab-type" data-route="'+key+'"'+(places.get(key)===1?' data-fit':'')+(fit?' data-match':'')+'><summary><span class="lab-name">'+esc(name)+'</span><small>'+label+'</small><span class="lab-example">'+esc(example)+'</span></summary>'+
+    '<p><b>今回　</b>'+esc(candidates.get(key)||signals.get(key)||'日常所見だけでは判断保留。除外はできません。')+'</p>'+
     (assays[key]?'<p>'+esc(assays[key])+'</p>':'')+'<p>'+esc(limit)+'</p>'+cite(...refs)+'</details>'
   }
   return html+'<button type="button" class="btn" id="lab-original">'+sourceTitle+'　p.'+sourcePage()+'</button></div>'+method+explanation
@@ -11129,7 +11165,7 @@ function findings(r,index=-1,inline=null){
  if(!rules.length)return;
  const root=inline||$('detailBody');root.scrollTop=0;
  const heading=inline?
-  '<div class="calc-heading"><h2>Cytokines</h2>'+badge(r)+'</div><p class="hint">普段の採血と診察で、炎症の起点と主役の候補を分けて考えます。未検証の学習用で診断・治療には使えません。入力はタブを離れると消えます。</p>':
+  '<div class="calc-heading"><h2>Cytokines</h2>'+badge(r)+'</div><p class="hint">普段の採血・診察から、炎症の起点と主役の仮説の順位を表示します。未検証の学習用で診断・治療には使えません。入力はタブを離れると消えます。</p>':
   '<p class="hint">'+esc(m.title)+' ／ '+num(r)+'　'+badge(r)+'</p><button type="button" class="btn" id="mb-find-back">← 戻る</button><h2>所見から考える</h2><p class="hint">学習用の仮説整理。診断・確率推定・治療選択には使えません。未選択は不明として扱い、入力は記録しません。</p>';
  root.innerHTML='<div class="mb-detail mb-find">'+heading+'<div class="mb-find-actions"><button class="btn" id="mb-example">例で試す</button><button class="btn" id="mb-clear">クリア</button><button class="btn" id="mb-go">解説へ</button></div><div id="mb-picks"></div><div id="mb-matches" aria-live="polite"></div><div id="mbFileStatus" role="status"></div></div>';
  if(!inline)$('mb-find-back').onclick=()=>detail(r.id,index);
