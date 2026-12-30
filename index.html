@@ -1180,6 +1180,13 @@ body.calc-view main{min-height:calc(100dvh - var(--med-header-height,69px))}
 #kit-tool .kit-alert{color:var(--ink);font-size:13px;line-height:1.6;margin:4px 0;border-left:3px solid #c7783e;padding-left:8px}
 #kit-tool .kit-alert:empty{display:none}
 #kit-tool .kit-field[hidden],#kit-tool .kit-peers[hidden],#kit-tool .kit-rx-preview:empty{display:none}
+#kit-tool .dex-phase{font-size:12px;font-weight:600;margin-top:7px}
+#kit-tool .dex-note,#kit-tool .dex-range,#kit-tool .dex-stop{font-size:12px}
+#kit-tool .dex-load{border-block:1px solid var(--line);margin-top:8px;padding-bottom:7px}
+#kit-tool .dex-load b{font-size:16px}
+#kit-tool .dex-stop{font-weight:600}
+#kit-tool .dex-jump{display:block;color:var(--pine);font-weight:600;min-height:40px;width:100%;text-align:left}
+#kit-tool .dex-jump[hidden]{display:none}
 #kit-tool .kit-rx-risk{display:flex;align-items:center;gap:7px;min-height:42px;font-size:12px;line-height:1.45;cursor:pointer}
 #kit-tool .kit-rx-risk input{width:18px;height:18px;min-height:18px;flex-shrink:0;margin:0;accent-color:var(--pine)}
 #kit-tool .kit-rx-status,#kit-tool .kit-rx-meta{font-size:12px;line-height:1.55;color:var(--ink-soft)}
@@ -2710,7 +2717,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.102.0';
+const APP_VERSION = 'v2.103.0';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -8386,12 +8393,12 @@ function clinicalTools(){
    '国内・人工呼吸中の維持鎮静　0.03〜0.06 mg/kg/hで開始、推奨範囲0.03〜0.18 mg/kg/h。',mWarn,
    'ICUで新たに鎮静導入が必要な場合の添文は初回0.03 mg/kgを1分以上、追加0.03 mg/kgは5分以上あけ、導入総量は0.30 mg/kgまで。挿管導入薬が残る場合に自動で追加しない。','mid'],
   ['dexpump','デクスメデトミジン','μg',[0.2,0.4,0.7],['200 μg/50 mL シリンジ'],[4],
-   '国内・プレセデックス　成人ICU維持0.2〜0.7 μg/kg/h。維持から開始も可能。初期負荷は計算対象外。','徐脈・低血圧に注意。肝障害では減量を考慮。濃縮バイアルは対象外。',
+   '国内・プレセデックス　成人ICU。初期負荷は省略可。体重のみで負荷と維持を表示。下の個別換算は維持専用（0.2〜0.7 μg/kg/h、開始目安0.4）。','循環安定後、心電図・血圧・呼吸を継続監視。徐脈・低血圧・負荷時の一過性高血圧に注意。高齢・肝障害では減速を考慮。',
    '浅い鎮静を優先するときの候補。変更時は既存薬の残効と鎮痛を再評価し、切替中の覚醒や過鎮静を監視。深い鎮静が必要な場合に単剤と決めない。','dex pad']
  ];
  for(const [id,name,u,doses,forms,conc,guide,warn,more,refs] of pumps){
   const unit=u+'/kg/h',lo=doses[0],hi=doses.at(-1);
-  add(id,'挿管後の'+name,'持続静注・ポンプ・'+unit+' ⇄ mL/h',
+  add(id,'挿管後の'+name,id==='dexpump'?'プレセデックス（DEX）・ローディングと維持':'持続静注・ポンプ・'+unit+' ⇄ mL/h',
    [weight,pick('製剤と最終濃度',forms.map((s,i)=>conc[i]+' '+u+'/mL ｜ '+s).join('|')),
     pick('換算方向',unit+' → mL/h|mL/h → '+unit),choices(n('換算する値','換算元',0.0001,1000),doses),ready('選択した濃度・単位')],
    (w,i,rev,x,ok)=>{
@@ -9354,7 +9361,7 @@ function kitDrugOrder(t,value){
   fentpump:['持続鎮痛','0.1 mg/2 mL × 10管（計1,000 μg・20 mL）＋生食30 mL → 全50 mL','痛みと残効を評価。筋弛緩中は鎮静を別途確保。国内添文にICU持続鎮痛の用量規定なし。',1],
   proppump:['持続鎮静の候補','1% 200 mg/20 mL 原液','急速投与不可。目標鎮静深度と循環を見て調整。鎮痛は別に評価。'],
   midpump:['持続鎮静の候補','10 mg/2 mL × 5管（計50 mg・10 mL）＋生食40 mL → 全50 mL','挿管薬の残効を確認。鎮静導入の追加静注を自動で行わない。覚醒遅延を監視。',4],
-  dexpump:['持続鎮静の候補','200 μg/50 mL 調製済みシリンジ','初期負荷なしで維持量から始める例。濃縮バイアル不可。深い鎮静が必要な場合は再評価。']
+  dexpump:['持続鎮静の候補','200 μg/50 mL 調製済みシリンジ','初期負荷なしで維持から開始可。鎮静深度・併用薬の残効を確認。深い鎮静が必要なら再評価。']
  }[id];
  if(!schema)return null;
  const [role,prep,action,form=0]=schema;
@@ -9397,6 +9404,21 @@ function kitDrugOrder(t,value){
    action:'国内上限 0.9 mg/kg（'+fmt(w*0.9)+' mg・'+fmt(w*0.9/c)+' mL）。'+action,
    compare:'英国RSIのみ ｜ 国内上限超過\n1 mg/kg ＝ '+fmt(w)+' mg ＝ '+fmt(w/c)+' mL。国内の投与設定には使用しない。',
    warn,ref:'海外の迅速導入（RSI）との比較。通常導入と迅速導入の用量を加算しない。1本全量に丸めない。'}
+ }
+ if(id==='dexpump'){
+  // PMDA §§6, 7.1–7.3. The 10-minute load is optional and never a maintenance preset.
+  const [min,dose,max]=doses,mass=w*dose,volume=mass/c;
+  const minutes=10,loadDose=6,loadRate=w*loadDose/c;
+  const loadMass=w*loadDose*minutes/60,loadVolume=loadMass/c;
+  const load={minutes,rate:loadRate,mass:loadMass,volume:loadVolume};
+  const range=[w*min/c,w*max/c];
+  return {id,name:'プレセデックス（DEX）',role,basis:'成人 ICU ｜ '+w+' kg',example:'デクスメデトミジン',formula:'挿管後の鎮静',
+   strength:prep+' ｜ '+c+' μg/mL',form,c,dose,mass,volume,load,range,action,warn,
+   line:fmt(volume)+' mL/h（'+fmt(mass)+' μg/h）',
+   maintenance:min+'〜'+max+' μg/kg/h → '+range.map(fmt).join('〜')+' mL/h',
+   loading:fmt(loadRate)+' mL/h × '+minutes+'分のみ',
+   total:'予定量 '+fmt(loadVolume)+' mL ＝ 計 '+fmt(loadMass)+' μg',
+   ref:'国内電子添文 §6・7。ポンプの設定単位、刻み、残量を照合。維持上限を超える丸めに注意。'}
  }
  const dose=doses[0],mass=w*dose,volume=mass/c;
  const basis=pump?'国内・人工呼吸中':'国内・全身麻酔';
@@ -9813,8 +9835,24 @@ function mountKit(host){
   make(title,'strong','',o.name);make(title,'span','',o.basis);
   make(item,'div','kit-rx-meta',o.example+'　'+o.formula);
   make(item,'div','kit-rx-prep',o.strength);
-  make(item,'b','kit-rx-dose',o.line);
-  make(item,'div','',o.action);
+  if(o.load){
+   make(item,'div','dex-note','この流量は調製済みシリンジ専用。原液静注禁止。');
+   make(item,'div','',o.action);
+   make(item,'div','dex-phase','維持開始の目安 ｜ '+o.dose+' μg/kg/h');
+   make(item,'b','kit-rx-dose',o.line);
+   make(item,'div','dex-range',o.maintenance);
+   const block=make(item,'div','dex-load');
+   make(block,'div','dex-phase','負荷を行う場合のみ ｜ 6 μg/kg/h');
+   if(o.load.volume>=50)make(block,'div','kit-rx-warn','負荷量がシリンジ1本分以上。流量表示を保留し、体重・残量・切替手順を個別確認。');
+   else{
+    make(block,'b','',o.loading);
+    make(block,'div','',o.total);
+    make(block,'div','dex-stop','急速静注禁止。10分で負荷を終了し、維持流量へ切替。自動切替なし。')
+   }
+  }else{
+   make(item,'b','kit-rx-dose',o.line);
+   make(item,'div','',o.action)
+  }
   if(o.compare)make(item,'div','kit-alert k-compare',o.compare);
   make(item,'div','kit-rx-warn',o.warn);
   if(o.rates&&detail){
@@ -9847,6 +9885,10 @@ function mountKit(host){
   const risk=make(flag,'input');risk.type='checkbox';risk.autocomplete='off';risk.id='kit-rx-high';
   flag.append('ショック・高齢／衰弱・高度肥満など個別調整あり');
   const status=make(page,'div','kit-rx-status');status.setAttribute('aria-live','polite');
+  const dexJump=icu?button(page,'プレセデックス ｜ 負荷・維持へ ↓',()=>{
+   input.blur();
+   cards.querySelector('[data-drug=dexpump]')?.scrollIntoView({block:'center'})
+  },'dex-jump'):null;
   const cards=make(page,'div','kit-rx-cards');
   const links=make(page,'div','kit-peers');
   for(const a of tools.filter(a=>a.phase===phase))button(links,a.short,()=>go(a)).dataset.manual=a.id;
@@ -9856,6 +9898,7 @@ function mountKit(host){
    const bad=!!input.value.trim()&&w===null;
    input.setAttribute('aria-invalid',String(bad));
    links.hidden=w!==null&&!risk.checked;
+   if(dexJump)dexJump.hidden=w===null||risk.checked;
    status.classList.toggle('kit-alert',bad||risk.checked);
    if(risk.checked){
     status.textContent='定型例を非表示にしました。循環・禁忌・併用薬・臓器機能と薬剤別の投与体重を確認し、個別に用量を決定してください。'+(icu?'':'ショック時はミダゾラム禁忌。');
