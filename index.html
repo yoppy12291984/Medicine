@@ -2733,7 +2733,7 @@ const appTabPrefs=createTabPreferences({app:"Medicine",navigationChanged(){rende
 /* =========================================================
    Med OS v2.68.0
 ========================================================= */
-const APP_VERSION = 'v2.106.0';
+const APP_VERSION = 'v2.106.1';
 const headerObserver=new ResizeObserver(()=>document.documentElement.style.setProperty('--med-header-height',document.querySelector('header').getBoundingClientRect().height+'px'));
 headerObserver.observe(document.querySelector('header'));
 const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
@@ -11614,11 +11614,20 @@ function installMedicineSwipe(){
  const current=()=>activeTab==='calc'?document.querySelector(calcTabs+'[aria-pressed="true"]'):activeTab==='learning'?medLearningCurrent():activeTab==='quick'&&quickDomain?'quick:'+quickDomain:activeTab;
  const visibleTabs=()=>{if(medGroupFor(activeTab)==='learning')return medLearningTabs();const tabs=medGroupTabs(medGroupFor(activeTab));return medGroupFor(activeTab)==='quick'&&tabs.includes('quick')?['quick',...(tabs.includes('tx')?['tx']:[]),'quick:er','quick:icu',...(tabs.includes('ddx')?['ddx']:[])]:tabs;};
  function blocked(target){
-  if(document.querySelector('dialog[open],.overlay.open')||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return true;
+  if(document.querySelector('dialog[open],.overlay.open'))return true;
+  const memo=activeTab==='memo'||activeTab==='quickmemo';
+  const memoFields='#freeMemo,#quickMemoForm input';
+  const focused=document.activeElement;
+  // Allow a swipe outside the editor even when the keyboard is open.
+  // Sticky list edits commit on change, so keep their focus guard.
+  if(focused?.matches('input,textarea,select,[contenteditable="true"]')&&
+     !(memo&&focused.matches(memoFields)&&!target.closest('input,textarea,label')))return true;
   const calc=activeTab==='calc'&&target.closest('main');
   if(calc&&target.closest('.calc-tabs,label,summary'))return true;
+  if(memo&&target.matches('main,body,html'))return false;
   if(!calc&&!target.closest('#viewWard,#viewPlans,#viewCases,#viewNotes,#viewTx,#viewDdx,#viewPapers,#viewGallery,#viewStudy,#viewImg,#viewSafety,#viewMemo,#viewQuickmemo,#viewLearning,#viewQuick,#viewQuickDomain,#viewCalc'))return true;
-  if(target.closest('input,textarea,select,button,a,[contenteditable="true"],canvas,[draggable="true"]')&&!(calc&&target.closest('button.kit-go')))return true;
+  if(target.closest('input,textarea,select,button,a,[contenteditable="true"],canvas,[draggable="true"]')&&
+     !(memo&&target.matches(memoFields))&&!(calc&&target.closest('button.kit-go')))return true;
   for(let el=target;el&&el!==document.body;el=el.parentElement){
    if(el.scrollWidth>el.clientWidth+5&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;
   }
